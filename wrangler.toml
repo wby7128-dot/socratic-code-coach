@@ -1,0 +1,9 @@
+name = "socratic-code-coach"
+compatibility_date = "2025-01-01"
+pages_build_output_dir = "."
+
+# 严禁在此文件写入任何密钥！
+# 线上部署后，请在 Cloudflare 控制台 -> Pages 项目 -> Settings -> Environment variables 配置加密 Secret：
+# - DASHSCOPE_API_KEY（必填，阿里云百炼 API Key）
+# - DASHSCOPE_MODEL（可选，默认 qwen-plus，支持 kimi-k2.5 等白名单模型）
+# - ACCESS_TOKEN（可选，强烈建议设置课堂口令，发到微信群里防陌生人刷额度）

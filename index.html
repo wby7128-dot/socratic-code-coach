@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <title>启思小答｜苏格拉底式编程教练</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="workspace">
+    <!-- 移动端抽屉遮罩 -->
+    <div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+
+    <!-- 左侧「学习记录」边栏（融合「一步」产品感设计） -->
+    <aside id="sidebar" class="sidebar" aria-label="学习记录与导航">
+      <div class="sidebar-top">
+        <a href="#" id="brand-home" class="brand" title="返回首页">
+          <span class="brand-mark" aria-hidden="true">启</span>
+          <span class="brand-text">
+            <strong>启思小答</strong>
+            <small>不替你写作业 · 自己想明白</small>
+          </span>
+        </a>
+        <button id="sidebar-close" class="icon-btn mobile-only" type="button" aria-label="收起边栏">✕</button>
+      </div>
+
+      <button id="new-chat" class="new-explore-btn" type="button">
+        <span>＋ 开始新的探索</span>
+      </button>
+
+      <div class="history-section">
+        <div class="history-head">
+          <span>学习记录</span>
+          <small>仅存本机浏览器</small>
+        </div>
+        <div id="history-list" class="history-list"></div>
+      </div>
+
+      <div class="sidebar-footer">
+        <blockquote class="sidebar-quote">
+          <span class="quote-mark" aria-hidden="true">“</span>
+          答案可以被告知，理解需要自己抵达。
+        </blockquote>
+      </div>
+    </aside>
+
+    <!-- 右侧主内容区 -->
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="topbar-inner">
+          <div class="topbar-left">
+            <button id="sidebar-open" class="icon-btn mobile-only" type="button" aria-label="打开学习记录">☰</button>
+            <span id="topbar-title" class="topbar-title">学习，从一个好问题开始</span>
+          </div>
+
+          <div class="topbar-actions">
+            <div id="progress-pill" class="progress-pill" hidden aria-label="当前引导进度">
+              <span class="step-dot" data-step="1" title="第 1 步：定位问题">1</span>
+              <span class="step-line"></span>
+              <span class="step-dot" data-step="2" title="第 2 步：推导思路">2</span>
+              <span class="step-line"></span>
+              <span class="step-dot" data-step="3" title="第 3 步：验证通关">3</span>
+              <span id="progress-text" class="progress-text">引导中</span>
+            </div>
+
+            <button id="settings-btn" class="mode-btn" type="button" title="配置阿里云百炼（通义千问 / Kimi）API">
+              <span id="mode-dot" class="mode-dot local" aria-hidden="true"></span>
+              <span id="mode-label">本地引擎</span>
+            </button>
+            <button id="theme-toggle" class="icon-btn" type="button" title="切换浅色/深色模式" aria-label="切换浅色或深色模式">◐</button>
+          </div>
+        </div>
+      </header>
+
+      <main class="main-content">
+        <!-- 欢迎页 -->
+        <section id="welcome" class="welcome">
+          <div class="eyebrow">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="welcome-engine-badge">双引擎苏格拉底教练 · 你的思考，始终在场</span>
+          </div>
+
+          <h1 class="hero-title">
+            先别急着看答案。<br>
+            <span class="accent">我们一步一步，把代码想明白。</span>
+          </h1>
+          <p class="hero-sub">粘贴报错代码或编程作业题 · 每次只问一小步 · 独立推导并验证才亮 🟢 绿灯</p>
+
+          <div class="intro-card">
+            <p>
+              我是<strong>启思小答</strong>，你的苏格拉底式编程助教。无论你贴进来一段有 Bug 的代码，还是问一道无从下手的作业题，我<strong>绝不直接把完整答案甩给你抄，也不允许靠乱答蒙混过关</strong>——每一步都会把核心追问单独标亮，卡壳可随时要提示或填空框架，靠你自己推导出结论才算通关。
+            </p>
+          </div>
+
+          <div class="section-label">试试这样开始</div>
+          <div class="prompt-grid">
+            <button type="button" class="prompt-card" data-prompt-id="bug_avg">
+              <span class="prompt-tag">🐛 代码体检 · 找隐患</span>
+              <span class="prompt-title">帮我看看这段求平均分的代码哪里有问题？</span>
+              <span class="prompt-desc">自动填入一段含除零与累加重置隐患的 Python 作业代码</span>
+            </button>
+
+            <button type="button" class="prompt-card" data-prompt-id="security_login">
+              <span class="prompt-tag">🔐 安全排查 · 防注入</span>
+              <span class="prompt-title">这段登录校验代码能直接交作业吗？</span>
+              <span class="prompt-desc">自动填入含硬编码密码与 SQL 字符串拼接的代码片段</span>
+            </button>
+
+            <button type="button" class="prompt-card" data-prompt-id="topic_palindrome">
+              <span class="prompt-tag">🧩 零基础写题 · 一步步推</span>
+              <span class="prompt-title">怎么用 Python 判断一个字符串是不是回文？</span>
+              <span class="prompt-desc">从直觉对比出发，3 步自己推导出切片与双指针写法</span>
+            </button>
+
+            <button type="button" class="prompt-card" data-prompt-id="topic_fib">
+              <span class="prompt-tag">🎓 答辩考官 · 递归闯关</span>
+              <span class="prompt-title">看不懂斐波那契递归，答辩老师会怎么问我？</span>
+              <span class="prompt-desc">模拟老师连环追问终止条件、重复计算与迭代优化</span>
+            </button>
+          </div>
+
+          <div class="divider"></div>
+          <div class="topic-bar">
+            <span class="topic-bar-label">高频引导题库</span>
+            <div class="topic-chips">
+              <button type="button" class="topic-chip" data-text="教我一步步写出冒泡排序">冒泡排序</button>
+              <button type="button" class="topic-chip" data-text="怎么写二分查找？一步步引导我">二分查找</button>
+              <button type="button" class="topic-chip" data-text="怎么判断一个数是不是素数？">素数判断</button>
+              <button type="button" class="topic-chip" data-text="水仙花数怎么用代码求？">水仙花数</button>
+              <button type="button" class="topic-chip" data-text="怎么给列表去重并保持原来顺序？">列表去重</button>
+              <button type="button" class="topic-chip" data-text="两数之和怎么从暴力优化到字典？">两数之和</button>
+              <button type="button" class="topic-chip" data-text="怎么用双层循环打印九九乘法表？">九九乘法表</button>
+              <button type="button" class="topic-chip" data-text="阶乘怎么写？一步步教我">阶乘与累加</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 对话流 -->
+        <section id="conversation" class="conversation" hidden aria-live="polite"></section>
+      </main>
+
+      <!-- 底部悬浮输入框 -->
+      <footer class="composer-area">
+        <div class="composer-inner">
+          <div id="quick-actions" class="quick-actions" hidden>
+            <button type="button" class="mini-action" data-quick="💡 给我一点提示">💡 给点提示</button>
+            <button type="button" class="mini-action" data-quick="🧪 换一个更小的例子带我推">🧪 换个例子</button>
+            <button type="button" class="mini-action" data-quick="🧱 给我带空白的填空框架">🧱 填空框架</button>
+            <button type="button" class="mini-action" data-quick="直接给我完整答案吧">🛡️ 测试防抄袭</button>
+          </div>
+
+          <form id="chat-form" class="composer-box">
+            <textarea
+              id="message-input"
+              rows="1"
+              maxlength="4000"
+              placeholder="粘贴一段代码，或输入你的思路与问题（Enter 发送，Shift+Enter 换行）…"
+              autocomplete="off"
+            ></textarea>
+            <div class="composer-controls">
+              <span id="status-text" class="status-text" aria-live="polite"></span>
+              <button id="stop-button" class="stop-btn" type="button" hidden>停止</button>
+              <button id="send-button" class="send-btn" type="submit">发送</button>
+            </div>
+          </form>
+          <p class="disclaimer">启思引导，你来思考 · 支持阿里云百炼（千问 / Kimi）与本地代码体检双引擎</p>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <!-- 模型与阿里云百炼 API 设置弹窗 -->
+  <div id="settings-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="settings-title">模型与阿里云百炼 API 设置</h2>
+        <button id="settings-close" class="icon-btn" type="button" aria-label="关闭设置">✕</button>
+      </div>
+
+      <div id="server-status-box" class="status-box">
+        正在检测后端代理状态…
+      </div>
+
+      <form id="settings-form" class="modal-form">
+        <label class="field">
+          <span>运行引擎</span>
+          <select id="engine-mode-select">
+            <option value="auto">智能双引擎（服务端配置百炼 Key 后自动用真大模型，否则走本地引擎）</option>
+            <option value="api">强制阿里云百炼大模型（需服务端已配置 Secret）</option>
+            <option value="local">仅用纯本地离线引擎（零网络、零费用）</option>
+          </select>
+        </label>
+
+        <label class="field">
+          <span>选择白名单模型（由服务端代理安全调用）</span>
+          <select id="model-select">
+            <option value="qwen-plus">通义千问 qwen-plus（推荐 · 均衡高性价比）</option>
+            <option value="qwen-flash">通义千问 qwen-flash（极速 · 极省学生券）</option>
+            <option value="qwen-max">通义千问 qwen-max（最强推理）</option>
+            <option value="qwen3-coder-plus">通义千问 qwen3-coder-plus（代码专精）</option>
+            <option value="kimi-k2.5">Kimi kimi-k2.5（百炼托管）</option>
+            <option value="deepseek-v3">DeepSeek deepseek-v3（百炼托管）</option>
+          </select>
+          <small class="field-tip">
+            安全原则：浏览器绝不保存任何 API Key。请仅在本地 <code>.env</code> 或 Cloudflare Pages Secret 环境变量中配置 <code>DASHSCOPE_API_KEY</code>。
+          </small>
+        </label>
+
+        <label id="access-token-field" class="field" hidden>
+          <span>课堂访问口令（仅暂存当前标签页内存，不写入本地磁盘）</span>
+          <input id="access-token-input" type="password" placeholder="若老师设置了 ACCESS_TOKEN，请在此输入" autocomplete="off">
+        </label>
+
+        <div class="modal-actions">
+          <button type="submit" class="send-btn">保存设置</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

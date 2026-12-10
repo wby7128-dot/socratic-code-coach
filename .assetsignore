@@ -1,0 +1,10 @@
+.env
+.env.*
+.git
+.gitignore
+server.mjs
+tests
+verify-remaining.mjs
+README.md
+wrangler.toml
+node_modules

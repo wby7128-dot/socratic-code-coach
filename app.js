@@ -1,0 +1,1057 @@
+import { SocraticEngine } from "./engine.js";
+import { looksLikeCode } from "./analyzer.js";
+import { renderMarkdown } from "./markdown.js";
+
+const localEngine = new SocraticEngine();
+
+const STARTER_PROMPTS = {
+  bug_avg: `帮我看看这段求平均分的 Python 代码哪里有问题？\n\n\`\`\`python\ndef calc_average(scores):\n    for s in scores:\n        total = 0\n        total += s\n    return total / len(scores)\n\`\`\``,
+  security_login: `这段登录校验代码能直接交作业吗？有什么隐患？\n\n\`\`\`python\nADMIN_PASSWORD = "admin123456"\n\ndef login(cursor, username, password):\n    sql = "SELECT * FROM users WHERE username = '" + username + "' AND password = '" + password + "'"\n    cursor.execute(sql)\n    return cursor.fetchone()\n\`\`\``,
+  topic_palindrome: "怎么用 Python 判断一个字符串是不是回文？不知道从哪下手，一步步引导我吧。",
+  topic_fib: "AI 帮我生成了斐波那契递归代码，但我怕答辩一问三不知，你能像老师一样一步步考考我吗？",
+};
+
+// 安全原则：localStorage 仅存主题、偏好与学习记录，绝不保存任何 API Key 或口令！
+const STORAGE_KEYS = {
+  theme: "socratic-coach-theme",
+  mode: "socratic-coach-engine-mode",
+  model: "socratic-coach-model",
+  sessions: "socratic-coach-sessions-v1",
+};
+localStorage.removeItem("socratic-coach-dashscope-key");
+
+const els = {
+  sidebar: document.getElementById("sidebar"),
+  sidebarBackdrop: document.getElementById("sidebar-backdrop"),
+  sidebarOpen: document.getElementById("sidebar-open"),
+  sidebarClose: document.getElementById("sidebar-close"),
+  historyList: document.getElementById("history-list"),
+  topbarTitle: document.getElementById("topbar-title"),
+  welcome: document.getElementById("welcome"),
+  conversation: document.getElementById("conversation"),
+  form: document.getElementById("chat-form"),
+  input: document.getElementById("message-input"),
+  sendBtn: document.getElementById("send-button"),
+  stopBtn: document.getElementById("stop-button"),
+  statusText: document.getElementById("status-text"),
+  newChatBtn: document.getElementById("new-chat"),
+  brandHome: document.getElementById("brand-home"),
+  themeToggle: document.getElementById("theme-toggle"),
+  progressPill: document.getElementById("progress-pill"),
+  progressText: document.getElementById("progress-text"),
+  quickActions: document.getElementById("quick-actions"),
+  settingsBtn: document.getElementById("settings-btn"),
+  modeDot: document.getElementById("mode-dot"),
+  modeLabel: document.getElementById("mode-label"),
+  welcomeEngineBadge: document.getElementById("welcome-engine-badge"),
+  settingsModal: document.getElementById("settings-modal"),
+  settingsClose: document.getElementById("settings-close"),
+  settingsForm: document.getElementById("settings-form"),
+  serverStatusBox: document.getElementById("server-status-box"),
+  engineModeSelect: document.getElementById("engine-mode-select"),
+  modelSelect: document.getElementById("model-select"),
+  accessTokenField: document.getElementById("access-token-field"),
+  accessTokenInput: document.getElementById("access-token-input"),
+};
+
+let isStreaming = false;
+let activeAbort = null;
+let isComposing = false;
+let memoryAccessToken = "";
+let sessionVersion = 0; // 会话版本号：重置/切换会话时递增，防止旧异步流串入新会话
+
+// 统一学习会话状态（云端与本地共享 + 自动同步左侧历史记录）
+const learningSession = {
+  id: null,
+  title: "",
+  originalQuestion: "",
+  step: 0,
+  passed: false,
+  acceptedEvidenceCount: 0, // 仅统计真正有效的学生推理提交（不含原题、提示求助、取消/失败请求）
+  reflection: "",
+  messages: [], // [{ role, content, stageLabel?, passed?, followups? }]
+  reset() {
+    this.id = null;
+    this.title = "";
+    this.originalQuestion = "";
+    this.step = 0;
+    this.passed = false;
+    this.acceptedEvidenceCount = 0;
+    this.reflection = "";
+    this.messages = [];
+  },
+};
+
+const serverStatus = {
+  available: false,
+  configured: false,
+  requiresAccessToken: false,
+  defaultModel: "qwen-plus",
+};
+
+const config = {
+  engineMode: localStorage.getItem(STORAGE_KEYS.mode) || "auto",
+  model: localStorage.getItem(STORAGE_KEYS.model) || "qwen-plus",
+};
+
+/* ==================== 左侧「学习记录」持久化 ==================== */
+function loadSavedSessions() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.sessions);
+    const list = raw ? JSON.parse(raw) : [];
+    return Array.isArray(list) ? list : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveSessionsList(list) {
+  try {
+    localStorage.setItem(STORAGE_KEYS.sessions, JSON.stringify(list.slice(0, 15)));
+  } catch {
+    // ignore storage quota errors
+  }
+}
+
+function deriveSessionTitle(text) {
+  const firstLine = text
+    .replace(/```[\s\S]*?```/g, "")
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .find(Boolean);
+  const clean = (firstLine || "代码体检探索").replace(/^[？?！!\s]+/, "");
+  return clean.length > 22 ? `${clean.slice(0, 22)}…` : clean;
+}
+
+function persistCurrentSession() {
+  if (!learningSession.id) return;
+  const list = loadSavedSessions().filter((s) => s.id !== learningSession.id);
+  list.unshift({
+    id: learningSession.id,
+    title: learningSession.title,
+    originalQuestion: learningSession.originalQuestion,
+    step: learningSession.step,
+    passed: learningSession.passed,
+    acceptedEvidenceCount: learningSession.acceptedEvidenceCount,
+    reflection: learningSession.reflection,
+    messages: learningSession.messages.slice(-30),
+    updatedAt: Date.now(),
+  });
+  saveSessionsList(list);
+  renderHistorySidebar();
+}
+
+function renderHistorySidebar() {
+  const list = loadSavedSessions();
+  els.historyList.innerHTML = "";
+  if (list.length === 0) {
+    const empty = document.createElement("div");
+    empty.className = "history-empty";
+    empty.textContent = "还没有探索记录，选一道题或贴段代码开始吧";
+    els.historyList.appendChild(empty);
+    return;
+  }
+
+  for (const item of list) {
+    const card = document.createElement("div");
+    card.className = "history-item" + (item.id === learningSession.id ? " active" : "");
+    card.setAttribute("role", "button");
+    card.tabIndex = 0;
+
+    const title = document.createElement("div");
+    title.className = "history-title";
+    title.textContent = item.title || "未命名探索";
+
+    const meta = document.createElement("div");
+    meta.className = "history-meta" + (item.passed ? " passed" : "");
+    meta.textContent = item.passed
+      ? item.reflection
+        ? "🟢 已通关 · 已写复盘"
+        : "🟢 已独立通关"
+      : `已探索 ${Math.max(1, item.step || 1)} / 3 步`;
+
+    const delBtn = document.createElement("button");
+    delBtn.type = "button";
+    delBtn.className = "history-del";
+    delBtn.title = "删除这条记录";
+    delBtn.setAttribute("aria-label", "删除这条学习记录");
+    delBtn.textContent = "✕";
+    delBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const next = loadSavedSessions().filter((s) => s.id !== item.id);
+      saveSessionsList(next);
+      if (learningSession.id === item.id) {
+        resetChat();
+      } else {
+        renderHistorySidebar();
+      }
+    });
+
+    card.appendChild(title);
+    card.appendChild(meta);
+    card.appendChild(delBtn);
+
+    const openItem = () => {
+      if (isStreaming) return;
+      openSavedSession(item);
+      closeMobileSidebar();
+    };
+    card.addEventListener("click", openItem);
+    card.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        openItem();
+      }
+    });
+
+    els.historyList.appendChild(card);
+  }
+}
+
+function openSavedSession(item) {
+  sessionVersion += 1;
+  if (activeAbort) activeAbort();
+  localEngine.reset();
+
+  learningSession.id = item.id;
+  learningSession.title = item.title;
+  learningSession.originalQuestion = item.originalQuestion;
+  learningSession.step = item.step || 1;
+  learningSession.passed = item.passed === true;
+  learningSession.acceptedEvidenceCount = item.acceptedEvidenceCount || 0;
+  learningSession.reflection = item.reflection || "";
+  learningSession.messages = Array.isArray(item.messages) ? [...item.messages] : [];
+
+  localEngine.restoreContextIfIdle(learningSession);
+
+  els.welcome.hidden = true;
+  els.conversation.hidden = false;
+  els.quickActions.hidden = learningSession.passed;
+  els.topbarTitle.textContent = learningSession.title || "探索进行中";
+  els.conversation.innerHTML = "";
+
+  learningSession.messages.forEach((m, idx) => {
+    if (m.role === "user") {
+      appendUserMessage(m.content);
+    } else {
+      const isLast = idx === learningSession.messages.length - 1;
+      const { body, bubble } = createAssistantRow(m.stageLabel, m.passed === true);
+      bubble.classList.remove("streaming");
+      bubble.innerHTML = renderCoachHtml(m.content, m.passed === true);
+      attachToolsAndFollowups(body, m.content, isLast ? m.followups || [] : []);
+      if (isLast && m.passed === true) {
+        appendReflectionCard(body);
+      }
+    }
+  });
+
+  updateProgress(learningSession.step, learningSession.passed);
+  renderHistorySidebar();
+  scrollToBottom();
+}
+
+/* ==================== 移动端边栏抽屉 ==================== */
+function openMobileSidebar() {
+  els.sidebar.classList.add("open");
+  els.sidebarBackdrop.hidden = false;
+}
+function closeMobileSidebar() {
+  els.sidebar.classList.remove("open");
+  els.sidebarBackdrop.hidden = true;
+}
+els.sidebarOpen.addEventListener("click", openMobileSidebar);
+els.sidebarClose.addEventListener("click", closeMobileSidebar);
+els.sidebarBackdrop.addEventListener("click", closeMobileSidebar);
+
+/* ==================== 引擎状态与探测 ==================== */
+function getEffectiveModel() {
+  return config.model || serverStatus.defaultModel || "qwen-plus";
+}
+
+function shouldUseCloudApi() {
+  if (config.engineMode === "local") return false;
+  if (config.engineMode === "api") return true;
+  return serverStatus.configured;
+}
+
+function refreshEngineIndicator() {
+  const useCloud = shouldUseCloudApi();
+  const modelName = getEffectiveModel();
+  if (useCloud) {
+    els.modeDot.className = "mode-dot cloud";
+    els.modeLabel.textContent = `百炼 · ${modelName}`;
+    els.welcomeEngineBadge.textContent = `已通过服务端安全接入阿里云百炼（${modelName}）· 你的思考，始终在场`;
+  } else {
+    els.modeDot.className = "mode-dot local";
+    els.modeLabel.textContent = "本地引擎";
+    els.welcomeEngineBadge.textContent =
+      "当前使用本地离线引擎 · 服务端配置百炼 Secret 后自动升级真大模型";
+  }
+
+  els.accessTokenField.hidden = !serverStatus.requiresAccessToken;
+
+  if (serverStatus.configured) {
+    els.serverStatusBox.className = "status-box ok";
+    els.serverStatusBox.textContent = `✅ 服务端已安全配置阿里云百炼 Secret（默认模型：${serverStatus.defaultModel}），前端零密钥暴露。`;
+  } else if (serverStatus.available) {
+    els.serverStatusBox.className = "status-box";
+    els.serverStatusBox.textContent =
+      "🟡 已检测到 /api/chat 代理，但服务端尚未配置 DASHSCOPE_API_KEY（请在本地 .env 或 Cloudflare Pages Secret 环境变量配置）。当前自动使用内置本地引导引擎。";
+  } else {
+    els.serverStatusBox.className = "status-box";
+    els.serverStatusBox.textContent =
+      "🟡 当前为纯静态托管模式，正在使用内置本地引导引擎；通过 Git / Wrangler 部署到 Cloudflare Pages 或运行 node server.mjs 即可启用百炼代理。";
+  }
+}
+
+async function probeServerStatus() {
+  try {
+    const res = await fetch("/api/chat", { method: "GET" });
+    if (res.ok) {
+      const data = await res.json();
+      serverStatus.available = true;
+      serverStatus.configured = Boolean(data.configured);
+      serverStatus.requiresAccessToken = Boolean(data.requiresAccessToken);
+      if (data.defaultModel) serverStatus.defaultModel = data.defaultModel;
+    }
+  } catch {
+    serverStatus.available = false;
+  }
+  refreshEngineIndicator();
+}
+
+/* ==================== 主题切换 ==================== */
+const savedTheme = localStorage.getItem(STORAGE_KEYS.theme);
+if (savedTheme === "dark" || savedTheme === "light") {
+  document.documentElement.setAttribute("data-theme", savedTheme);
+}
+
+els.themeToggle.addEventListener("click", () => {
+  const cur = document.documentElement.getAttribute("data-theme");
+  const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+  const next = cur ? (cur === "dark" ? "light" : "dark") : prefersDark ? "light" : "dark";
+  document.documentElement.setAttribute("data-theme", next);
+  localStorage.setItem(STORAGE_KEYS.theme, next);
+});
+
+/* ==================== 设置弹窗 ==================== */
+function openSettings() {
+  els.engineModeSelect.value = config.engineMode;
+  els.modelSelect.value = config.model;
+  els.accessTokenInput.value = memoryAccessToken;
+  refreshEngineIndicator();
+  els.settingsModal.hidden = false;
+}
+
+function closeSettings() {
+  els.settingsModal.hidden = true;
+}
+
+els.settingsBtn.addEventListener("click", openSettings);
+els.settingsClose.addEventListener("click", closeSettings);
+els.settingsModal.addEventListener("click", (e) => {
+  if (e.target === els.settingsModal) closeSettings();
+});
+els.settingsForm.addEventListener("submit", (e) => {
+  e.preventDefault();
+  config.engineMode = els.engineModeSelect.value;
+  config.model = els.modelSelect.value;
+  memoryAccessToken = els.accessTokenInput.value.trim();
+
+  localStorage.setItem(STORAGE_KEYS.mode, config.engineMode);
+  localStorage.setItem(STORAGE_KEYS.model, config.model);
+  refreshEngineIndicator();
+  closeSettings();
+});
+
+/* ==================== 3 步闯关进度灯 ==================== */
+function updateProgress(step, passed) {
+  if (!step || step <= 0) {
+    els.progressPill.hidden = true;
+    return;
+  }
+  els.progressPill.hidden = false;
+  els.progressPill.classList.toggle("passed", passed === true);
+  const dots = els.progressPill.querySelectorAll(".step-dot");
+  dots.forEach((dot) => {
+    const n = Number(dot.dataset.step);
+    dot.classList.remove("active", "done");
+    if (passed === true || n < step) {
+      dot.classList.add("done");
+      dot.textContent = "✓";
+    } else if (n === step) {
+      dot.classList.add("active");
+      dot.textContent = String(n);
+    } else {
+      dot.textContent = String(n);
+    }
+  });
+  els.progressText.textContent = passed === true ? "已通关" : `第 ${step}/3 步`;
+}
+
+/* ==================== 输入框自适应 ==================== */
+function autoResize() {
+  els.input.style.height = "auto";
+  els.input.style.height = `${Math.min(els.input.scrollHeight, 180)}px`;
+}
+
+els.input.addEventListener("input", autoResize);
+els.input.addEventListener("compositionstart", () => {
+  isComposing = true;
+});
+els.input.addEventListener("compositionend", () => {
+  isComposing = false;
+});
+els.input.addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && !e.shiftKey && !isComposing) {
+    e.preventDefault();
+    els.form.requestSubmit();
+  }
+});
+
+/* ==================== 核心追问自动高亮渲染 ==================== */
+function renderCoachHtml(markdownText, passed) {
+  if (passed === true || !markdownText) {
+    return renderMarkdown(markdownText);
+  }
+  // 将最后一段包含问号（且不是代码块/引用块）的核心追问拆出来放进独立蓝色高亮框
+  const blocks = markdownText.trim().split(/\n\n+/);
+  if (blocks.length >= 2) {
+    const last = blocks[blocks.length - 1].trim();
+    const isPlainQuestion =
+      /[？?]/.test(last) &&
+      !last.startsWith("```") &&
+      !last.startsWith(">") &&
+      !last.startsWith("---") &&
+      !last.includes("```");
+    if (isPlainQuestion) {
+      const lead = blocks.slice(0, -1).join("\n\n");
+      return (
+        renderMarkdown(lead) +
+        `<div class="question-callout">` +
+          `<div class="question-callout-label">📌 这一步请你思考</div>` +
+          `<div class="question-callout-body">${renderMarkdown(last)}</div>` +
+        `</div>`
+      );
+    }
+  }
+  return renderMarkdown(markdownText);
+}
+
+/* ==================== 严格解析大模型状态标记 ==================== */
+export function parseSocraticPayload(rawText) {
+  const markerIdx = rawText.lastIndexOf("<!--SOCRATIC:");
+  if (markerIdx === -1) {
+    const partialIdx = rawText.lastIndexOf("<!--");
+    const visible =
+      partialIdx !== -1 && rawText.length - partialIdx < 24
+        ? rawText.slice(0, partialIdx).trimEnd()
+        : rawText;
+    return { visible, meta: null };
+  }
+
+  const visible = rawText.slice(0, markerIdx).trimEnd();
+  const tail = rawText.slice(markerIdx);
+  const match = tail.match(/<!--SOCRATIC:(\{[\s\S]*?\})-->/);
+  if (!match) return { visible, meta: null };
+
+  try {
+    const rawMeta = JSON.parse(match[1]);
+    // 严格校验字段类型与跨字段一致性：拒绝 step 越界、step<4 且 passed=true、step=4 且 passed!=true
+    if (
+      !rawMeta ||
+      typeof rawMeta !== "object" ||
+      !Number.isInteger(rawMeta.step) ||
+      rawMeta.step < 1 ||
+      rawMeta.step > 4 ||
+      typeof rawMeta.passed !== "boolean"
+    ) {
+      return { visible, meta: null };
+    }
+    if ((rawMeta.step < 4 && rawMeta.passed === true) || (rawMeta.step === 4 && rawMeta.passed !== true)) {
+      return { visible, meta: null };
+    }
+
+    return {
+      visible,
+      meta: {
+        step: rawMeta.step,
+        passed: rawMeta.passed,
+        stageLabel: typeof rawMeta.stageLabel === "string" ? rawMeta.stageLabel : "",
+        // 由程序统一提供安全动作按钮，绝不信任模型自由文本 followups 以防剧透
+        followups:
+          rawMeta.passed === true
+            ? []
+            : ["💡 给我一点提示", "🧪 换一个更小的例子", "🧱 给我带空白的填空框架"],
+      },
+    };
+  } catch {
+    return { visible, meta: null };
+  }
+}
+
+/* ==================== 渲染消息与复盘收获卡 ==================== */
+function scrollToBottom() {
+  window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "smooth" });
+}
+
+function appendUserMessage(text) {
+  const row = document.createElement("div");
+  row.className = "msg-row user";
+
+  const body = document.createElement("div");
+  body.className = "msg-body";
+
+  const bubble = document.createElement("div");
+  bubble.className = "bubble user" + (looksLikeCode(text) ? " is-code" : "");
+  bubble.textContent = text;
+
+  body.appendChild(bubble);
+  row.appendChild(body);
+  els.conversation.appendChild(row);
+  scrollToBottom();
+}
+
+function createAssistantRow(stageLabel, passed) {
+  const row = document.createElement("div");
+  row.className = "msg-row assistant";
+
+  const avatar = document.createElement("div");
+  avatar.className = "avatar";
+  avatar.textContent = "启";
+
+  const body = document.createElement("div");
+  body.className = "msg-body";
+
+  const badge = document.createElement("div");
+  badge.className = "stage-badge" + (passed === true ? " passed" : "");
+  badge.textContent = stageLabel || "🔍 引导思考中…";
+  body.appendChild(badge);
+
+  const bubble = document.createElement("div");
+  bubble.className = "bubble assistant streaming" + (passed === true ? " passed-bubble" : "");
+  body.appendChild(bubble);
+
+  row.appendChild(avatar);
+  row.appendChild(body);
+  els.conversation.appendChild(row);
+  scrollToBottom();
+
+  return { row, body, badge, bubble };
+}
+
+function appendReflectionCard(body) {
+  const card = document.createElement("div");
+  card.className = "reflection-card";
+
+  const title = document.createElement("div");
+  title.className = "reflection-title";
+  title.textContent = "🟢 这一次，是你自己想明白的。";
+
+  const sub = document.createElement("p");
+  sub.className = "reflection-sub";
+  sub.textContent =
+    "花 10 秒用你自己的话写下一句这次最怕忘的方法或避坑点，它会保存在左侧学习记录里方便考前复习：";
+
+  card.appendChild(title);
+  card.appendChild(sub);
+
+  const renderSavedNote = (note) => {
+    const saved = document.createElement("div");
+    saved.className = "reflection-saved";
+    saved.textContent = `📝 我的复盘收获：${note}`;
+    card.appendChild(saved);
+  };
+
+  if (learningSession.reflection) {
+    renderSavedNote(learningSession.reflection);
+  } else {
+    const form = document.createElement("form");
+    form.className = "reflection-form";
+
+    const input = document.createElement("input");
+    input.type = "text";
+    input.className = "reflection-input";
+    input.maxLength = 160;
+    input.placeholder = "例如：写除法前要先判断列表是否为空，累加器要放循环外初始化…";
+
+    const saveBtn = document.createElement("button");
+    saveBtn.type = "submit";
+    saveBtn.className = "reflection-save-btn";
+    saveBtn.textContent = "保存收获";
+
+    form.appendChild(input);
+    form.appendChild(saveBtn);
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const val = input.value.trim();
+      if (!val) return;
+      learningSession.reflection = val;
+      persistCurrentSession();
+      form.remove();
+      renderSavedNote(val);
+    });
+    card.appendChild(form);
+  }
+
+  const actions = document.createElement("div");
+  actions.className = "reflection-actions";
+  const nextBtn = document.createElement("button");
+  nextBtn.type = "button";
+  nextBtn.className = "tool-btn";
+  nextBtn.textContent = "＋ 探索下一道题";
+  nextBtn.addEventListener("click", resetChat);
+  actions.appendChild(nextBtn);
+  card.appendChild(actions);
+
+  body.appendChild(card);
+}
+
+function attachToolsAndFollowups(body, rawMarkdown, followups = []) {
+  const tools = document.createElement("div");
+  tools.className = "assistant-tools";
+
+  const copyBtn = document.createElement("button");
+  copyBtn.type = "button";
+  copyBtn.className = "tool-btn";
+  copyBtn.textContent = "复制引导";
+  copyBtn.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(rawMarkdown);
+      copyBtn.textContent = "已复制 ✓";
+      setTimeout(() => {
+        copyBtn.textContent = "复制引导";
+      }, 1500);
+    } catch {
+      copyBtn.textContent = "复制失败";
+    }
+  });
+
+  const helpfulBtn = document.createElement("button");
+  helpfulBtn.type = "button";
+  helpfulBtn.className = "tool-btn";
+  helpfulBtn.textContent = "有启发";
+  helpfulBtn.addEventListener("click", () => {
+    helpfulBtn.classList.toggle("active");
+    helpfulBtn.textContent = helpfulBtn.classList.contains("active") ? "有启发 ✓" : "有启发";
+  });
+
+  tools.appendChild(copyBtn);
+  tools.appendChild(helpfulBtn);
+  body.appendChild(tools);
+
+  if (Array.isArray(followups) && followups.length > 0) {
+    const wrap = document.createElement("div");
+    wrap.className = "followups";
+    for (const text of followups.slice(0, 3)) {
+      const chip = document.createElement("button");
+      chip.type = "button";
+      chip.className = "followup-chip";
+      chip.textContent = text;
+      chip.addEventListener("click", () => {
+        if (isStreaming) return;
+        sendMessage(text);
+      });
+      wrap.appendChild(chip);
+    }
+    body.appendChild(wrap);
+  }
+}
+
+function setStreamingUI(active, status = "") {
+  isStreaming = active;
+  els.sendBtn.disabled = active;
+  els.stopBtn.hidden = !active;
+  els.statusText.textContent = status;
+}
+
+/* ==================== 引擎 A：阿里云百炼真实 SSE 流式调用 ==================== */
+async function runCloudApiTurn(userText, isSubstantiveAttempt) {
+  const myVersion = sessionVersion;
+  const model = getEffectiveModel();
+  setStreamingUI(true, `百炼 ${model} 思考中…`);
+  const { body, badge, bubble } = createAssistantRow(`✨ 阿里云百炼（${model}）引导中`, false);
+
+  const controller = new AbortController();
+  activeAbort = () => controller.abort();
+
+  const headers = { "Content-Type": "application/json" };
+  if (memoryAccessToken) {
+    headers["X-Access-Token"] = memoryAccessToken;
+  }
+
+  let rawAccumulated = "";
+  let streamCompletedNormally = false;
+  try {
+    const res = await fetch("/api/chat", {
+      method: "POST",
+      headers,
+      signal: controller.signal,
+      body: JSON.stringify({
+        model,
+        messages: learningSession.messages.map((m) => ({ role: m.role, content: m.content })),
+      }),
+    });
+
+    if (myVersion !== sessionVersion) return;
+
+    if (!res.ok) {
+      let errMsg = `HTTP ${res.status}`;
+      try {
+        const errJson = await res.json();
+        errMsg = errJson.error || errMsg;
+      } catch {
+        // ignore
+      }
+      throw new Error(errMsg);
+    }
+
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder("utf-8");
+    let sseBuffer = "";
+    let rafPending = false;
+
+    const flushRender = () => {
+      rafPending = false;
+      if (myVersion !== sessionVersion) return;
+      const { visible } = parseSocraticPayload(rawAccumulated);
+      bubble.innerHTML = renderMarkdown(visible || "…");
+    };
+
+    const processSseLine = (line) => {
+      const trimmed = line.trim();
+      if (!trimmed.startsWith("data:")) return;
+      const payload = trimmed.slice(5).trim();
+      if (payload === "[DONE]") {
+        streamCompletedNormally = true;
+        return;
+      }
+      try {
+        const parsed = JSON.parse(payload);
+        const choice = parsed?.choices?.[0];
+        if (choice?.finish_reason === "stop") streamCompletedNormally = true;
+        const delta = choice?.delta?.content;
+        if (typeof delta === "string" && delta.length > 0) {
+          rawAccumulated += delta;
+          if (!rafPending) {
+            rafPending = true;
+            requestAnimationFrame(flushRender);
+          }
+        }
+      } catch {
+        // ignore malformed partial json
+      }
+    };
+
+    while (true) {
+      const { value, done } = await reader.read();
+      if (myVersion !== sessionVersion) {
+        reader.cancel().catch(() => {});
+        return;
+      }
+      if (done) break;
+      sseBuffer += decoder.decode(value, { stream: true });
+
+      const lines = sseBuffer.split(/\r?\n/);
+      sseBuffer = lines.pop() || "";
+      for (const line of lines) processSseLine(line);
+    }
+
+    // 刷新尾部 UTF-8 与无换行尾帧，防止丢字
+    sseBuffer += decoder.decode();
+    if (sseBuffer.trim()) {
+      for (const line of sseBuffer.split(/\r?\n/)) processSseLine(line);
+    }
+
+    if (myVersion !== sessionVersion) return;
+
+    const { visible, meta } = parseSocraticPayload(rawAccumulated);
+    const finalText = visible || "（模型未返回内容，请重试）";
+
+    if (isSubstantiveAttempt && streamCompletedNormally) {
+      learningSession.acceptedEvidenceCount += 1;
+    }
+
+    // 必须流正常完成 + 元数据严格合法 + 至少 3 次实质性作答证据（不含原题与求助）才允许通关
+    const allowPass =
+      streamCompletedNormally &&
+      meta?.passed === true &&
+      learningSession.acceptedEvidenceCount >= 3;
+    const step = allowPass
+      ? 4
+      : Math.min(3, meta?.step || Math.max(1, learningSession.step));
+    learningSession.step = step;
+    learningSession.passed = allowPass;
+
+    const stageLabel = allowPass
+      ? meta?.stageLabel || "🟢 通关绿灯 · 独立推导完成"
+      : meta?.stageLabel || `✨ 阿里云百炼（${model}）第 ${step} 步`;
+    const followups = allowPass
+      ? []
+      : ["💡 给我一点提示", "🧪 换一个更小的例子", "🧱 给我带空白的填空框架"];
+
+    badge.textContent = stageLabel;
+    badge.classList.toggle("passed", allowPass);
+    bubble.classList.remove("streaming");
+    bubble.classList.toggle("passed-bubble", allowPass);
+    bubble.innerHTML = renderCoachHtml(finalText, allowPass);
+    attachToolsAndFollowups(body, finalText, followups);
+    if (allowPass) {
+      els.quickActions.hidden = true;
+      appendReflectionCard(body);
+    }
+    updateProgress(step, allowPass);
+
+    learningSession.messages.push({
+      role: "assistant",
+      content: finalText,
+      stageLabel,
+      passed: allowPass,
+      followups,
+    });
+    persistCurrentSession();
+
+    setStreamingUI(false, "");
+    activeAbort = null;
+    els.input.focus();
+    scrollToBottom();
+  } catch (err) {
+    if (myVersion !== sessionVersion) return;
+    if (err.name === "AbortError") {
+      const { visible } = parseSocraticPayload(rawAccumulated);
+      bubble.classList.remove("streaming");
+      bubble.innerHTML = renderMarkdown(visible || "已停止生成。");
+      setStreamingUI(false, "");
+      activeAbort = null;
+      return;
+    }
+
+    if (config.engineMode === "auto") {
+      localEngine.restoreContextIfIdle(learningSession);
+      const localRes = localEngine.reply(userText);
+      learningSession.step = localRes.step;
+      learningSession.passed = localRes.passed === true;
+
+      const stageLabel = "🟡 百炼接口暂不可用 · 已保留上下文切换本地引擎";
+      const fallbackText = `> ⚠️ 提示：连接阿里云百炼失败（${err.message}），已自动保留原题进度切换本地引导引擎。\n\n${localRes.content}`;
+      badge.textContent = stageLabel;
+      bubble.classList.remove("streaming");
+      bubble.classList.toggle("passed-bubble", localRes.passed === true);
+      bubble.innerHTML = renderCoachHtml(fallbackText, localRes.passed === true);
+      attachToolsAndFollowups(body, localRes.content, localRes.followups);
+      if (localRes.passed === true) {
+        els.quickActions.hidden = true;
+        appendReflectionCard(body);
+      }
+      updateProgress(localRes.step, localRes.passed === true);
+
+      learningSession.messages.push({
+        role: "assistant",
+        content: localRes.content,
+        stageLabel: localRes.stageLabel,
+        passed: localRes.passed === true,
+        followups: localRes.followups,
+      });
+      persistCurrentSession();
+    } else {
+      badge.textContent = "⚠️ 阿里云百炼调用失败";
+      bubble.classList.remove("streaming");
+      bubble.innerHTML = renderMarkdown(
+        `调用阿里云百炼失败：**${err.message}**\n\n请检查服务端 \`.env\` / Cloudflare Secret 配置或点右上角切回「本地引擎」。`
+      );
+    }
+
+    setStreamingUI(false, "");
+    activeAbort = null;
+    els.input.focus();
+    scrollToBottom();
+  }
+}
+
+/* ==================== 引擎 B：纯本地离线启发式流式输出 ==================== */
+function runLocalTurn(userText) {
+  const myVersion = sessionVersion;
+  const result = localEngine.reply(userText);
+  learningSession.step = result.step;
+  learningSession.passed = result.passed === true;
+  if (result.evidenceAccepted) {
+    learningSession.acceptedEvidenceCount += 1;
+  }
+  setStreamingUI(true, "本地引擎思考引导问题…");
+
+  const { body, bubble } = createAssistantRow(result.stageLabel, result.passed === true);
+  const fullText = result.content;
+  let cursor = 0;
+  let aborted = false;
+  let timerId = null;
+  let rafId = null;
+
+  activeAbort = () => {
+    aborted = true;
+    if (timerId) clearTimeout(timerId);
+    if (rafId) cancelAnimationFrame(rafId);
+  };
+
+  const finish = () => {
+    if (myVersion !== sessionVersion) return;
+    const shown = aborted ? fullText.slice(0, Math.max(cursor, 20)) : fullText;
+    bubble.classList.remove("streaming");
+    bubble.innerHTML = renderCoachHtml(shown, result.passed === true);
+    attachToolsAndFollowups(body, fullText, result.passed === true ? [] : result.followups);
+    if (result.passed === true) {
+      els.quickActions.hidden = true;
+      appendReflectionCard(body);
+    }
+    updateProgress(result.step, result.passed === true);
+
+    learningSession.messages.push({
+      role: "assistant",
+      content: shown,
+      stageLabel: result.stageLabel,
+      passed: result.passed === true,
+      followups: result.passed === true ? [] : result.followups,
+    });
+    persistCurrentSession();
+
+    setStreamingUI(false, "");
+    activeAbort = null;
+    els.input.focus();
+    scrollToBottom();
+  };
+
+  const stepTick = () => {
+    if (myVersion !== sessionVersion) return;
+    if (aborted) {
+      finish();
+      return;
+    }
+    cursor = Math.min(fullText.length, cursor + 8);
+    bubble.innerHTML = renderMarkdown(fullText.slice(0, cursor));
+    if (cursor < fullText.length) {
+      rafId = requestAnimationFrame(stepTick);
+    } else {
+      finish();
+    }
+  };
+
+  timerId = setTimeout(() => {
+    if (myVersion !== sessionVersion) return;
+    if (!aborted) rafId = requestAnimationFrame(stepTick);
+    else finish();
+  }, 130);
+}
+
+/* ==================== 发送与重置 ==================== */
+function enterConversationView() {
+  els.welcome.hidden = true;
+  els.conversation.hidden = false;
+  els.quickActions.hidden = false;
+}
+
+function sendMessage(rawText) {
+  const text = rawText.trim();
+  if (!text || isStreaming) return;
+
+  enterConversationView();
+  appendUserMessage(text);
+
+  const isFirstPrompt = !learningSession.id;
+  if (isFirstPrompt) {
+    learningSession.id = `s_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+    learningSession.title = deriveSessionTitle(text);
+    learningSession.originalQuestion = text;
+    els.topbarTitle.textContent = learningSession.title;
+  }
+
+  const isHelpOrSpoiler =
+    /^[💡🧪🧱🔍🤔🛡️]/.test(text) ||
+    /^(给点提示|给我一点提示|换个例子|填空框架|直接给我完整答案吧)$/.test(text);
+  const isSubstantiveAttempt = !isFirstPrompt && !isHelpOrSpoiler && text.length >= 1;
+
+  learningSession.messages.push({ role: "user", content: text });
+  persistCurrentSession();
+
+  els.input.value = "";
+  autoResize();
+
+  if (shouldUseCloudApi()) {
+    runCloudApiTurn(text, isSubstantiveAttempt);
+  } else {
+    runLocalTurn(text);
+  }
+}
+
+function resetChat() {
+  sessionVersion += 1;
+  if (activeAbort) activeAbort();
+  setStreamingUI(false, "");
+  localEngine.reset();
+  learningSession.reset();
+  els.conversation.innerHTML = "";
+  els.conversation.hidden = true;
+  els.welcome.hidden = false;
+  els.quickActions.hidden = true;
+  els.topbarTitle.textContent = "学习，从一个好问题开始";
+  updateProgress(0, false);
+  renderHistorySidebar();
+  els.input.value = "";
+  autoResize();
+  els.input.focus();
+  closeMobileSidebar();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+/* ==================== 事件绑定 ==================== */
+els.form.addEventListener("submit", (e) => {
+  e.preventDefault();
+  sendMessage(els.input.value);
+});
+
+els.stopBtn.addEventListener("click", () => {
+  if (activeAbort) activeAbort();
+});
+
+els.newChatBtn.addEventListener("click", resetChat);
+els.brandHome.addEventListener("click", (e) => {
+  e.preventDefault();
+  resetChat();
+});
+
+document.querySelectorAll(".prompt-card").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const id = btn.dataset.promptId;
+    if (STARTER_PROMPTS[id]) sendMessage(STARTER_PROMPTS[id]);
+  });
+});
+
+document.querySelectorAll(".topic-chip").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const text = btn.dataset.text;
+    if (text) sendMessage(text);
+  });
+});
+
+document.querySelectorAll(".mini-action").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const text = btn.dataset.quick;
+    if (text) sendMessage(text);
+  });
+});
+
+els.conversation.addEventListener("click", async (e) => {
+  const btn = e.target.closest(".copy-code-btn");
+  if (!btn) return;
+  try {
+    await navigator.clipboard.writeText(decodeURIComponent(btn.dataset.code || ""));
+    btn.textContent = "已复制 ✓";
+    setTimeout(() => {
+      btn.textContent = "复制代码";
+    }, 1400);
+  } catch {
+    btn.textContent = "复制失败";
+  }
+});
+
+// 初始化边栏学习记录 & 探测服务端状态
+renderHistorySidebar();
+probeServerStatus();

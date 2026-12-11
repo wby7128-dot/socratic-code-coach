@@ -3244,3 +3244,17 @@ body.is-chat .composer-box {
   background: rgba(0, 0, 0, 0.55);
   backdrop-filter: blur(8px);
 }
+
+/* 修复桌面端对话模式底部固定输入框与左侧可收缩侧边栏的精确居中对齐 */
+@media (min-width: 1080px) {
+  body.is-chat .composer-dock {
+    left: calc(50% + 126px);
+    width: min(760px, calc(100% - 252px));
+    transition: left 0.2s cubic-bezier(0.22, 1, 0.36, 1), width 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  body.is-chat.sidebar-collapsed .composer-dock {
+    left: calc(50% + 29px);
+    width: min(760px, calc(100% - 58px));
+  }
+}

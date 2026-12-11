@@ -7,6 +7,7 @@ import {
   createCodeFlowchartWidget,
   createConceptWidget,
 } from "./visualizers.js";
+import { createPracticeController } from "./practice.js";
 
 const localEngine = new SocraticEngine();
 
@@ -72,19 +73,42 @@ const STORAGE_KEYS = {
   theme: "socratic-coach-theme-v2",
   mode: "socratic-coach-engine-mode",
   model: "socratic-coach-model",
+  language: "socratic-coach-language",
+  sidebarCollapsed: "socratic-coach-sidebar-collapsed",
   sessions: "socratic-coach-sessions-v1",
 };
 localStorage.removeItem("socratic-coach-dashscope-key");
 
 const els = {
+  bootSplash: document.getElementById("boot-splash"),
+  bootSkip: document.getElementById("boot-skip"),
   sidebar: document.getElementById("sidebar"),
   sidebarBackdrop: document.getElementById("sidebar-backdrop"),
   sidebarToggle: document.getElementById("sidebar-toggle"),
+  sidebarCollapseBtn: document.getElementById("sidebar-collapse-btn"),
   sidebarClose: document.getElementById("sidebar-close"),
   sidebarNewChat: document.getElementById("sidebar-new-chat"),
+  sidebarPracticeBtn: document.getElementById("sidebar-practice-btn"),
+  wrongCountBadge: document.getElementById("wrong-count-badge"),
+  navPracticeBtn: document.getElementById("nav-practice-btn"),
   sidebarHistoryList: document.getElementById("sidebar-history-list"),
   sidebarClearBtn: document.getElementById("sidebar-clear-btn"),
   sidebarSettingsBtn: document.getElementById("sidebar-settings-btn"),
+  langQuickBtn: document.getElementById("lang-quick-btn"),
+  langQuickLabel: document.getElementById("lang-quick-label"),
+  langPopover: document.getElementById("lang-popover"),
+  langSearchInput: document.getElementById("lang-search-input"),
+  langOptList: document.getElementById("lang-opt-list"),
+  langDetectBar: document.getElementById("lang-detect-bar"),
+  langDetectText: document.getElementById("lang-detect-text"),
+  langDetectApply: document.getElementById("lang-detect-apply"),
+  langDetectDismiss: document.getElementById("lang-detect-dismiss"),
+  slashMenu: document.getElementById("slash-menu"),
+  practiceModal: document.getElementById("practice-modal"),
+  practiceBody: document.getElementById("practice-body"),
+  practiceClose: document.getElementById("practice-close"),
+  ptabWrongNum: document.getElementById("ptab-wrong-num"),
+  ptabDoneNum: document.getElementById("ptab-done-num"),
   recentSection: document.getElementById("recent-section"),
   historyList: document.getElementById("history-list"),
   topbarTitle: document.getElementById("topbar-title"),
@@ -157,6 +181,7 @@ const serverStatus = {
 const config = {
   engineMode: localStorage.getItem(STORAGE_KEYS.mode) || "auto",
   model: localStorage.getItem(STORAGE_KEYS.model) || "qwen-plus",
+  language: localStorage.getItem(STORAGE_KEYS.language) || "Python",
 };
 
 /* ==================== 左侧「学习记录」持久化 ==================== */
@@ -384,15 +409,15 @@ function refreshEngineIndicator() {
 
   if (serverStatus.configured) {
     els.serverStatusBox.className = "status-box ok";
-    els.serverStatusBox.textContent = `✅ 服务端已安全配置阿里云百炼 Secret（默认模型：${serverStatus.defaultModel}），前端零密钥暴露。`;
+    els.serverStatusBox.textContent = `服务端已安全配置阿里云百炼 Secret（默认模型：${serverStatus.defaultModel}），前端零密钥暴露。`;
   } else if (serverStatus.available) {
     els.serverStatusBox.className = "status-box";
     els.serverStatusBox.textContent =
-      "🟡 已检测到 /api/chat 代理，但服务端尚未配置 DASHSCOPE_API_KEY（请在本地 .env 或 Cloudflare Pages Secret 环境变量配置）。当前自动使用内置本地引导引擎。";
+      "已检测到 /api/chat 代理，但服务端尚未配置 DASHSCOPE_API_KEY（请在本地 .env 或 Cloudflare Pages Secret 环境变量配置）。当前自动使用内置本地引导引擎。";
   } else {
     els.serverStatusBox.className = "status-box";
     els.serverStatusBox.textContent =
-      "🟡 当前为纯静态托管模式，正在使用内置本地引导引擎；通过 Git / Wrangler 部署到 Cloudflare Pages 或运行 node server.mjs 即可启用百炼代理。";
+      "当前为纯静态托管模式，正在使用内置本地引导引擎；通过 Git / Wrangler 部署到 Cloudflare Pages 或运行 node server.mjs 即可启用百炼代理。";
   }
 }
 
@@ -718,7 +743,7 @@ function createAssistantRow(stageLabel, passed) {
 
   const badge = document.createElement("div");
   badge.className = "stage-badge" + (passed === true ? " passed" : "");
-  badge.textContent = stageLabel || "🔍 引导思考中…";
+  badge.textContent = stageLabel || "引导思考中…";
   body.appendChild(badge);
 
   const bubble = document.createElement("div");
@@ -872,7 +897,7 @@ function attachToolsAndFollowups(body, rawMarkdown, followups = []) {
   copyBtn.addEventListener("click", async () => {
     try {
       await navigator.clipboard.writeText(rawMarkdown);
-      copyBtn.textContent = "已复制 ✓";
+      copyBtn.textContent = "已复制";
       setTimeout(() => {
         copyBtn.textContent = "复制";
       }, 1500);
@@ -881,7 +906,16 @@ function attachToolsAndFollowups(body, rawMarkdown, followups = []) {
     }
   });
 
+  const practiceBtn = document.createElement("button");
+  practiceBtn.type = "button";
+  practiceBtn.className = "tool-btn practice-cta-btn";
+  practiceBtn.innerHTML = `<svg class="ic xs" aria-hidden="true"><use href="#ic-trophy"/></svg><span>进入实战训练</span>`;
+  practiceBtn.addEventListener("click", () => {
+    practiceCtrl?.openModal({ topicText: learningSession.originalQuestion || rawMarkdown });
+  });
+
   tools.appendChild(copyBtn);
+  tools.appendChild(practiceBtn);
   body.appendChild(tools);
 
   if (Array.isArray(followups) && followups.length > 0) {
@@ -942,13 +976,20 @@ async function runCloudApiTurn(userText, isSubstantiveAttempt) {
   let rawAccumulated = "";
   let streamCompletedNormally = false;
   try {
+    const apiMessages = learningSession.messages.map((m, idx) => ({
+      role: m.role,
+      content:
+        idx === learningSession.messages.length - 1 && m.role === "user" && config.language
+          ? `${m.content}\n\n[用户当前选择的编程语言偏好：${config.language}，若涉及代码示例或语法说明请优先使用 ${config.language}]`
+          : m.content,
+    }));
     const res = await fetch("/api/chat", {
       method: "POST",
       headers,
       signal: controller.signal,
       body: JSON.stringify({
         model,
-        messages: learningSession.messages.map((m) => ({ role: m.role, content: m.content })),
+        messages: apiMessages,
       }),
     });
 
@@ -1105,8 +1146,8 @@ async function runCloudApiTurn(userText, isSubstantiveAttempt) {
       learningSession.step = localRes.step;
       learningSession.passed = localRes.passed === true;
 
-      const stageLabel = "🟡 百炼接口暂不可用 · 已保留上下文切换本地引擎";
-      const fallbackText = `> ⚠️ 提示：连接阿里云百炼失败（${err.message}），已自动保留原题进度切换本地引导引擎。\n\n${localRes.content}`;
+      const stageLabel = "百炼暂不可用 · 已保留上下文切换本地引擎";
+      const fallbackText = `> 提示：连接阿里云百炼失败（${err.message}），已自动保留原题进度切换本地引导引擎。\n\n${localRes.content}`;
       badge.textContent = stageLabel;
       bubble.classList.remove("streaming");
       bubble.classList.toggle("passed-bubble", localRes.passed === true);
@@ -1127,7 +1168,7 @@ async function runCloudApiTurn(userText, isSubstantiveAttempt) {
       });
       persistCurrentSession();
     } else {
-      badge.textContent = "⚠️ 阿里云百炼调用失败";
+      badge.textContent = "阿里云百炼调用失败";
       bubble.classList.remove("streaming");
       bubble.innerHTML = renderMarkdown(
         `调用阿里云百炼失败：**${err.message}**\n\n请检查服务端 \`.env\` / Cloudflare Secret 配置或点右上角切回「本地引擎」。`
@@ -1714,6 +1755,205 @@ function initHero3DOrb() {
 }
 
 // 初始化最近会话列表、3D 立体算法球 & 探测服务端状态
+/* ==================== 需求 7：启动动画（1.2秒可跳过，适配减少动态效果） ==================== */
+function initBootSplash() {
+  if (!els.bootSplash) return;
+  const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const seen = sessionStorage.getItem("socratic-boot-seen") === "1";
+  if (reduced || seen) {
+    els.bootSplash.hidden = true;
+    return;
+  }
+  let closed = false;
+  const closeSplash = () => {
+    if (closed) return;
+    closed = true;
+    sessionStorage.setItem("socratic-boot-seen", "1");
+    els.bootSplash.classList.add("fade-out");
+    setTimeout(() => {
+      els.bootSplash.hidden = true;
+    }, 240);
+  };
+  els.bootSkip?.addEventListener("click", (e) => {
+    e.stopPropagation();
+    closeSplash();
+  });
+  els.bootSplash.addEventListener("click", closeSplash);
+  setTimeout(closeSplash, 1250);
+}
+
+/* ==================== 需求 3：桌面端可收缩侧边栏 + 状态记忆 + Ctrl/Cmd+B ==================== */
+function setDesktopSidebarCollapsed(collapsed) {
+  document.body.classList.toggle("sidebar-collapsed", collapsed);
+  localStorage.setItem(STORAGE_KEYS.sidebarCollapsed, collapsed ? "1" : "0");
+}
+
+if (localStorage.getItem(STORAGE_KEYS.sidebarCollapsed) === "1") {
+  document.body.classList.add("sidebar-collapsed");
+}
+
+els.sidebarCollapseBtn?.addEventListener("click", () => {
+  setDesktopSidebarCollapsed(!document.body.classList.contains("sidebar-collapsed"));
+});
+
+document.addEventListener("keydown", (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "b") {
+    e.preventDefault();
+    if (window.innerWidth >= 1080) {
+      setDesktopSidebarCollapsed(!document.body.classList.contains("sidebar-collapsed"));
+    } else {
+      setSidebarOpen(!document.body.classList.contains("sidebar-open"));
+    }
+  }
+});
+
+/* ==================== 需求 4：编程语言选择器 + 自动识别 + 记忆 ==================== */
+let detectedLangCandidate = null;
+
+function setSelectedLanguage(lang) {
+  config.language = lang;
+  localStorage.setItem(STORAGE_KEYS.language, lang);
+  if (els.langQuickLabel) els.langQuickLabel.textContent = lang;
+  els.langOptList?.querySelectorAll(".lang-opt").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.lang === lang);
+  });
+}
+
+function detectCodeLanguage(text) {
+  if (!text || text.length < 18) return null;
+  if (/#include\s*<|std::|cout\s*<<|vector\s*</i.test(text)) return "C++";
+  if (/#include\s*<stdio\.h>|printf\s*\(|scanf\s*\(/i.test(text)) return "C";
+  if (/public\s+(?:static\s+)?(?:class|void|int)|System\.out\.print/i.test(text)) return "Java";
+  if (/\bfunc\s+\w+\s*\(|package\s+main|fmt\.Print/i.test(text)) return "Go";
+  if (/\b(?:const|let|function)\s+\w+|console\.log|=>\s*\{/i.test(text)) return "JavaScript";
+  if (/\bdef\s+\w+\s*\(|elif\s+|print\s*\(|range\s*\(/i.test(text)) return "Python";
+  return null;
+}
+
+setSelectedLanguage(config.language);
+
+if (els.langQuickBtn && els.langPopover) {
+  els.langQuickBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const opening = els.langPopover.hidden;
+    els.langPopover.hidden = !opening;
+    els.langQuickBtn.setAttribute("aria-expanded", String(opening));
+    if (opening && els.langSearchInput) {
+      els.langSearchInput.value = "";
+      els.langOptList?.querySelectorAll(".lang-opt").forEach((b) => (b.hidden = false));
+      setTimeout(() => els.langSearchInput.focus(), 20);
+    }
+  });
+
+  els.langSearchInput?.addEventListener("input", () => {
+    const q = els.langSearchInput.value.trim().toLowerCase();
+    els.langOptList?.querySelectorAll(".lang-opt").forEach((b) => {
+      const hit = !q || b.textContent.toLowerCase().includes(q);
+      b.hidden = !hit;
+    });
+  });
+
+  els.langOptList?.querySelectorAll(".lang-opt").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      setSelectedLanguage(btn.dataset.lang);
+      els.langPopover.hidden = true;
+      els.langQuickBtn.setAttribute("aria-expanded", "false");
+    });
+  });
+
+  document.addEventListener("click", (e) => {
+    if (!els.langPopover.hidden && !e.target.closest(".lang-picker-wrap")) {
+      els.langPopover.hidden = true;
+      els.langQuickBtn.setAttribute("aria-expanded", "false");
+    }
+  });
+}
+
+els.input.addEventListener("input", () => {
+  // 自动识别代码语言
+  const detected = detectCodeLanguage(els.input.value);
+  if (detected && detected !== config.language && els.langDetectBar) {
+    detectedLangCandidate = detected;
+    els.langDetectText.textContent = `检测到 ${detected} 代码，是否切换？`;
+    els.langDetectBar.hidden = false;
+  } else if (!detected && els.langDetectBar) {
+    els.langDetectBar.hidden = true;
+  }
+
+  // 需求 6：斜杠快捷指令（输入 / 自动浮出）
+  if (els.slashMenu) {
+    const val = els.input.value;
+    if (val.startsWith("/") && !val.includes("\n") && val.length <= 12) {
+      const kw = val.slice(1).toLowerCase();
+      let anyVisible = false;
+      els.slashMenu.querySelectorAll(".slash-opt").forEach((b) => {
+        const show = !kw || b.dataset.cmd.toLowerCase().includes(kw) || b.textContent.toLowerCase().includes(kw);
+        b.hidden = !show;
+        if (show) anyVisible = true;
+      });
+      els.slashMenu.hidden = !anyVisible;
+    } else {
+      els.slashMenu.hidden = true;
+    }
+  }
+});
+
+els.langDetectApply?.addEventListener("click", () => {
+  if (detectedLangCandidate) setSelectedLanguage(detectedLangCandidate);
+  if (els.langDetectBar) els.langDetectBar.hidden = true;
+});
+els.langDetectDismiss?.addEventListener("click", () => {
+  if (els.langDetectBar) els.langDetectBar.hidden = true;
+});
+
+const SLASH_TEMPLATES = {
+  "/解释": "请一步步引导我理解下面这段代码的执行过程：\n\n",
+  "/找bug": "请帮我体检下面这段代码有哪些隐藏 Bug 或边界隐患：\n\n",
+  "/优化": "请引导我分析下面这段代码的时间/空间复杂度，并思考如何优化：\n\n",
+  "/测试用例": "请引导我为下面这段代码设计能覆盖极端边界的测试用例：\n\n",
+};
+
+els.slashMenu?.querySelectorAll(".slash-opt").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const cmd = btn.dataset.cmd;
+    els.slashMenu.hidden = true;
+    if (cmd === "/出题") {
+      els.input.value = "";
+      autoResize();
+      practiceCtrl?.openModal({ topicText: learningSession.originalQuestion || "" });
+      return;
+    }
+    els.input.value = SLASH_TEMPLATES[cmd] || "";
+    autoResize();
+    els.input.focus();
+  });
+});
+
+/* ==================== 需求 2：挂载实战训练 & 错题本控制器 ==================== */
+const practiceCtrl =
+  els.practiceModal && els.practiceBody
+    ? createPracticeController({
+        modalEl: els.practiceModal,
+        bodyEl: els.practiceBody,
+        wrongBadgeEl: els.wrongCountBadge,
+        ptabWrongEl: els.ptabWrongNum,
+        ptabDoneEl: els.ptabDoneNum,
+        getLanguage: () => config.language,
+        onLanguageChange: (lang) => setSelectedLanguage(lang),
+      })
+    : null;
+
+els.sidebarPracticeBtn?.addEventListener("click", () => {
+  setSidebarOpen(false);
+  practiceCtrl?.openModal();
+});
+els.navPracticeBtn?.addEventListener("click", () => practiceCtrl?.openModal());
+els.practiceClose?.addEventListener("click", () => practiceCtrl?.closeModal());
+els.practiceModal?.addEventListener("click", (e) => {
+  if (e.target === els.practiceModal) practiceCtrl?.closeModal();
+});
+
+initBootSplash();
 initHero3DOrb();
 renderHistorySidebar();
 probeServerStatus();

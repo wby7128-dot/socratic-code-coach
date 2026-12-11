@@ -5,7 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="dark light">
   <title>启思小答｜苏格拉底式编程教练</title>
-  <link rel="stylesheet" href="style.css?v=5.1">
+  <link rel="icon" type="image/svg+xml" href="logo.svg?v=5.2">
+  <link rel="apple-touch-icon" href="logo.svg?v=5.2">
+  <link rel="stylesheet" href="style.css?v=5.2">
 </head>
 <body class="is-home">
   <!-- 统一 24x24 / 1.6px 线性 SVG 图标库 -->
@@ -104,7 +106,7 @@
   <!-- 需求 7：轻量级启动动画（1.2秒自动结束，点击任意处或点“跳过”立即进入，自动适配减少动态效果） -->
   <div id="boot-splash" class="boot-splash" role="status" aria-live="polite" aria-label="启思小答正在加载">
     <div class="boot-card">
-      <div class="boot-orb" aria-hidden="true"></div>
+      <img src="logo.svg?v=5.2" class="boot-logo-img" width="56" height="56" alt="启思小答 Logo">
       <div class="boot-title">启思小答</div>
       <div class="boot-sub">编程讲解与实战训练工作台</div>
       <div class="boot-bar" aria-hidden="true"><span class="boot-bar-fill"></span></div>
@@ -125,7 +127,7 @@
     <aside id="sidebar" class="sidebar" aria-label="侧边栏导航">
       <div class="sidebar-head">
         <div class="sidebar-brand">
-          <span class="sidebar-brand-mark" aria-hidden="true">启</span>
+          <img src="logo.svg?v=5.2" class="sidebar-logo-img" width="30" height="30" alt="启思小答">
           <div class="sidebar-brand-text">
             <strong>启思小答</strong>
             <small>苏格拉底式编程教练</small>
@@ -199,7 +201,7 @@
             <svg class="ic sm" aria-hidden="true"><use href="#ic-menu"/></svg>
           </button>
           <a href="#" class="spline-logo home-only" aria-label="启思小答首页">
-            <span class="spline-orb-icon" aria-hidden="true"></span>
+            <img src="logo.svg?v=5.2" class="topbar-logo-img" width="24" height="24" alt="启思小答">
             <span>启思小答</span>
           </a>
           <button id="brand-home" class="ghost-btn chat-only" type="button" title="返回首页">
@@ -285,7 +287,7 @@
             <div class="wb-left">
               <div class="wb-agent-feed home-only">
                 <div class="wb-agent-row">
-                  <span class="wb-agent-avatar">启</span>
+                  <img src="logo.svg?v=5.2" class="wb-agent-logo" width="26" height="26" alt="启思小答">
                   <div class="wb-agent-msg">
                     <strong>苏格拉底教练</strong>
                     <p>绝不直接甩完整作业源码——粘贴代码或问一个原理，我带你一步步推演。</p>
@@ -537,6 +539,6 @@
     </div>
   </div>
 
-  <script type="module" src="app.js?v=5.1"></script>
+  <script type="module" src="app.js?v=5.2"></script>
 </body>
 </html>

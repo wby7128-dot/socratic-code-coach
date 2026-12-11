@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="qisi-bg" x1="6" y1="6" x2="58" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#3b82f6"/>
+      <stop offset="55%" stop-color="#2563eb"/>
+      <stop offset="100%" stop-color="#06b6d4"/>
+    </linearGradient>
+    <linearGradient id="qisi-shine" x1="12" y1="8" x2="52" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#qisi-bg)"/>
+  <rect x="2.75" y="2.75" width="58.5" height="58.5" rx="15.25" stroke="url(#qisi-shine)" stroke-width="1.5"/>
+  <!-- 几何化 “启 / Q” 思考脉冲徽标 -->
+  <circle cx="30" cy="30" r="14" stroke="#ffffff" stroke-width="5.2"/>
+  <path d="M39.5 39.5L47.5 47.5" stroke="#ffffff" stroke-width="5.2" stroke-linecap="round"/>
+  <circle cx="46.5" cy="18" r="4" fill="#a5f3fc"/>
+</svg>

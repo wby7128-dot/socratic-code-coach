@@ -739,7 +739,7 @@ function createAssistantRow(stageLabel, passed) {
 
   const avatar = document.createElement("div");
   avatar.className = "avatar";
-  avatar.textContent = "启";
+  avatar.innerHTML = `<img src="logo.svg?v=5.2" class="avatar-logo-img" width="28" height="28" alt="启思小答">`;
 
   const body = document.createElement("div");
   body.className = "msg-body";

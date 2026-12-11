@@ -3131,3 +3131,26 @@ body.is-chat .composer-box {
   background: var(--danger-subtle);
   color: var(--danger);
 }
+
+/* 全站统一品牌 Logo 样式（后续替换 logo.svg 即可一处修改全站生效） */
+.topbar-logo-img,
+.sidebar-logo-img,
+.wb-agent-logo,
+.avatar-logo-img,
+.boot-logo-img {
+  display: block;
+  object-fit: contain;
+  flex-shrink: 0;
+  border-radius: 26%;
+}
+
+.boot-logo-img {
+  box-shadow: 0 10px 34px rgba(37, 99, 235, 0.42);
+}
+
+.msg-row.assistant .avatar {
+  padding: 0;
+  background: transparent;
+  border: 0;
+  overflow: hidden;
+}

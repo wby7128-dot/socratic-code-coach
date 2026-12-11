@@ -3436,3 +3436,324 @@ body.is-home .composer-box:focus-within {
 .sidebar-new-btn {
   box-shadow: 0 4px 18px rgba(59, 130, 246, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.14);
 }
+
+
+/* ==========================================================================
+   v7.0 Cyber Studio 大改版：炫彩星云背景 / 虹彩大标题 / 悬浮徽章 / Bento 玻璃展板
+   ========================================================================== */
+
+/* 1) 全屏动态炫彩极光星云 + 鼠标跟随光束（一眼拉开视觉代差！） */
+.v7-ambient {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.v7-aurora {
+  position: absolute;
+  border-radius: 999px;
+  filter: blur(110px);
+  will-change: transform;
+}
+
+.v7-a1 {
+  width: 680px;
+  height: 440px;
+  top: -160px;
+  left: 12%;
+  background: radial-gradient(circle, rgba(59, 130, 246, 0.42), rgba(99, 102, 241, 0.22) 55%, transparent 75%);
+  animation: v7DriftA 13s ease-in-out infinite alternate;
+}
+
+.v7-a2 {
+  width: 620px;
+  height: 420px;
+  top: -80px;
+  right: 4%;
+  background: radial-gradient(circle, rgba(236, 72, 153, 0.30), rgba(168, 85, 247, 0.20) 52%, transparent 74%);
+  animation: v7DriftB 16s ease-in-out infinite alternate;
+}
+
+.v7-a3 {
+  width: 580px;
+  height: 360px;
+  bottom: -140px;
+  left: 38%;
+  background: radial-gradient(circle, rgba(6, 182, 212, 0.26), rgba(16, 185, 129, 0.14) 55%, transparent 76%);
+  animation: v7DriftA 19s ease-in-out infinite alternate-reverse;
+}
+
+@keyframes v7DriftA {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(60px, 36px, 0) scale(1.12); }
+}
+
+@keyframes v7DriftB {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(-70px, 44px, 0) scale(1.14); }
+}
+
+.v7-grid {
+  opacity: 0.9;
+  background-size: 40px 40px;
+}
+
+.v7-cursor-glow {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 480px;
+  height: 480px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.14) 0%, rgba(168, 85, 247, 0.06) 42%, transparent 70%);
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  pointer-events: none;
+  will-change: transform;
+}
+
+:root[data-theme="light"] .v7-aurora { opacity: 0.25; }
+:root[data-theme="light"] .v7-cursor-glow { display: none; }
+
+/* 2) 炫彩虹彩 Hero 排版 + 悬浮玻璃特性胶囊 */
+.v7-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 14px;
+  margin-bottom: 18px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(59, 130, 246, 0.16), rgba(168, 85, 247, 0.16), rgba(6, 182, 212, 0.16));
+  border: 1px solid rgba(125, 211, 252, 0.34);
+  font-size: 12px;
+  font-weight: 600;
+  color: #e0f2fe;
+  box-shadow: 0 0 24px rgba(56, 189, 248, 0.18);
+}
+
+:root[data-theme="light"] .v7-eyebrow {
+  color: #1d4ed8;
+}
+
+.v7-eyebrow-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #38bdf8;
+  box-shadow: 0 0 10px #38bdf8;
+  animation: livePulse 2s ease-in-out infinite;
+}
+
+.v7-gradient-text {
+  background: linear-gradient(95deg, #38bdf8 0%, #818cf8 36%, #f472b6 72%, #38bdf8 100%);
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: v7Shimmer 5.5s linear infinite;
+}
+
+@keyframes v7Shimmer {
+  to { background-position: 220% center; }
+}
+
+.v7-float-badges {
+  margin-top: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.v7-fbadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(10px);
+  font-size: 11.5px;
+  color: var(--text-2);
+}
+
+.v7-btn-glow {
+  background: linear-gradient(90deg, #ffffff 0%, #dbeafe 100%) !important;
+  box-shadow: 0 0 32px rgba(56, 189, 248, 0.36), 0 8px 24px rgba(0, 0, 0, 0.4) !important;
+}
+
+/* 3) 右侧 3D 视口顶部 3 算法霓虹切换条 */
+.vp-mode-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  pointer-events: auto;
+}
+
+.vp-mtab {
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 0;
+  background: transparent;
+  color: var(--text-2);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.14s, color 0.14s;
+}
+
+.vp-mtab:hover {
+  color: var(--text-1);
+}
+
+.vp-mtab.active {
+  background: linear-gradient(90deg, #3b82f6, #8b5cf6);
+  color: #ffffff;
+  box-shadow: 0 0 12px rgba(99, 102, 241, 0.6);
+}
+
+/* 4) Spline 同款 Bento 玻璃特性展板 */
+.v7-bento {
+  margin-top: 22px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.bento-card {
+  position: relative;
+  padding: 20px 22px;
+  border-radius: 18px;
+  background: linear-gradient(155deg, rgba(22, 26, 38, 0.86) 0%, rgba(12, 14, 20, 0.92) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  backdrop-filter: blur(16px);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow: hidden;
+  transition: transform 0.18s ease, border-color 0.2s ease, box-shadow 0.22s ease;
+}
+
+:root[data-theme="light"] .bento-card {
+  background: linear-gradient(155deg, #ffffff 0%, #f8fafc 100%);
+  border-color: var(--border-2);
+}
+
+.bento-card[role="button"] {
+  cursor: pointer;
+}
+
+.bento-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(96, 165, 250, 0.55);
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.5), 0 0 24px rgba(59, 130, 246, 0.16);
+}
+
+.bento-wide {
+  grid-column: 1 / -1;
+}
+
+.bento-accent {
+  background: linear-gradient(145deg, rgba(16, 185, 129, 0.16) 0%, rgba(15, 20, 32, 0.92) 65%);
+  border-color: rgba(52, 211, 153, 0.3);
+}
+
+.bento-kicker {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: #7dd3fc;
+}
+
+.bento-accent .bento-kicker {
+  color: #34d399;
+}
+
+.bento-card h3 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--text-1);
+}
+
+.bento-card p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--text-2);
+}
+
+.bento-lab-grid {
+  margin-top: 6px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.bento-mini-btn {
+  padding: 9px 11px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-1);
+  font-size: 12.5px;
+  font-weight: 550;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, transform 0.14s;
+}
+
+.bento-mini-btn:hover {
+  background: rgba(74, 136, 255, 0.16);
+  border-color: rgba(96, 165, 250, 0.55);
+  transform: translateY(-1px);
+}
+
+.bento-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.bento-cta {
+  margin-top: auto;
+  padding-top: 8px;
+  font-size: 12.5px;
+  font-weight: 650;
+  color: #60a5fa;
+}
+
+.bento-accent .bento-cta {
+  color: #34d399;
+}
+
+/* 5) 对话区用户气泡霓虹玻璃渐变 + macOS 代码框红黄绿圆点 */
+.bubble.user {
+  background: linear-gradient(135deg, rgba(59, 130, 246, 0.24), rgba(99, 102, 241, 0.22));
+  border-color: rgba(96, 165, 250, 0.35);
+}
+
+.code-head::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ff5f56;
+  box-shadow: 14px 0 0 #ffbd2e, 28px 0 0 #27c93f;
+  margin-right: 34px;
+  flex-shrink: 0;
+}
+
+@media (max-width: 760px) {
+  .v7-bento { grid-template-columns: 1fr; }
+  .bento-lab-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

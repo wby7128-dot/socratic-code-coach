@@ -1444,7 +1444,7 @@ function closeLabModal() {
   if (els.labModal) els.labModal.hidden = true;
 }
 
-document.querySelectorAll(".spline-nav-link[data-lab-modal]").forEach((btn) => {
+document.querySelectorAll(".spline-nav-link[data-lab-modal], .bento-mini-btn[data-lab-modal]").forEach((btn) => {
   btn.addEventListener("click", () => openLabModal(btn.dataset.labModal));
 });
 
@@ -1603,49 +1603,136 @@ function initHero3DOrb() {
     gridLines.push([[-gridX, 0.85, pz], [gridX, 0.85, pz]]);
   }
 
-  // 3D 冒泡排序状态机（10 根发光立体柱体循环演练）
+  // 3D 多算法切换状态机（支持：bubble 3D 冒泡 / select 3D 选择 / binary 3D 二分查找）
   const N = 10;
+  let vpMode = "bubble";
   const makeShuffled = () => {
-    const arr = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
-    for (let k = arr.length - 1; k > 0; k--) {
+    const a = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+    for (let k = a.length - 1; k > 0; k--) {
       const r = Math.floor(Math.random() * (k + 1));
-      [arr[k], arr[r]] = [arr[r], arr[k]];
+      [a[k], a[r]] = [a[r], a[k]];
     }
-    return arr;
+    return a;
   };
 
   let arr = [8, 4, 10, 3, 9, 5, 11, 2, 7, 6];
   let passI = 0;
   let compJ = 0;
-  let phase = "compare"; // compare | swap | done
+  let minIdx = 0;
+  let binL = 0, binR = N - 1, binMid = 4, binTarget = 9;
+  let phase = "compare";
   let phaseTick = 0;
-  const COMPARE_FRAMES = 22;
-  const SWAP_FRAMES = 26;
-  const DONE_FRAMES = 95;
-  let sortedFrom = N; // >= sortedFrom 均已归位变绿
+  const COMPARE_FRAMES = 20;
+  const SWAP_FRAMES = 24;
+  const DONE_FRAMES = 88;
+  let sortedFrom = N;
+
+  const resetVpMode = (mode) => {
+    vpMode = mode;
+    phaseTick = 0;
+    phase = "compare";
+    if (mode === "bubble") {
+      arr = makeShuffled();
+      passI = 0; compJ = 0; sortedFrom = N;
+    } else if (mode === "select") {
+      arr = makeShuffled();
+      passI = 0; compJ = 1; minIdx = 0; sortedFrom = -1;
+    } else {
+      arr = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+      binL = 0; binR = N - 1;
+      binTarget = arr[2 + Math.floor(Math.random() * (N - 3))];
+      binMid = Math.floor((binL + binR) / 2);
+    }
+    updateMeta();
+  };
+
+  document.querySelectorAll(".vp-mtab").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".vp-mtab").forEach((b) => b.classList.toggle("active", b === btn));
+      resetVpMode(btn.dataset.vpmode);
+    });
+  });
 
   const updateMeta = () => {
     if (!metaEl) return;
-    if (phase === "done") {
-      metaEl.textContent = "全部归位 · 即将洗牌";
-    } else if (phase === "swap") {
-      metaEl.textContent = `第 ${passI + 1} 趟 · 交换 ${arr[compJ]} ↔ ${arr[compJ + 1]}`;
-    } else {
-      metaEl.textContent = `第 ${passI + 1} 趟 · 比较 ${arr[compJ]} 与 ${arr[compJ + 1]}`;
+    if (vpMode === "binary") {
+      if (phase === "done") metaEl.textContent = `命中目标 ${binTarget} · 下标 ${binMid}`;
+      else metaEl.textContent = `找 ${binTarget} · 区间 [${binL}, ${binR}] mid=${binMid}`;
+      return;
     }
+    if (vpMode === "select") {
+      if (phase === "done") metaEl.textContent = "选择排序完成 · 即将洗牌";
+      else if (phase === "swap") metaEl.textContent = `第 ${passI + 1} 轮 · 最小值 ${arr[minIdx]} 归位`;
+      else metaEl.textContent = `第 ${passI + 1} 轮 · 寻找最小值 (${arr[minIdx]})`;
+      return;
+    }
+    if (phase === "done") metaEl.textContent = "全部归位 · 即将洗牌";
+    else if (phase === "swap") metaEl.textContent = `第 ${passI + 1} 趟 · 交换 ${arr[compJ]} ↔ ${arr[compJ + 1]}`;
+    else metaEl.textContent = `第 ${passI + 1} 趟 · 比较 ${arr[compJ]} 与 ${arr[compJ + 1]}`;
   };
   updateMeta();
 
   const advanceSort = () => {
     phaseTick += 1;
+    if (vpMode === "binary") {
+      if (phase === "done") {
+        if (phaseTick >= DONE_FRAMES) resetVpMode("binary");
+        return;
+      }
+      if (phaseTick >= 36) {
+        phaseTick = 0;
+        if (arr[binMid] === binTarget) {
+          phase = "done";
+        } else if (arr[binMid] < binTarget) {
+          binL = binMid + 1;
+          binMid = Math.floor((binL + binR) / 2);
+        } else {
+          binR = binMid - 1;
+          binMid = Math.floor((binL + binR) / 2);
+        }
+        updateMeta();
+      }
+      return;
+    }
+
+    if (vpMode === "select") {
+      if (phase === "compare") {
+        if (phaseTick >= 15) {
+          phaseTick = 0;
+          if (arr[compJ] < arr[minIdx]) minIdx = compJ;
+          compJ += 1;
+          if (compJ >= N) {
+            phase = minIdx !== passI ? "swap" : "next";
+            if (phase === "next") {
+              sortedFrom = passI;
+              passI += 1;
+              if (passI >= N - 1) { sortedFrom = N - 1; phase = "done"; }
+              else { minIdx = passI; compJ = passI + 1; phase = "compare"; }
+            }
+          }
+          updateMeta();
+        }
+      } else if (phase === "swap") {
+        if (phaseTick >= SWAP_FRAMES) {
+          [arr[passI], arr[minIdx]] = [arr[minIdx], arr[passI]];
+          sortedFrom = passI;
+          passI += 1;
+          phaseTick = 0;
+          if (passI >= N - 1) { sortedFrom = N - 1; phase = "done"; }
+          else { minIdx = passI; compJ = passI + 1; phase = "compare"; }
+          updateMeta();
+        }
+      } else if (phase === "done" && phaseTick >= DONE_FRAMES) {
+        resetVpMode("select");
+      }
+      return;
+    }
+
     if (phase === "compare") {
       if (phaseTick >= COMPARE_FRAMES) {
         phaseTick = 0;
-        if (arr[compJ] > arr[compJ + 1]) {
-          phase = "swap";
-        } else {
-          stepNextPair();
-        }
+        if (arr[compJ] > arr[compJ + 1]) phase = "swap";
+        else stepNextPair();
         updateMeta();
       }
     } else if (phase === "swap") {
@@ -1655,16 +1742,8 @@ function initHero3DOrb() {
         stepNextPair();
         updateMeta();
       }
-    } else if (phase === "done") {
-      if (phaseTick >= DONE_FRAMES) {
-        arr = makeShuffled();
-        passI = 0;
-        compJ = 0;
-        sortedFrom = N;
-        phase = "compare";
-        phaseTick = 0;
-        updateMeta();
-      }
+    } else if (phase === "done" && phaseTick >= DONE_FRAMES) {
+      resetVpMode("bubble");
     }
   };
 
@@ -1734,6 +1813,7 @@ function initHero3DOrb() {
     compare:  { top: "#fde047", front: "rgba(245, 158, 11, 0.90)", side: "rgba(217, 119, 6, 0.78)", edge: "rgba(254, 240, 138, 0.92)" },
     swap:     { top: "#fda4af", front: "rgba(244, 63, 94, 0.92)",  side: "rgba(190, 18, 60, 0.80)", edge: "rgba(255, 228, 230, 0.95)" },
     sorted:   { top: "#6ee7b7", front: "rgba(16, 185, 129, 0.86)", side: "rgba(5, 150, 105, 0.74)", edge: "rgba(167, 243, 208, 0.82)" },
+    dim:      { top: "#475569", front: "rgba(51, 65, 85, 0.34)",   side: "rgba(30, 41, 59, 0.28)",  edge: "rgba(100, 116, 139, 0.28)" },
   };
 
   const drawFace = (pts, fill, stroke) => {
@@ -1785,17 +1865,38 @@ function initHero3DOrb() {
     const bars = arr.map((val, i) => {
       let cx = startX + i * spacing;
       let cz = 0;
-      let state = i >= sortedFrom ? "sorted" : "unsorted";
-      if (phase === "compare" && (i === compJ || i === compJ + 1)) {
-        state = "compare";
-      } else if (phase === "swap" && i === compJ) {
-        state = "swap";
-        cx += spacing * ease;
-        cz += Math.sin(ease * Math.PI) * 0.42;
-      } else if (phase === "swap" && i === compJ + 1) {
-        state = "swap";
-        cx -= spacing * ease;
-        cz -= Math.sin(ease * Math.PI) * 0.42;
+      let state = "unsorted";
+      if (vpMode === "binary") {
+        if (i === binMid) state = phase === "done" ? "sorted" : "compare";
+        else if (i < binL || i > binR) state = "dim";
+        else state = "unsorted";
+      } else if (vpMode === "select") {
+        state = i <= sortedFrom ? "sorted" : "unsorted";
+        if (phase === "compare") {
+          if (i === minIdx) state = "swap";
+          else if (i === compJ) state = "compare";
+        } else if (phase === "swap" && i === passI) {
+          state = "swap";
+          cx += (minIdx - passI) * spacing * ease;
+          cz += Math.sin(ease * Math.PI) * 0.45;
+        } else if (phase === "swap" && i === minIdx) {
+          state = "swap";
+          cx -= (minIdx - passI) * spacing * ease;
+          cz -= Math.sin(ease * Math.PI) * 0.45;
+        }
+      } else {
+        state = i >= sortedFrom ? "sorted" : "unsorted";
+        if (phase === "compare" && (i === compJ || i === compJ + 1)) {
+          state = "compare";
+        } else if (phase === "swap" && i === compJ) {
+          state = "swap";
+          cx += spacing * ease;
+          cz += Math.sin(ease * Math.PI) * 0.42;
+        } else if (phase === "swap" && i === compJ + 1) {
+          state = "swap";
+          cx -= spacing * ease;
+          cz -= Math.sin(ease * Math.PI) * 0.42;
+        }
       }
       const barH = 0.28 + (val / 11) * 1.55;
       const center = project([cx, baseY - barH * 0.5, cz]);
@@ -2255,6 +2356,19 @@ els.sidebarPracticeBtn?.addEventListener("click", () => {
   practiceCtrl?.openModal();
 });
 els.navPracticeBtn?.addEventListener("click", () => practiceCtrl?.openModal());
+document.getElementById("hero-cta-practice")?.addEventListener("click", () => practiceCtrl?.openModal());
+document.getElementById("bento-practice-card")?.addEventListener("click", () => practiceCtrl?.openModal());
+document.getElementById("bento-model-card")?.addEventListener("click", openSettings);
+
+// v7.0 全屏鼠标跟随星云柔光
+const v7Glow = document.getElementById("v7-cursor-glow");
+if (v7Glow && window.matchMedia && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  window.addEventListener("pointermove", (e) => {
+    if (!document.body.classList.contains("is-home")) return;
+    v7Glow.style.transform = `translate3d(${e.clientX - 240}px, ${e.clientY - 240}px, 0)`;
+    v7Glow.style.opacity = "1";
+  }, { passive: true });
+}
 els.practiceClose?.addEventListener("click", () => practiceCtrl?.closeModal());
 els.practiceModal?.addEventListener("click", (e) => {
   if (e.target === els.practiceModal) practiceCtrl?.closeModal();

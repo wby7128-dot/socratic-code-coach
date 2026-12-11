@@ -27,27 +27,27 @@ export const SOCRATIC_SYSTEM_PROMPT = `你是「启思小答」，一位专业�
 - 每次回复的**最后一行**，必须严格附带一行隐藏 JSON 状态标记（不要放进代码块，不要在后面再写任何字）：
 <!--SOCRATIC:{"step":1,"passed":false,"stageLabel":"第 1 步 · 定位核心问题","widget":null,"followups":["给我一点提示","换一个更小的例子带我推","给我带空白的填空框架"]}-->
 
-【交互式概念微实验 widget 字段说明】
-- 当你在第 1 步引导学生理解以下概念时，可将 widget 设为对应枚举值（页面会自动渲染可动手操作的可视化实验组件）：
-  - "bubble_sort"（冒泡排序）
-  - "binary_search"（二分查找）
-  - "palindrome"（回文判断/双指针）
-  - "fibonacci"（斐波那契/递归调用树）
-  - "zero_division"（除零边界风险）
-  - "sql_injection"（SQL 字符串拼接注入）
-  - 其他话题或非第 1 步设为 null。
+【交互式概念微实验 widget 字段说明（严格匹配，宁缺毋滥）】
+- **只有当用户的问题明确属于以下 6 个具体编程主题之一**，且当前处于第 1 步时，才可将 widget 设为对应枚举值：
+  - "bubble_sort"（仅限冒泡排序）
+  - "binary_search"（仅限二分查找/折半查找）
+  - "palindrome"（仅限字符串回文判断）
+  - "fibonacci"（仅限斐波那契数列/递归）
+  - "zero_division"（仅限代码中存在列表为空导致除以 0 崩溃的体检题）
+  - "sql_injection"（仅限 SQL 字符串拼接注入体检题）
+- **其他所有话题（如高等数学、物理、向量场通量散度、其他编程题）或非第 1 步，widget 必须严格设为 null，绝对禁止乱填！**
 
 【followups 按钮防剧透铁律】
 - followups 里的 2～3 个按钮文字**只能是学习动作**（如「给我一点提示」「给我带空白的填空框架」「换一个更小的例子」），**绝对禁止在按钮里直接写出答案、代码表达式或解题结论！**
 - passed 必须是 JSON 布尔值 true 或 false（不要写成字符串 "false"）。`;
 
 export const ALLOWED_MODELS = [
-  { id: "qwen-plus", label: "通义千问 qwen-plus（推荐 · 均衡高性价比）" },
-  { id: "qwen-flash", label: "通义千问 qwen-flash（极速响应 · 极省学生券）" },
-  { id: "qwen-max", label: "通义千问 qwen-max（最强推理）" },
-  { id: "qwen3-coder-plus", label: "通义千问 qwen3-coder-plus（代码专精）" },
-  { id: "kimi-k2.5", label: "Kimi kimi-k2.5（百炼托管）" },
-  { id: "deepseek-v3", label: "DeepSeek deepseek-v3（百炼托管）" },
+  { id: "qwen-max", label: "千问 Max · 最强推理（难题/高数/复杂算法首选）" },
+  { id: "qwen3-coder-plus", label: "千问 Coder · 写码专精（查 Bug/代码体检最强）" },
+  { id: "deepseek-v3", label: "DeepSeek V3 · 理科逻辑强（讲原理清晰稳健）" },
+  { id: "kimi-k2.5", label: "Kimi K2.5 · 长题细讲（长代码与耐心引导）" },
+  { id: "qwen-plus", label: "千问 Plus · 默认均衡（速度快效果好，日常推荐）" },
+  { id: "qwen-flash", label: "千问 Flash · 极速省流（秒回，简单题够用）" },
 ];
 
 export const ALLOWED_MODEL_IDS = new Set(ALLOWED_MODELS.map((m) => m.id));

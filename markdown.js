@@ -38,20 +38,185 @@ function highlightCode(rawCode) {
   return html.replace(/\u0000TOK(\d+)\u0000/g, (_, idx) => tokens[Number(idx)]);
 }
 
-function renderInline(text) {
-  let s = escapeHtml(text);
-  // Inline code
-  s = s.replace(/`([^`]+)`/g, (_, code) => {
-    if (code.trim() === "____") {
-      return `<code class="inline-blank">____</code>`;
+const LATEX_SYMBOLS = {
+  nabla: "∇", partial: "∂", cdot: "·", times: "×", div: "÷", pm: "±", mp: "∓",
+  le: "≤", leq: "≤", ge: "≥", geq: "≥", ne: "≠", neq: "≠", approx: "≈", equiv: "≡",
+  infty: "∞", to: "→", rightarrow: "→", leftarrow: "←", Rightarrow: "⇒", Leftarrow: "⇐",
+  leftrightarrow: "↔", Leftrightarrow: "⇔", mapsto: "↦",
+  sum: "∑", prod: "∏", int: "∫", iint: "∬", iiint: "∭", oint: "∮",
+  in: "∈", notin: "∉", subset: "⊂", subseteq: "⊆", supset: "⊃", cup: "∪", cap: "∩",
+  emptyset: "∅", forall: "∀", exists: "∃", neg: "¬", land: "∧", lor: "∨",
+  cdots: "⋯", ldots: "…", dots: "…", ddots: "⋱", vdots: "⋮",
+  alpha: "α", beta: "β", gamma: "γ", delta: "δ", epsilon: "ε", varepsilon: "ε",
+  zeta: "ζ", eta: "η", theta: "θ", vartheta: "ϑ", iota: "ι", kappa: "κ",
+  lambda: "λ", mu: "μ", nu: "ν", xi: "ξ", pi: "π", rho: "ρ", sigma: "σ",
+  tau: "τ", upsilon: "υ", phi: "φ", varphi: "φ", chi: "χ", psi: "ψ", omega: "ω",
+  Gamma: "Γ", Delta: "Δ", Theta: "Θ", Lambda: "Λ", Xi: "Ξ", Pi: "Π",
+  Sigma: "Σ", Phi: "Φ", Psi: "Ψ", Omega: "Ω",
+  langle: "⟨", rangle: "⟩", lfloor: "⌊", rfloor: "⌋", lceil: "⌈", rceil: "⌉",
+  circ: "∘", star: "★", angle: "∠", perp: "⊥", parallel: "∥", propto: "∝",
+};
+
+function readBalancedGroup(src, startIdx) {
+  if (src[startIdx] !== "{") return null;
+  let depth = 0;
+  for (let i = startIdx; i < src.length; i++) {
+    if (src[i] === "{" && src[i - 1] !== "\\") depth += 1;
+    else if (src[i] === "}" && src[i - 1] !== "\\") {
+      depth -= 1;
+      if (depth === 0) {
+        return { content: src.slice(startIdx + 1, i), nextIdx: i + 1 };
+      }
     }
-    return `<code>${code}</code>`;
+  }
+  return null;
+}
+
+function renderLatexExpr(raw) {
+  let s = raw.trim();
+  // 去掉尺寸修饰符和排版空白命令
+  s = s.replace(/\\(?:left|right|big|Big|bigg|Bigg)\b/g, "");
+  s = s.replace(/\\(?:,|;|:|!|quad|qquad)\b/g, " ");
+  s = s.replace(/\\,/g, " ").replace(/\\;/g, " ").replace(/\\:/g, " ").replace(/\\!/g, "");
+
+  let out = "";
+  let i = 0;
+  while (i < s.length) {
+    const ch = s[i];
+    if (ch === "\\") {
+      const cmdMatch = s.slice(i + 1).match(/^([a-zA-Z]+|.)/);
+      if (!cmdMatch) {
+        i += 1;
+        continue;
+      }
+      const cmd = cmdMatch[1];
+      let next = i + 1 + cmd.length;
+      while (next < s.length && s[next] === " ") next += 1;
+
+      if (cmd === "frac" || cmd === "dfrac" || cmd === "tfrac") {
+        const g1 = readBalancedGroup(s, next);
+        if (g1) {
+          let n2 = g1.nextIdx;
+          while (n2 < s.length && s[n2] === " ") n2 += 1;
+          const g2 = readBalancedGroup(s, n2);
+          if (g2) {
+            out += `<span class="m-frac"><span class="m-num">${renderLatexExpr(g1.content)}</span><span class="m-den">${renderLatexExpr(g2.content)}</span></span>`;
+            i = g2.nextIdx;
+            continue;
+          }
+        }
+      }
+      if (cmd === "sqrt") {
+        const g1 = readBalancedGroup(s, next);
+        if (g1) {
+          out += `<span class="m-sqrt">√<span class="m-rad">${renderLatexExpr(g1.content)}</span></span>`;
+          i = g1.nextIdx;
+          continue;
+        }
+      }
+      if (cmd === "mathbf" || cmd === "boldsymbol" || cmd === "bm") {
+        const g1 = readBalancedGroup(s, next);
+        if (g1) {
+          out += `<strong class="m-bf">${renderLatexExpr(g1.content)}</strong>`;
+          i = g1.nextIdx;
+          continue;
+        }
+      }
+      if (cmd === "vec") {
+        const g1 = readBalancedGroup(s, next);
+        if (g1) {
+          out += `<span class="m-vec">${renderLatexExpr(g1.content)}</span>`;
+          i = g1.nextIdx;
+          continue;
+        }
+      }
+      if (cmd === "text" || cmd === "mathrm" || cmd === "operatorname") {
+        const g1 = readBalancedGroup(s, next);
+        if (g1) {
+          out += `<span class="m-rm">${escapeHtml(g1.content)}</span>`;
+          i = g1.nextIdx;
+          continue;
+        }
+      }
+      if (LATEX_SYMBOLS[cmd]) {
+        out += LATEX_SYMBOLS[cmd];
+        i = i + 1 + cmd.length;
+        continue;
+      }
+      if (cmd === "{" || cmd === "}" || cmd === "%") {
+        out += escapeHtml(cmd);
+        i = i + 1 + cmd.length;
+        continue;
+      }
+      if (cmd === "\\") {
+        out += "<br>";
+        i = i + 2;
+        continue;
+      }
+      i = i + 1 + cmd.length;
+      continue;
+    }
+
+    if (ch === "_" || ch === "^") {
+      const tag = ch === "_" ? "sub" : "sup";
+      let next = i + 1;
+      if (s[next] === "{") {
+        const g = readBalancedGroup(s, next);
+        if (g) {
+          out += `<${tag}>${renderLatexExpr(g.content)}</${tag}>`;
+          i = g.nextIdx;
+          continue;
+        }
+      } else if (next < s.length) {
+        out += `<${tag}>${escapeHtml(s[next])}</${tag}>`;
+        i = next + 1;
+        continue;
+      }
+    }
+
+    if (ch === "{" || ch === "}") {
+      i += 1;
+      continue;
+    }
+
+    out += escapeHtml(ch);
+    i += 1;
+  }
+  return out;
+}
+
+function renderInline(text) {
+  // 先保护行内代码与数学公式，避免被加粗/斜体正则误切
+  const slots = [];
+  const stash = (html) => {
+    const token = `\u0000INL${slots.length}\u0000`;
+    slots.push(html);
+    return token;
+  };
+
+  let raw = text;
+  // Inline code `...`
+  raw = raw.replace(/`([^`]+)`/g, (_, code) => {
+    if (code.trim() === "____") {
+      return stash(`<code class="inline-blank">____</code>`);
+    }
+    return stash(`<code>${escapeHtml(code)}</code>`);
   });
+  // Inline LaTeX $...$ 或 \(...\)
+  raw = raw.replace(/\$([^$\n]+?)\$/g, (_, expr) => {
+    if (/^\s*\d+(\.\d+)?\s*$/.test(expr)) return `$${expr}$`; // 保护纯金额如 $100
+    return stash(`<span class="math-inline">${renderLatexExpr(expr)}</span>`);
+  });
+  raw = raw.replace(/\\\((.+?)\\\)/g, (_, expr) =>
+    stash(`<span class="math-inline">${renderLatexExpr(expr)}</span>`)
+  );
+
+  let s = escapeHtml(raw);
   // Bold
   s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
   // Italic
   s = s.replace(/\*([^*]+)\*/g, "<em>$1</em>");
-  return s;
+  return s.replace(/\u0000INL(\d+)\u0000/g, (_, idx) => slots[Number(idx)]);
 }
 
 export function renderMarkdown(md) {
@@ -112,6 +277,37 @@ export function renderMarkdown(md) {
         .map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join("")}</tr>`)
         .join("")}</tbody>`;
       out.push(`<div class="md-table-wrap"><table class="md-table">${thead}${tbody}</table></div>`);
+      continue;
+    }
+
+    // Display Math block $$ ... $$ 或 \[ ... \]
+    const trimmedLine = line.trim();
+    if (trimmedLine.startsWith("$$") || trimmedLine.startsWith("\\[")) {
+      const isBracket = trimmedLine.startsWith("\\[");
+      const openTok = isBracket ? "\\[" : "$$";
+      const closeTok = isBracket ? "\\]" : "$$";
+      const rest = trimmedLine.slice(openTok.length);
+      if (rest.includes(closeTok)) {
+        const inner = rest.slice(0, rest.indexOf(closeTok));
+        out.push(`<div class="math-block">${renderLatexExpr(inner)}</div>`);
+        i += 1;
+        continue;
+      }
+      const mathLines = [];
+      if (rest.trim()) mathLines.push(rest);
+      i += 1;
+      while (i < lines.length) {
+        const cur = lines[i];
+        const endPos = cur.indexOf(closeTok);
+        if (endPos !== -1) {
+          if (cur.slice(0, endPos).trim()) mathLines.push(cur.slice(0, endPos));
+          i += 1;
+          break;
+        }
+        mathLines.push(cur);
+        i += 1;
+      }
+      out.push(`<div class="math-block">${renderLatexExpr(mathLines.join("\n"))}</div>`);
       continue;
     }
 

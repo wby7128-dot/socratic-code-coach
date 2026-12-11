@@ -213,23 +213,8 @@
       <!-- 对话流（点击胶囊或发送后出现） -->
       <section id="conversation" class="conversation" hidden aria-live="polite"></section>
 
-      <!-- 统一核心输入框（首页居中作为主角，对话时自然沉底悬浮） -->
+      <!-- 统一核心输入框（DeepSeek / ChatGPT 级极简设计：不遮挡正文，单按钮选模型） -->
       <section class="composer-dock">
-        <div id="quick-actions" class="quick-actions" hidden>
-          <button type="button" class="mini-action" data-quick="给我一点提示">
-            <svg class="ic xs" aria-hidden="true"><use href="#ic-bulb"/></svg>
-            <span>给点提示</span>
-          </button>
-          <button type="button" class="mini-action" data-quick="换一个更小的例子带我推">
-            <svg class="ic xs" aria-hidden="true"><use href="#ic-flask"/></svg>
-            <span>换个例子</span>
-          </button>
-          <button type="button" class="mini-action" data-quick="给我带空白的填空框架">
-            <svg class="ic xs" aria-hidden="true"><use href="#ic-frame"/></svg>
-            <span>填空框架</span>
-          </button>
-        </div>
-
         <form id="chat-form" class="composer-box">
           <textarea
             id="message-input"
@@ -248,24 +233,43 @@
             </div>
 
             <div class="composer-right">
-              <button id="settings-btn" class="mode-pill" type="button" title="切换引擎与模型设置">
-                <span id="mode-dot" class="mode-dot local" aria-hidden="true"></span>
-                <span id="mode-label">本地引擎</span>
-                <svg class="ic xs muted-ic" aria-hidden="true"><use href="#ic-chevron"/></svg>
-              </button>
-
               <div class="model-picker-wrap">
-                <button id="model-quick-btn" class="model-pill" type="button" aria-haspopup="listbox" aria-expanded="false" title="一键切换百炼模型">
-                  <span id="model-quick-label">qwen-plus</span>
+                <button id="model-quick-btn" class="model-pill" type="button" aria-haspopup="listbox" aria-expanded="false" title="切换 AI 模型">
+                  <span id="mode-dot" class="mode-dot local" aria-hidden="true"></span>
+                  <span id="model-quick-label">千问 Plus</span>
                   <svg class="ic xs muted-ic" aria-hidden="true"><use href="#ic-chevron"/></svg>
                 </button>
-                <div id="model-popover" class="model-popover" hidden role="listbox" aria-label="选择百炼模型">
-                  <button type="button" class="model-opt" data-model="qwen-plus"><strong>qwen-plus</strong><small>均衡推荐</small></button>
-                  <button type="button" class="model-opt" data-model="qwen-flash"><strong>qwen-flash</strong><small>极速低耗</small></button>
-                  <button type="button" class="model-opt" data-model="qwen-max"><strong>qwen-max</strong><small>强推理</small></button>
-                  <button type="button" class="model-opt" data-model="qwen3-coder-plus"><strong>qwen3-coder-plus</strong><small>代码专精</small></button>
-                  <button type="button" class="model-opt" data-model="kimi-k2.5"><strong>kimi-k2.5</strong><small>Kimi 托管</small></button>
-                  <button type="button" class="model-opt" data-model="deepseek-v3"><strong>deepseek-v3</strong><small>DeepSeek</small></button>
+                <div id="model-popover" class="model-popover" hidden role="listbox" aria-label="选择 AI 模型">
+                  <div class="model-popover-head">选择思考模型（按强弱与特长）</div>
+                  <button type="button" class="model-opt" data-model="qwen-max">
+                    <span class="model-opt-top"><strong>千问 Max</strong><span class="model-tier tier-best">最强推理</span></span>
+                    <small>难题、高数、复杂算法首选</small>
+                  </button>
+                  <button type="button" class="model-opt" data-model="qwen3-coder-plus">
+                    <span class="model-opt-top"><strong>千问 Coder</strong><span class="model-tier tier-code">写码专精</span></span>
+                    <small>查 Bug、代码体检最强</small>
+                  </button>
+                  <button type="button" class="model-opt" data-model="deepseek-v3">
+                    <span class="model-opt-top"><strong>DeepSeek V3</strong><span class="model-tier">理科逻辑</span></span>
+                    <small>讲原理清晰稳健</small>
+                  </button>
+                  <button type="button" class="model-opt" data-model="kimi-k2.5">
+                    <span class="model-opt-top"><strong>Kimi K2.5</strong><span class="model-tier">长题细讲</span></span>
+                    <small>长代码与耐心引导</small>
+                  </button>
+                  <button type="button" class="model-opt" data-model="qwen-plus">
+                    <span class="model-opt-top"><strong>千问 Plus</strong><span class="model-tier tier-rec">默认推荐</span></span>
+                    <small>速度快效果好，日常均衡</small>
+                  </button>
+                  <button type="button" class="model-opt" data-model="qwen-flash">
+                    <span class="model-opt-top"><strong>千问 Flash</strong><span class="model-tier">极速省流</span></span>
+                    <small>秒回，简单题够用</small>
+                  </button>
+                  <div class="model-popover-foot">
+                    <button id="settings-btn" class="model-settings-link" type="button">
+                      <span id="mode-label">引擎与离线设置…</span>
+                    </button>
+                  </div>
                 </div>
               </div>
 
@@ -279,20 +283,8 @@
           </div>
         </form>
 
-        <!-- 首页输入框下方：轻量元信息 + 4 枚带图标胶囊 + 最近会话列表 -->
+        <!-- 首页输入框下方：清爽快捷体验 + 有记录时才展示最近会话 -->
         <div id="home-extras" class="home-extras">
-          <div class="workspace-meta">
-            <span class="meta-item">
-              <svg class="ic xs" aria-hidden="true"><use href="#ic-folder"/></svg>
-              <span>socratic-code-coach</span>
-            </span>
-            <span class="meta-sep">/</span>
-            <span class="meta-item">
-              <svg class="ic xs" aria-hidden="true"><use href="#ic-branch"/></svg>
-              <span>苏格拉底 3 步引导</span>
-            </span>
-          </div>
-
           <div class="action-pills">
             <button type="button" class="action-pill pill-cobalt" data-prompt-id="topic_bubble">
               <span class="pill-ic-wrap"><svg class="ic xs" aria-hidden="true"><use href="#ic-flask"/></svg></span>
@@ -312,12 +304,11 @@
             </button>
           </div>
 
-          <!-- 最近会话列表（精确还原截图底部结构） -->
-          <section class="recent-section" aria-label="最近会话">
+          <section id="recent-section" class="recent-section" aria-label="最近会话" hidden>
             <div class="recent-head">
               <div class="recent-head-left">
                 <strong>最近会话</strong>
-                <span>启思小答 · 仅存本机</span>
+                <span>仅存本机</span>
               </div>
               <button id="clear-history-btn" class="recent-clear" type="button" hidden>清空</button>
             </div>
@@ -355,12 +346,12 @@
         <label class="field">
           <span>选择白名单模型</span>
           <select id="model-select">
-            <option value="qwen-plus">通义千问 qwen-plus（推荐 · 均衡高性价比）</option>
-            <option value="qwen-flash">通义千问 qwen-flash（极速 · 低耗）</option>
-            <option value="qwen-max">通义千问 qwen-max（强推理）</option>
-            <option value="qwen3-coder-plus">通义千问 qwen3-coder-plus（代码专精）</option>
-            <option value="kimi-k2.5">Kimi kimi-k2.5（百炼托管）</option>
-            <option value="deepseek-v3">DeepSeek deepseek-v3（百炼托管）</option>
+            <option value="qwen-max">千问 Max · 最强推理（难题/高数/复杂算法首选）</option>
+            <option value="qwen3-coder-plus">千问 Coder · 写码专精（查 Bug/代码体检最强）</option>
+            <option value="deepseek-v3">DeepSeek V3 · 理科逻辑强（讲原理清晰稳健）</option>
+            <option value="kimi-k2.5">Kimi K2.5 · 长题细讲（长代码与耐心引导）</option>
+            <option value="qwen-plus">千问 Plus · 默认推荐（速度快效果好，日常均衡）</option>
+            <option value="qwen-flash">千问 Flash · 极速省流（秒回，简单题够用）</option>
           </select>
           <small class="field-tip">
             浏览器绝不保存任何 API Key，密钥仅存放在服务端 <code>.env</code> 或 Cloudflare Pages Secret。

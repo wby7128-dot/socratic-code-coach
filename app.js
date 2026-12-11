@@ -23,11 +23,26 @@ function inferWidgetForFirstTurn(text) {
   if (/冒泡|bubble\s*sort/i.test(text)) return "bubble_sort";
   if (/二分|折半|binary\s*search/i.test(text)) return "binary_search";
   if (/回文|palindrome/i.test(text)) return "palindrome";
-  if (/斐波那契|fibonacci|递归/i.test(text)) return "fibonacci";
+  if (/斐波那契|fibonacci/i.test(text)) return "fibonacci";
   if (/SELECT\b[\s\S]*(\+|f["'])|SQL\s*注入/i.test(text)) return "sql_injection";
-  if (/\/\s*len\(|除零|ZeroDivision/i.test(text)) return "zero_division";
+  if (/\/\s*len\(|除零|ZeroDivision|平均分.*代码|代码.*平均分/i.test(text)) return "zero_division";
   return null;
 }
+
+// 严格校验模型返回的 widget 是否真的与用户原题相关，杜绝问高数/物理时误弹无关代码沙盒
+function isWidgetRelevantToPrompt(widgetId, text) {
+  if (!widgetId || !ALLOWED_WIDGETS.has(widgetId) || !text) return false;
+  return inferWidgetForFirstTurn(text) === widgetId;
+}
+
+const MODEL_SHORT_LABELS = {
+  "qwen-max": "千问 Max · 最强",
+  "qwen3-coder-plus": "千问 Coder · 写码",
+  "deepseek-v3": "DeepSeek V3",
+  "kimi-k2.5": "Kimi K2.5",
+  "qwen-plus": "千问 Plus",
+  "qwen-flash": "千问 Flash · 极速",
+};
 
 function mountConceptLab(body, widgetId, flowchartCode = null, bubbleSnapshot = null) {
   if (bubbleSnapshot) {
@@ -70,6 +85,7 @@ const els = {
   sidebarHistoryList: document.getElementById("sidebar-history-list"),
   sidebarClearBtn: document.getElementById("sidebar-clear-btn"),
   sidebarSettingsBtn: document.getElementById("sidebar-settings-btn"),
+  recentSection: document.getElementById("recent-section"),
   historyList: document.getElementById("history-list"),
   topbarTitle: document.getElementById("topbar-title"),
   welcome: document.getElementById("welcome"),
@@ -269,6 +285,7 @@ function renderHistorySidebar() {
   const list = loadSavedSessions();
   if (els.clearHistoryBtn) els.clearHistoryBtn.hidden = list.length === 0;
   if (els.sidebarClearBtn) els.sidebarClearBtn.hidden = list.length === 0;
+  if (els.recentSection) els.recentSection.hidden = list.length === 0;
 
   const targets = [
     { el: els.historyList, limit: 8, closeDrawerOnOpen: false },
@@ -311,7 +328,7 @@ function openSavedSession(item) {
   document.body.classList.add("is-chat");
   els.welcome.hidden = true;
   els.conversation.hidden = false;
-  els.quickActions.hidden = learningSession.passed;
+  if (els.quickActions) els.quickActions.hidden = learningSession.passed;
   els.topbarTitle.textContent = learningSession.title || "探索进行中";
   els.conversation.innerHTML = "";
 
@@ -352,13 +369,15 @@ function shouldUseCloudApi() {
 function refreshEngineIndicator() {
   const useCloud = shouldUseCloudApi();
   const modelName = getEffectiveModel();
-  if (els.modelQuickLabel) els.modelQuickLabel.textContent = modelName;
+  const friendlyName = MODEL_SHORT_LABELS[modelName] || modelName;
   if (useCloud) {
-    els.modeDot.className = "mode-dot cloud";
-    els.modeLabel.textContent = "百炼在线";
+    if (els.modeDot) els.modeDot.className = "mode-dot cloud";
+    if (els.modelQuickLabel) els.modelQuickLabel.textContent = friendlyName;
+    if (els.modeLabel) els.modeLabel.textContent = "百炼在线 · 切换引擎或离线模式…";
   } else {
-    els.modeDot.className = "mode-dot local";
-    els.modeLabel.textContent = "本地引擎";
+    if (els.modeDot) els.modeDot.className = "mode-dot local";
+    if (els.modelQuickLabel) els.modelQuickLabel.textContent = "本地离线引擎";
+    if (els.modeLabel) els.modeLabel.textContent = "本地引擎 · 配置百炼云端模型…";
   }
 
   els.accessTokenField.hidden = !serverStatus.requiresAccessToken;
@@ -417,7 +436,13 @@ function closeSettings() {
   els.settingsModal.hidden = true;
 }
 
-els.settingsBtn.addEventListener("click", openSettings);
+els.settingsBtn.addEventListener("click", () => {
+  if (els.modelPopover) {
+    els.modelPopover.hidden = true;
+    els.modelQuickBtn?.setAttribute("aria-expanded", "false");
+  }
+  openSettings();
+});
 
 // 内联模型快速下拉菜单（无需打开弹窗即可 1 秒切 qwen-plus / kimi-k2.5）
 function syncModelPopoverActive() {
@@ -843,30 +868,20 @@ function attachToolsAndFollowups(body, rawMarkdown, followups = []) {
   const copyBtn = document.createElement("button");
   copyBtn.type = "button";
   copyBtn.className = "tool-btn";
-  copyBtn.textContent = "复制引导";
+  copyBtn.textContent = "复制";
   copyBtn.addEventListener("click", async () => {
     try {
       await navigator.clipboard.writeText(rawMarkdown);
       copyBtn.textContent = "已复制 ✓";
       setTimeout(() => {
-        copyBtn.textContent = "复制引导";
+        copyBtn.textContent = "复制";
       }, 1500);
     } catch {
       copyBtn.textContent = "复制失败";
     }
   });
 
-  const helpfulBtn = document.createElement("button");
-  helpfulBtn.type = "button";
-  helpfulBtn.className = "tool-btn";
-  helpfulBtn.textContent = "有启发";
-  helpfulBtn.addEventListener("click", () => {
-    helpfulBtn.classList.toggle("active");
-    helpfulBtn.textContent = helpfulBtn.classList.contains("active") ? "有启发 ✓" : "有启发";
-  });
-
   tools.appendChild(copyBtn);
-  tools.appendChild(helpfulBtn);
   body.appendChild(tools);
 
   if (Array.isArray(followups) && followups.length > 0) {
@@ -898,8 +913,9 @@ function setStreamingUI(active, status = "") {
 async function runCloudApiTurn(userText, isSubstantiveAttempt) {
   const myVersion = sessionVersion;
   const model = getEffectiveModel();
-  setStreamingUI(true, `百炼 ${model} 思考中…`);
-  const { body, badge, bubble } = createAssistantRow(`阿里云百炼（${model}）引导中`, false);
+  const friendlyModel = MODEL_SHORT_LABELS[model] || model;
+  setStreamingUI(true, "思考中…");
+  const { body, badge, bubble } = createAssistantRow(`${friendlyModel} · 思考引导中`, false);
 
   // 0 毫秒即时弹出概念微实验或代码流程图（同一会话若已展示过实验或完成态快照，后续追问绝不重复插入初始实验）
   const alreadyHasLab = learningSession.messages.some((m) => m.widget || m.bubbleSnapshot);
@@ -1028,14 +1044,15 @@ async function runCloudApiTurn(userText, isSubstantiveAttempt) {
 
     const stageLabel = allowPass
       ? meta?.stageLabel || "通关绿灯 · 独立推导完成"
-      : meta?.stageLabel || `阿里云百炼（${model}）第 ${step} 步`;
-    // 引导进行中统一使用底部单排快捷操作条，避免消息内再渲染第二排重复按钮遮挡正文
+      : meta?.stageLabel || `${friendlyModel} · 第 ${step} 步`;
     const followups = [];
+    const topicText = learningSession.originalQuestion || userText;
+    const safeMetaWidget = isWidgetRelevantToPrompt(meta?.widget, topicText) ? meta.widget : null;
     const resolvedWidget = alreadyHasLab
       ? null
-      : meta?.widget ||
+      : safeMetaWidget ||
         instantWidget ||
-        (step === 1 && !isSubstantiveAttempt ? inferWidgetForFirstTurn(userText) : null);
+        (step === 1 && !isSubstantiveAttempt ? inferWidgetForFirstTurn(topicText) : null);
     const flowchartCode =
       !alreadyHasLab && !resolvedWidget && step === 1 && !isSubstantiveAttempt && looksLikeCode(userText)
         ? userText
@@ -1051,7 +1068,7 @@ async function runCloudApiTurn(userText, isSubstantiveAttempt) {
     }
     attachToolsAndFollowups(body, finalText, followups);
     if (allowPass) {
-      els.quickActions.hidden = true;
+      if (els.quickActions) els.quickActions.hidden = true;
       appendReflectionCard(body, true);
     }
     updateProgress(step, allowPass);
@@ -1096,7 +1113,7 @@ async function runCloudApiTurn(userText, isSubstantiveAttempt) {
       bubble.innerHTML = renderCoachHtml(fallbackText, localRes.passed === true);
       attachToolsAndFollowups(body, localRes.content, localRes.followups);
       if (localRes.passed === true) {
-        els.quickActions.hidden = true;
+        if (els.quickActions) els.quickActions.hidden = true;
         appendReflectionCard(body, true);
       }
       updateProgress(localRes.step, localRes.passed === true);
@@ -1133,7 +1150,7 @@ function runLocalTurn(userText) {
   if (result.evidenceAccepted) {
     learningSession.acceptedEvidenceCount += 1;
   }
-  setStreamingUI(true, "本地引擎思考引导问题…");
+  setStreamingUI(true, "思考中…");
 
   const { body, bubble } = createAssistantRow(result.stageLabel, result.passed === true);
   const fullText = result.content;
@@ -1159,7 +1176,7 @@ function runLocalTurn(userText) {
     const chips = result.step === 0 ? result.followups : [];
     attachToolsAndFollowups(body, fullText, chips);
     if (result.passed === true) {
-      els.quickActions.hidden = true;
+      if (els.quickActions) els.quickActions.hidden = true;
       appendReflectionCard(body, true);
     }
     updateProgress(result.step, result.passed === true, result.findingProgress || null);
@@ -1209,7 +1226,7 @@ function enterConversationView() {
   document.body.classList.add("is-chat");
   els.welcome.hidden = true;
   els.conversation.hidden = false;
-  els.quickActions.hidden = false;
+  if (els.quickActions) els.quickActions.hidden = false;
 }
 
 function sendMessage(rawText) {
@@ -1256,7 +1273,7 @@ function resetChat() {
   els.conversation.innerHTML = "";
   els.conversation.hidden = true;
   els.welcome.hidden = false;
-  els.quickActions.hidden = true;
+  if (els.quickActions) els.quickActions.hidden = true;
   els.topbarTitle.textContent = "启思小答";
   updateProgress(0, false);
   renderHistorySidebar();

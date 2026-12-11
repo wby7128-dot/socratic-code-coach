@@ -917,37 +917,36 @@ body.is-chat .composer-box {
 .status-text {
   font-size: 12px;
   color: var(--text-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 110px;
 }
 
-/* 输入框内右下角模式 & 模型胶囊（还原截图红点/模型下拉条） */
+/* 输入框内右下角统一中文模型选择器（手机端与电脑端均可见） */
 .mode-pill,
 .model-pill {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 28px;
-  padding: 0 10px;
+  height: 30px;
+  padding: 0 11px;
   border-radius: var(--radius-pill);
   border: 1px solid var(--border-2);
-  background: var(--surface-1);
-  color: var(--text-2);
+  background: color-mix(in srgb, var(--surface-1) 86%, transparent);
+  color: var(--text-1);
   font-size: 12px;
   font-weight: 500;
   cursor: pointer;
   white-space: nowrap;
+  flex-shrink: 0;
   transition: border-color 0.15s, color 0.15s, background 0.15s;
-}
-
-.model-pill {
-  border-color: transparent;
-  background: transparent;
-  font-family: var(--font-mono);
-  font-size: 11.5px;
 }
 
 .mode-pill:hover,
 .model-pill:hover {
   background: var(--surface-3);
+  border-color: color-mix(in srgb, var(--accent) 50%, var(--border-2));
   color: var(--text-1);
 }
 
@@ -958,52 +957,113 @@ body.is-chat .composer-box {
 .model-popover {
   position: absolute;
   right: 0;
-  bottom: calc(100% + 8px);
-  width: 224px;
-  padding: 5px;
-  border-radius: 11px;
-  background: var(--surface-2);
+  bottom: calc(100% + 10px);
+  width: min(278px, calc(100vw - 36px));
+  padding: 6px;
+  border-radius: 13px;
+  background: color-mix(in srgb, var(--surface-2) 96%, transparent);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
   border: 1px solid var(--border-2);
   box-shadow: var(--shadow-overlay);
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 3px;
   z-index: 40;
+}
+
+.model-popover-head {
+  padding: 5px 9px 6px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-3);
+  border-bottom: 1px solid var(--border-1);
+  margin-bottom: 2px;
 }
 
 .model-opt {
   width: 100%;
-  padding: 7px 10px;
-  border: 0;
-  border-radius: 7px;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-radius: 8px;
   background: transparent;
   color: var(--text-1);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  cursor: pointer;
+  text-align: left;
+  font-size: 12.5px;
+  transition: background 0.14s, border-color 0.14s;
+}
+
+.model-opt-top {
+  width: 100%;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  cursor: pointer;
-  text-align: left;
-  font-size: 12px;
 }
 
 .model-opt strong {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
+  font-size: 13px;
   font-weight: 600;
 }
+
+.model-tier {
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--surface-3);
+  color: var(--text-2);
+}
+
+.model-tier.tier-best { background: rgba(168, 85, 247, 0.2); color: #c084fc; }
+.model-tier.tier-code { background: rgba(56, 189, 248, 0.18); color: #38bdf8; }
+.model-tier.tier-rec { background: rgba(52, 211, 153, 0.18); color: #34d399; }
 
 .model-opt small {
   color: var(--text-3);
   font-size: 11px;
 }
 
-.model-opt:hover,
-.model-opt.active {
+.model-opt:hover {
   background: var(--surface-3);
 }
 
+.model-opt.active {
+  background: color-mix(in srgb, var(--accent) 14%, var(--surface-3));
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+}
+
 .model-opt.active strong {
-  color: var(--accent);
+  color: var(--accent-hover);
+}
+
+.model-popover-foot {
+  margin-top: 3px;
+  padding-top: 4px;
+  border-top: 1px solid var(--border-1);
+}
+
+.model-settings-link {
+  width: 100%;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text-3);
+  font-size: 11.5px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.model-settings-link:hover {
+  background: var(--surface-3);
+  color: var(--text-1);
 }
 
 .mode-dot {
@@ -1922,6 +1982,72 @@ body.is-chat .composer-box {
 .reflection-saved { padding: 8px 10px; border-radius: 6px; background: var(--bg); border: 1px solid var(--border-1); font-size: 13px; }
 .reflection-actions { display: flex; justify-content: flex-end; }
 
+/* ==================== 原生零依赖数学公式排版 ==================== */
+.math-block {
+  margin: 12px 0;
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--surface-2) 72%, var(--bg));
+  border: 1px solid var(--border-1);
+  text-align: center;
+  font-family: "Cambria Math", "STIX Two Math", "Times New Roman", Georgia, serif;
+  font-size: 16.5px;
+  line-height: 1.9;
+  color: var(--text-1);
+  overflow-x: auto;
+}
+
+.math-inline {
+  font-family: "Cambria Math", "STIX Two Math", "Times New Roman", Georgia, serif;
+  font-size: 1.04em;
+  color: var(--text-1);
+  padding: 0 2px;
+}
+
+.m-frac {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  vertical-align: middle;
+  margin: 0 3px;
+  line-height: 1.15;
+  font-size: 0.92em;
+}
+
+.m-num {
+  padding: 0 4px 2px;
+  border-bottom: 1px solid currentColor;
+}
+
+.m-den {
+  padding: 2px 4px 0;
+}
+
+.m-sqrt {
+  display: inline-flex;
+  align-items: baseline;
+}
+
+.m-rad {
+  border-top: 1px solid currentColor;
+  padding: 0 3px;
+  margin-left: 1px;
+}
+
+.m-bf {
+  font-weight: 700;
+  font-style: normal;
+}
+
+.m-vec {
+  text-decoration: overline;
+}
+
+.m-rm {
+  font-family: var(--font-sans);
+  font-style: normal;
+}
+
 /* 设置弹窗 */
 .modal-backdrop { position: fixed; inset: 0; z-index: 50; background: rgba(0, 0, 0, 0.62); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; padding: 16px; }
 .modal-card { width: min(460px, 100%); border-radius: var(--radius-md); background: var(--surface-2); border: 1px solid var(--border-2); box-shadow: var(--shadow-overlay); padding: 18px 20px; }
@@ -1953,9 +2079,8 @@ body.is-chat .composer-box {
   .ghost-btn { padding: 0 6px; font-size: 12.5px; }
   .progress-pill { padding: 3px 7px; gap: 4px; flex-shrink: 0; }
   .main-stage { padding: 0 var(--space-4); }
-  body.is-home .main-stage { padding-top: 32px; }
+  body.is-home .main-stage { padding-top: 16px; }
   .progress-text { display: none; }
-  .model-pill { display: none; }
   .action-pills { justify-content: flex-start; }
   .lab-btn.touch-target { min-height: 40px; flex: 1 1 auto; justify-content: center; }
   .lab-btn kbd { display: none; }

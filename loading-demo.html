@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>启思小答 · 黑白反差物理堆叠加载动画预览</title>
+  <title>启思小答 · 无框巨字物理堆叠加载动画预览</title>
   <link rel="icon" type="image/svg+xml" href="logo.svg">
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
-      background: #f6f8fc;
+      background: #f4f7fc;
       color: #0f172a;
       min-height: 100vh;
       overflow: hidden;
@@ -24,8 +24,8 @@
       padding: 32px 20px;
       text-align: center;
       background:
-        radial-gradient(ellipse 68% 42% at 18% 0%, rgba(56, 189, 248, 0.22), transparent 65%),
-        radial-gradient(ellipse 56% 40% at 84% 4%, rgba(129, 140, 248, 0.20), transparent 65%),
+        radial-gradient(ellipse 68% 42% at 18% 0%, rgba(56, 189, 248, 0.24), transparent 65%),
+        radial-gradient(ellipse 56% 40% at 84% 4%, rgba(129, 140, 248, 0.22), transparent 65%),
         #f6f8fc;
       opacity: 0;
       transform: translateY(14px);
@@ -80,19 +80,34 @@
     .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(37, 99, 235, 0.14); }
     .btn.primary { background: #0f172a; border-color: #0f172a; color: #ffffff; }
 
-    /* ==================== 加载页面主层（纯白底 + 高反差纯黑特大/大/中/小物理堆叠词块） ==================== */
+    /* ==================== 加载页面主层（柔和晴空渐变底 + 完全无黑框 + 下半屏巨字自然堆满） ==================== */
     .loader-screen {
       position: fixed;
       inset: 0;
       z-index: 100;
-      background: #f8fafc;
+      background:
+        radial-gradient(ellipse 72% 48% at 15% 8%, rgba(56, 189, 248, 0.26), transparent 62%),
+        radial-gradient(ellipse 64% 46% at 86% 12%, rgba(167, 139, 250, 0.24), transparent 62%),
+        radial-gradient(ellipse 68% 46% at 50% 96%, rgba(251, 113, 133, 0.13), transparent 66%),
+        linear-gradient(180deg, #f8fbff 0%, #eef3fb 56%, #e7eef9 100%);
       overflow: hidden;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: flex-start;
-      padding-top: clamp(92px, 16vh, 150px);
-      transition: transform 0.68s cubic-bezier(0.76, 0, 0.24, 1), opacity 0.45s ease;
+      padding-top: clamp(78px, 12vh, 126px);
+      transition: transform 0.68s cubic-bezier(0.76, 0, 0.24, 1);
+    }
+
+    .loader-screen::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(to right, rgba(37, 99, 235, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(37, 99, 235, 0.04) 1px, transparent 1px);
+      background-size: 46px 46px;
+      pointer-events: none;
     }
 
     .loader-screen.slide-out {
@@ -100,28 +115,31 @@
       pointer-events: none;
     }
 
-    .dynamic-island {
+    /* 顶部轻盈玻璃胶囊（去掉厚重黑框） */
+    .top-pill {
       position: absolute;
-      top: 20px;
+      top: 18px;
       left: 50%;
-      transform: translate(-50%, -90px) scale(0.86);
+      transform: translate(-50%, -80px);
       z-index: 10;
       display: inline-flex;
       align-items: center;
-      gap: 10px;
-      padding: 8px 18px;
+      gap: 9px;
+      padding: 7px 16px;
       border-radius: 999px;
-      background: #0b0d12;
-      color: #ffffff;
-      font-size: 13px;
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid rgba(15, 23, 42, 0.09);
+      backdrop-filter: blur(14px);
+      color: #0f172a;
+      font-size: 12.5px;
       font-weight: 600;
-      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.22);
+      box-shadow: 0 8px 24px rgba(37, 99, 235, 0.08);
       opacity: 0;
       transition: transform 0.65s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.4s ease;
     }
 
-    .loader-screen.play .dynamic-island {
-      transform: translate(-50%, 0) scale(1);
+    .loader-screen.play .top-pill {
+      transform: translate(-50%, 0);
       opacity: 1;
     }
 
@@ -129,18 +147,16 @@
       width: 7px;
       height: 7px;
       border-radius: 50%;
-      background: #34d399;
-      box-shadow: 0 0 8px #34d399;
+      background: #10b981;
+      box-shadow: 0 0 8px rgba(16, 185, 129, 0.6);
     }
 
     .island-nav {
-      display: inline-flex;
-      gap: 10px;
       font-size: 11.5px;
-      color: #94a3b8;
-      font-weight: 450;
+      color: #64748b;
+      font-weight: 500;
       padding-left: 8px;
-      border-left: 1px solid rgba(255, 255, 255, 0.14);
+      border-left: 1px solid rgba(15, 23, 42, 0.1);
     }
 
     #fall-canvas {
@@ -148,76 +164,59 @@
       inset: 0;
       width: 100%;
       height: 100%;
-      z-index: 2;
+      z-index: 3;
       pointer-events: none;
     }
 
-    .center-pill {
+    /* 居中品牌大标题（完全无黑框，清爽通透从上往下滑入） */
+    .center-hero {
       position: relative;
       z-index: 6;
-      padding: 28px 48px;
-      border-radius: 999px;
       text-align: center;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
       transform: translateY(-48px);
       opacity: 0;
-      background: transparent;
-      transition:
-        transform 0.68s cubic-bezier(0.16, 1, 0.3, 1),
-        opacity 0.5s ease,
-        background 0.48s cubic-bezier(0.16, 1, 0.3, 1),
-        box-shadow 0.48s ease,
-        padding 0.48s cubic-bezier(0.16, 1, 0.3, 1);
+      transition: transform 0.72s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.55s ease;
     }
 
-    .loader-screen.play .center-pill {
+    .loader-screen.play .center-hero {
       transform: translateY(0);
       opacity: 1;
-    }
-
-    .loader-screen.morph .center-pill {
-      background: #0d0f14;
-      padding: 32px 64px;
-      box-shadow: 0 24px 64px rgba(15, 23, 42, 0.28);
     }
 
     .center-kicker {
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       font-size: 11px;
-      letter-spacing: 0.24em;
-      color: #64748b;
-      transition: color 0.4s ease;
+      font-weight: 600;
+      letter-spacing: 0.26em;
+      color: #2563eb;
     }
-    .loader-screen.morph .center-kicker { color: #94a3b8; }
 
     .center-title {
       display: inline-flex;
       align-items: center;
-      gap: 12px;
-      font-size: clamp(30px, 5.2vw, 52px);
+      gap: 14px;
+      font-size: clamp(36px, 6vw, 64px);
       font-weight: 850;
-      letter-spacing: -0.03em;
-      color: #0b0d12;
-      transition: color 0.4s ease;
+      letter-spacing: -0.035em;
+      color: #0b1120;
     }
-    .loader-screen.morph .center-title { color: #ffffff; }
 
     .center-title img {
-      width: 44px;
-      height: 44px;
-      border-radius: 13px;
-      box-shadow: 0 8px 24px rgba(37, 99, 235, 0.26);
+      width: clamp(44px, 5.4vw, 58px);
+      height: clamp(44px, 5.4vw, 58px);
+      border-radius: 15px;
+      box-shadow: 0 12px 28px rgba(37, 99, 235, 0.26);
     }
 
     .center-sub {
-      font-size: 14px;
+      font-size: clamp(14px, 1.8vw, 16px);
       color: #475569;
-      transition: color 0.4s ease;
+      font-weight: 500;
     }
-    .loader-screen.morph .center-sub { color: #cbd5e1; }
 
     .loader-actions {
       position: fixed;
@@ -231,47 +230,45 @@
     .skip-btn {
       padding: 7px 14px;
       border-radius: 999px;
-      border: 1px solid rgba(15, 23, 42, 0.18);
-      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(15, 23, 42, 0.14);
+      background: rgba(255, 255, 255, 0.88);
       color: #0f172a;
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
-      backdrop-filter: blur(8px);
-      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.1);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
     }
     .skip-btn:hover { background: #0f172a; color: #ffffff; }
 
     @media (max-width: 600px) {
       .island-nav { display: none; }
-      .center-pill { padding: 20px 24px; }
-      .loader-screen.morph .center-pill { padding: 24px 32px; }
     }
   </style>
 </head>
 <body>
   <main class="home-preview">
     <img src="logo.svg" width="52" height="52" style="border-radius:14px;" alt="启思小答">
-    <h2>黑白反差物理堆叠加载页预览完成！</h2>
-    <p>特大号 / 大号 / 中号 / 小号纯黑编程名词掉下来后带真实重力弹跳并停在屏幕底部堆叠，绝不掉出画面。</p>
+    <h2>无框巨字物理堆叠加载页预览完成！</h2>
+    <p>完全去掉所有黑框，纯高反差巨型/大/中/小编程语言文字填满下半屏，搭配柔和晴空渐变背景。</p>
     <div class="ctrl-row">
-      <button type="button" class="btn primary" onclick="startDemo(false)">↻ 再看一遍（2.8秒自动进首页）</button>
+      <button type="button" class="btn primary" onclick="startDemo(false)">↻ 再看一遍（自动进首页）</button>
       <button type="button" class="btn" onclick="startDemo(true)">停在堆叠画面慢慢看</button>
       <a class="btn" href="./">← 返回启思小答首页</a>
     </div>
   </main>
 
   <div id="loader" class="loader-screen">
-    <div class="dynamic-island">
+    <div class="top-pill">
       <img src="logo.svg" width="18" height="18" style="border-radius:5px;" alt="">
       <span>启思小答</span>
       <span class="island-dot"></span>
-      <span class="island-nav">Python · C++ · Java · 算法</span>
+      <span class="island-nav">Python · C++ · Java · Go · 算法</span>
     </div>
 
     <canvas id="fall-canvas"></canvas>
 
-    <div class="center-pill">
+    <div class="center-hero">
       <span class="center-kicker">SOCRATIC CODE STUDIO</span>
       <div class="center-title">
         <img src="logo.svg" alt="启思小答">
@@ -293,32 +290,42 @@
     const skipBtn = document.getElementById("skip-btn");
     const replayInline = document.getElementById("replay-inline");
 
-    // 纯白底上的高反差纯黑/深墨胶囊 + 特大号 / 大号 / 中号 / 小号明显层级！
+    // 完全无黑框！纯高反差相对色（深墨黑 / 深靛蓝 / 钴蓝 / 炭灰），常见编程语言超大号填满下半屏！
     const TERMS = [
-      // 特大号 (XL)
-      { text: "Python",        size: 38, bg: "#0b0d12", fg: "#ffffff" },
-      { text: "C++",           size: 42, bg: "#111827", fg: "#ffffff" },
-      { text: "Algorithm",     size: 34, bg: "#0f172a", fg: "#ffffff" },
-      // 大号 (L)
-      { text: "Java",          size: 28, bg: "#18181b", fg: "#ffffff" },
-      { text: "O(log n)",      size: 26, bg: "#1e293b", fg: "#ffffff" },
-      { text: "Rust",          size: 28, bg: "#0b0d12", fg: "#ffffff" },
-      { text: "Go",            size: 30, bg: "#111318", fg: "#ffffff" },
-      { text: "DP",            size: 27, bg: "#0f172a", fg: "#ffffff" },
+      // 巨无霸特大号 (XXL: 常见主流编程语言，撑起下半屏视觉主角)
+      { text: "Python",        size: 96, weight: 900, color: "#0b1120" },
+      { text: "C++",           size: 104, weight: 900, color: "#111827" },
+      { text: "Java",          size: 88, weight: 900, color: "#1e293b" },
+      { text: "Go",            size: 92, weight: 900, color: "#1d4ed8" },
+      { text: "SQL",           size: 82, weight: 900, color: "#0f172a" },
+      { text: "C",             size: 96, weight: 900, color: "#312e81" },
+      // 大号 (XL)
+      { text: "JavaScript",    size: 58, weight: 850, color: "#0f172a" },
+      { text: "Rust",          size: 66, weight: 850, color: "#1e293b" },
+      { text: "Algorithm",     size: 54, weight: 850, color: "#1d4ed8" },
+      { text: "TypeScript",    size: 48, weight: 800, color: "#334155" },
+      { text: "O(log n)",      size: 52, weight: 850, color: "#4338ca" },
+      { text: "DP",            size: 62, weight: 900, color: "#0b1120" },
+      { text: "HTML",          size: 50, weight: 800, color: "#1e293b" },
+      { text: "Linux",         size: 52, weight: 800, color: "#0f172a" },
       // 中号 (M)
-      { text: "JavaScript",    size: 20, bg: "#18181b", fg: "#f8fafc" },
-      { text: "Binary Search", size: 19, bg: "#0f172a", fg: "#f8fafc" },
-      { text: "Bubble Sort",   size: 20, bg: "#111827", fg: "#f8fafc" },
-      { text: "SQL",           size: 22, bg: "#0b0d12", fg: "#ffffff" },
-      { text: "Pointer *",     size: 19, bg: "#1e293b", fg: "#f8fafc" },
-      { text: "Recursion",     size: 18, bg: "#18181b", fg: "#f8fafc" },
-      // 小号 (S)
-      { text: "HashMap",       size: 14, bg: "#27272a", fg: "#f1f5f9" },
-      { text: "DFS / BFS",     size: 14, bg: "#1f2937", fg: "#f1f5f9" },
-      { text: "Linux",         size: 15, bg: "#111827", fg: "#f1f5f9" },
-      { text: "Git",           size: 16, bg: "#0b0d12", fg: "#ffffff" },
-      { text: "Stack",         size: 14, bg: "#1e293b", fg: "#f1f5f9" },
-      { text: "Tree",          size: 14, bg: "#27272a", fg: "#f1f5f9" },
+      { text: "Bubble Sort",   size: 36, weight: 750, color: "#1e293b" },
+      { text: "Binary Search", size: 34, weight: 750, color: "#2563eb" },
+      { text: "Recursion",     size: 36, weight: 750, color: "#334155" },
+      { text: "Pointer *",     size: 38, weight: 800, color: "#0f172a" },
+      { text: "Git",           size: 44, weight: 850, color: "#1e293b" },
+      { text: "CSS",           size: 42, weight: 800, color: "#4338ca" },
+      { text: "PyTorch",       size: 36, weight: 750, color: "#334155" },
+      { text: "Shell",         size: 36, weight: 750, color: "#1e293b" },
+      // 小号 (S，填空隙让整片下半屏满满当当)
+      { text: "HashMap",       size: 26, weight: 700, color: "#475569" },
+      { text: "DFS / BFS",     size: 26, weight: 700, color: "#1d4ed8" },
+      { text: "Stack",         size: 28, weight: 750, color: "#334155" },
+      { text: "Queue",         size: 26, weight: 700, color: "#475569" },
+      { text: "Tree",          size: 28, weight: 750, color: "#0f172a" },
+      { text: "Graph",         size: 26, weight: 700, color: "#334155" },
+      { text: "Compiler",      size: 24, weight: 700, color: "#475569" },
+      { text: "API",           size: 32, weight: 800, color: "#2563eb" },
     ];
 
     let rafId = null;
@@ -340,24 +347,10 @@
     skipBtn.onclick = finishDemo;
     replayInline.onclick = () => startDemo(true);
 
-    function roundRect(x, y, w, h, r) {
-      ctx.beginPath();
-      ctx.moveTo(x + r, y);
-      ctx.lineTo(x + w - r, y);
-      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
-      ctx.lineTo(x + w, y + h - r);
-      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-      ctx.lineTo(x + r, y + h);
-      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
-      ctx.lineTo(x, y + r);
-      ctx.quadraticCurveTo(x, y, x + r, y);
-      ctx.closePath();
-    }
-
     function startDemo(stayOnPile = false) {
       clearAll();
       document.body.classList.remove("revealed");
-      loader.classList.remove("slide-out", "play", "morph");
+      loader.classList.remove("slide-out", "play");
       void loader.offsetWidth;
 
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -367,78 +360,77 @@
       canvas.height = h * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      // 根据屏幕宽度自适应缩放字号（手机上不溢出）
-      const scale = w < 520 ? 0.62 : w < 900 ? 0.82 : 1;
+      // 自适应屏幕：保证大屏和小屏都能把下半屏铺得满满当当又绝不撑爆
+      const scale = w < 520 ? 0.52 : w < 960 ? 0.78 : 1;
 
-      // 生成物理胶囊实体：按错落高度依次从顶部掉下，在底部弹跳并相互碰撞堆叠停住！
+      // 先落大字垫底，再落中小字自然填满缝隙，铺满红线以下整片区域！
       const bodies = TERMS.map((t, idx) => {
         const fs = Math.round(t.size * scale);
-        ctx.font = `800 ${fs}px -apple-system, BlinkMacSystemFont, "Segoe UI", ui-monospace, sans-serif`;
+        ctx.font = `${t.weight} ${fs}px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif`;
         const tw = ctx.measureText(t.text).width;
-        const padX = fs * 0.62;
-        const padY = fs * 0.34;
-        const bw = tw + padX * 2;
-        const bh = fs + padY * 2;
-        const margin = 16;
-        const colX = margin + bw / 2 + Math.random() * Math.max(20, w - bw - margin * 2);
+        const bw = tw + fs * 0.14;
+        const bh = fs * 0.88;
+        // 均匀分摊水平落点，避免全部挤在一侧
+        const slot = (idx % 6 + 0.5) / 6;
+        const jitter = (Math.random() - 0.5) * (w * 0.16);
+        const rawX = slot * w + jitter;
+        const x = Math.max(bw / 2 + 12, Math.min(w - bw / 2 - 12, rawX));
         return {
           ...t,
           fs,
           bw,
           bh,
-          x: colX,
-          y: -bh - 20 - idx * 42 - Math.random() * 55,
-          vx: (Math.random() - 0.5) * 2.2,
-          vy: 1.5 + Math.random() * 2,
-          rot: (Math.random() - 0.5) * 0.24,
-          targetRot: (Math.random() - 0.5) * 0.16,
-          mass: (bw * bh) / 4000,
+          x,
+          y: -bh - 24 - idx * 34 - Math.random() * 40,
+          vx: (Math.random() - 0.5) * 1.8,
+          vy: 2 + Math.random() * 2.5,
+          rot: (Math.random() - 0.5) * 0.22,
+          targetRot: (Math.random() - 0.5) * 0.14,
         };
       });
 
       requestAnimationFrame(() => loader.classList.add("play"));
-      timers.push(setTimeout(() => loader.classList.add("morph"), 1250));
       if (!stayOnPile) {
-        timers.push(setTimeout(finishDemo, 2850));
+        timers.push(setTimeout(finishDemo, 2800));
       }
 
-      const floorY = h - 18;
-      const gravity = 0.68;
+      const floorY = h - 8;
+      const ceilingGuardY = h * 0.44; // 尽量停在红线以下区域，不遮挡上方启思小答主标题
+      const gravity = 0.76;
 
       const stepPhysics = () => {
-        // 1) 重力与墙面/地面碰撞
         for (const b of bodies) {
           b.vy += gravity;
           b.x += b.vx;
           b.y += b.vy;
-          b.vx *= 0.985;
-          b.rot += (b.targetRot - b.rot) * 0.06;
+          b.vx *= 0.98;
+          b.rot += (b.targetRot - b.rot) * 0.08;
 
           const halfW = b.bw / 2;
           const halfH = b.bh / 2;
 
-          if (b.x - halfW < 10) {
-            b.x = 10 + halfW;
-            b.vx = Math.abs(b.vx) * 0.45;
-          } else if (b.x + halfW > w - 10) {
-            b.x = w - 10 - halfW;
-            b.vx = -Math.abs(b.vx) * 0.45;
+          if (b.x - halfW < 8) {
+            b.x = 8 + halfW;
+            b.vx = Math.abs(b.vx) * 0.4;
+          } else if (b.x + halfW > w - 8) {
+            b.x = w - 8 - halfW;
+            b.vx = -Math.abs(b.vx) * 0.4;
           }
 
           if (b.y + halfH > floorY) {
             b.y = floorY - halfH;
-            if (Math.abs(b.vy) > 1.4) {
-              b.vy = -b.vy * 0.26;
-              b.vx *= 0.82;
+            if (Math.abs(b.vy) > 1.5) {
+              b.vy = -b.vy * 0.22;
+              b.vx *= 0.8;
             } else {
               b.vy = 0;
-              b.vx *= 0.72;
+              b.vx *= 0.68;
             }
           }
         }
 
-        // 2) 胶囊之间简易刚体分离迭代，让词块自然堆叠停在画面底部！
-        for (let iter = 0; iter < 3; iter++) {
+        // 刚体分离迭代：紧密铺满下半屏，不重叠、不掉出画面
+        for (let iter = 0; iter < 4; iter++) {
           for (let i = 0; i < bodies.length; i++) {
             for (let j = i + 1; j < bodies.length; j++) {
               const a = bodies[i];
@@ -453,17 +445,29 @@
                   const push = overlapY * 0.5;
                   a.y -= sign * push;
                   b.y += sign * push;
-                  if (sign > 0 && a.vy > 0) a.vy *= 0.22;
-                  if (sign < 0 && b.vy > 0) b.vy *= 0.22;
+                  if (sign > 0 && a.vy > 0) a.vy *= 0.18;
+                  if (sign < 0 && b.vy > 0) b.vy *= 0.18;
                 } else {
                   const sign = dx >= 0 ? 1 : -1;
-                  const push = overlapX * 0.45;
+                  const push = overlapX * 0.48;
                   a.x -= sign * push;
                   b.x += sign * push;
-                  a.vx -= sign * 0.18;
-                  b.vx += sign * 0.18;
+                  a.vx -= sign * 0.14;
+                  b.vx += sign * 0.14;
                 }
               }
+            }
+          }
+          // 底部边界兜底
+          for (const b of bodies) {
+            const halfH = b.bh / 2;
+            const halfW = b.bw / 2;
+            if (b.y + halfH > floorY) b.y = floorY - halfH;
+            if (b.x - halfW < 8) b.x = 8 + halfW;
+            if (b.x + halfW > w - 8) b.x = w - 8 - halfW;
+            // 若叠得太高超过红线，轻微向两边滑开
+            if (b.y > 0 && b.y < ceilingGuardY && Math.abs(b.vy) < 1.2) {
+              b.vx += b.x < w / 2 ? -0.35 : 0.35;
             }
           }
         }
@@ -477,24 +481,11 @@
           ctx.save();
           ctx.translate(b.x, b.y);
           ctx.rotate(b.rot);
-
-          ctx.shadowColor = "rgba(15, 23, 42, 0.18)";
-          ctx.shadowBlur = 14;
-          ctx.shadowOffsetY = 6;
-          ctx.fillStyle = b.bg;
-          roundRect(-b.bw / 2, -b.bh / 2, b.bw, b.bh, b.bh / 2);
-          ctx.fill();
-
-          ctx.shadowColor = "transparent";
-          ctx.strokeStyle = "rgba(255, 255, 255, 0.12)";
-          ctx.lineWidth = 1;
-          ctx.stroke();
-
-          ctx.font = `800 ${b.fs}px -apple-system, BlinkMacSystemFont, "Segoe UI", ui-monospace, sans-serif`;
-          ctx.fillStyle = b.fg;
+          ctx.font = `${b.weight} ${b.fs}px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif`;
+          ctx.fillStyle = b.color;
           ctx.textAlign = "center";
           ctx.textBaseline = "middle";
-          ctx.fillText(b.text, 0, 1);
+          ctx.fillText(b.text, 0, 0);
           ctx.restore();
         }
 
@@ -504,7 +495,6 @@
       rafId = requestAnimationFrame(render);
     }
 
-    // 默认停在堆叠画面让你仔细看效果，点右下角「进入首页 →」或重掉一次随时测试
     startDemo(true);
   </script>
 </body>

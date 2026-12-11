@@ -95,7 +95,7 @@
       flex-direction: column;
       align-items: center;
       justify-content: flex-start;
-      padding-top: clamp(78px, 12vh, 126px);
+      padding-top: clamp(72px, 10.5vh, 114px);
       transition: transform 0.68s cubic-bezier(0.76, 0, 0.24, 1);
     }
 
@@ -189,33 +189,35 @@
 
     .center-kicker {
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 0.26em;
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: 0.28em;
       color: #2563eb;
     }
 
     .center-title {
       display: inline-flex;
       align-items: center;
-      gap: 14px;
-      font-size: clamp(36px, 6vw, 64px);
-      font-weight: 850;
+      gap: 18px;
+      font-size: clamp(50px, 8.2vw, 92px);
+      font-weight: 900;
       letter-spacing: -0.035em;
       color: #0b1120;
+      line-height: 1.08;
     }
 
     .center-title img {
-      width: clamp(44px, 5.4vw, 58px);
-      height: clamp(44px, 5.4vw, 58px);
-      border-radius: 15px;
-      box-shadow: 0 12px 28px rgba(37, 99, 235, 0.26);
+      width: clamp(58px, 7.6vw, 84px);
+      height: clamp(58px, 7.6vw, 84px);
+      border-radius: 20px;
+      box-shadow: 0 14px 36px rgba(37, 99, 235, 0.28);
     }
 
     .center-sub {
-      font-size: clamp(14px, 1.8vw, 16px);
+      font-size: clamp(16px, 2.2vw, 20px);
       color: #475569;
-      font-weight: 500;
+      font-weight: 550;
+      margin-top: 4px;
     }
 
     .loader-actions {
@@ -290,42 +292,64 @@
     const skipBtn = document.getElementById("skip-btn");
     const replayInline = document.getElementById("replay-inline");
 
-    // 完全无黑框！纯高反差相对色（深墨黑 / 深靛蓝 / 钴蓝 / 炭灰），常见编程语言超大号填满下半屏！
+    // 52 个高密度编程与 CS 专业词（特大/大/中/小），自然堆叠填满下半屏直到红线位置！
     const TERMS = [
-      // 巨无霸特大号 (XXL: 常见主流编程语言，撑起下半屏视觉主角)
-      { text: "Python",        size: 96, weight: 900, color: "#0b1120" },
-      { text: "C++",           size: 104, weight: 900, color: "#111827" },
-      { text: "Java",          size: 88, weight: 900, color: "#1e293b" },
-      { text: "Go",            size: 92, weight: 900, color: "#1d4ed8" },
-      { text: "SQL",           size: 82, weight: 900, color: "#0f172a" },
-      { text: "C",             size: 96, weight: 900, color: "#312e81" },
+      // 巨无霸特大号 (XXL)
+      { text: "Python",        size: 108, weight: 900, color: "#0b1120" },
+      { text: "C++",           size: 116, weight: 900, color: "#111827" },
+      { text: "Java",          size: 98,  weight: 900, color: "#1e293b" },
+      { text: "Go",            size: 102, weight: 900, color: "#1d4ed8" },
+      { text: "SQL",           size: 90,  weight: 900, color: "#0f172a" },
+      { text: "C",             size: 106, weight: 900, color: "#312e81" },
+      { text: "Rust",          size: 84,  weight: 900, color: "#1e293b" },
+      { text: "C#",            size: 88,  weight: 900, color: "#2563eb" },
       // 大号 (XL)
-      { text: "JavaScript",    size: 58, weight: 850, color: "#0f172a" },
-      { text: "Rust",          size: 66, weight: 850, color: "#1e293b" },
-      { text: "Algorithm",     size: 54, weight: 850, color: "#1d4ed8" },
-      { text: "TypeScript",    size: 48, weight: 800, color: "#334155" },
-      { text: "O(log n)",      size: 52, weight: 850, color: "#4338ca" },
-      { text: "DP",            size: 62, weight: 900, color: "#0b1120" },
-      { text: "HTML",          size: 50, weight: 800, color: "#1e293b" },
-      { text: "Linux",         size: 52, weight: 800, color: "#0f172a" },
+      { text: "JavaScript",    size: 66,  weight: 850, color: "#0f172a" },
+      { text: "Algorithm",     size: 62,  weight: 850, color: "#1d4ed8" },
+      { text: "TypeScript",    size: 56,  weight: 800, color: "#334155" },
+      { text: "O(log n)",      size: 58,  weight: 850, color: "#4338ca" },
+      { text: "DP",            size: 72,  weight: 900, color: "#0b1120" },
+      { text: "HTML",          size: 58,  weight: 850, color: "#1e293b" },
+      { text: "Linux",         size: 60,  weight: 850, color: "#0f172a" },
+      { text: "Kotlin",        size: 54,  weight: 800, color: "#4338ca" },
+      { text: "Swift",         size: 56,  weight: 850, color: "#1e293b" },
+      { text: "PHP",           size: 58,  weight: 850, color: "#334155" },
+      { text: "MATLAB",        size: 50,  weight: 800, color: "#0f172a" },
+      { text: "Docker",        size: 52,  weight: 800, color: "#2563eb" },
       // 中号 (M)
-      { text: "Bubble Sort",   size: 36, weight: 750, color: "#1e293b" },
-      { text: "Binary Search", size: 34, weight: 750, color: "#2563eb" },
-      { text: "Recursion",     size: 36, weight: 750, color: "#334155" },
-      { text: "Pointer *",     size: 38, weight: 800, color: "#0f172a" },
-      { text: "Git",           size: 44, weight: 850, color: "#1e293b" },
-      { text: "CSS",           size: 42, weight: 800, color: "#4338ca" },
-      { text: "PyTorch",       size: 36, weight: 750, color: "#334155" },
-      { text: "Shell",         size: 36, weight: 750, color: "#1e293b" },
-      // 小号 (S，填空隙让整片下半屏满满当当)
-      { text: "HashMap",       size: 26, weight: 700, color: "#475569" },
-      { text: "DFS / BFS",     size: 26, weight: 700, color: "#1d4ed8" },
-      { text: "Stack",         size: 28, weight: 750, color: "#334155" },
-      { text: "Queue",         size: 26, weight: 700, color: "#475569" },
-      { text: "Tree",          size: 28, weight: 750, color: "#0f172a" },
-      { text: "Graph",         size: 26, weight: 700, color: "#334155" },
-      { text: "Compiler",      size: 24, weight: 700, color: "#475569" },
-      { text: "API",           size: 32, weight: 800, color: "#2563eb" },
+      { text: "Bubble Sort",   size: 40,  weight: 800, color: "#1e293b" },
+      { text: "Binary Search", size: 38,  weight: 800, color: "#2563eb" },
+      { text: "QuickSort",     size: 40,  weight: 800, color: "#0f172a" },
+      { text: "Recursion",     size: 40,  weight: 750, color: "#334155" },
+      { text: "Pointer *",     size: 42,  weight: 800, color: "#0f172a" },
+      { text: "Git",           size: 52,  weight: 850, color: "#1e293b" },
+      { text: "CSS",           size: 48,  weight: 850, color: "#4338ca" },
+      { text: "PyTorch",       size: 42,  weight: 800, color: "#334155" },
+      { text: "Shell",         size: 42,  weight: 800, color: "#1e293b" },
+      { text: "Redis",         size: 44,  weight: 800, color: "#1d4ed8" },
+      { text: "MySQL",         size: 42,  weight: 800, color: "#0f172a" },
+      { text: "React",         size: 44,  weight: 800, color: "#2563eb" },
+      { text: "Vue",           size: 46,  weight: 850, color: "#059669" },
+      { text: "Node.js",       size: 40,  weight: 800, color: "#1e293b" },
+      { text: "HTTP",          size: 44,  weight: 850, color: "#334155" },
+      { text: "TCP/IP",        size: 38,  weight: 800, color: "#0f172a" },
+      { text: "Ruby",          size: 42,  weight: 800, color: "#312e81" },
+      { text: "R",             size: 54,  weight: 900, color: "#2563eb" },
+      // 小号 (S，精密填空隙)
+      { text: "HashMap",       size: 30,  weight: 750, color: "#475569" },
+      { text: "DFS / BFS",     size: 30,  weight: 750, color: "#1d4ed8" },
+      { text: "Stack",         size: 32,  weight: 750, color: "#334155" },
+      { text: "Queue",         size: 30,  weight: 750, color: "#475569" },
+      { text: "Tree",          size: 34,  weight: 800, color: "#0f172a" },
+      { text: "Graph",         size: 32,  weight: 750, color: "#334155" },
+      { text: "Heap",          size: 32,  weight: 750, color: "#1e293b" },
+      { text: "Trie",          size: 30,  weight: 750, color: "#4338ca" },
+      { text: "Compiler",      size: 28,  weight: 700, color: "#475569" },
+      { text: "API",           size: 38,  weight: 850, color: "#2563eb" },
+      { text: "JSON",          size: 32,  weight: 750, color: "#334155" },
+      { text: "JVM",           size: 34,  weight: 800, color: "#0f172a" },
+      { text: "Async",         size: 30,  weight: 750, color: "#475569" },
+      { text: "Regex",         size: 28,  weight: 700, color: "#334155" },
     ];
 
     let rafId = null;
@@ -360,32 +384,30 @@
       canvas.height = h * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      // 自适应屏幕：保证大屏和小屏都能把下半屏铺得满满当当又绝不撑爆
-      const scale = w < 520 ? 0.52 : w < 960 ? 0.78 : 1;
+      const scale = w < 520 ? 0.56 : w < 960 ? 0.84 : 1.06;
 
-      // 先落大字垫底，再落中小字自然填满缝隙，铺满红线以下整片区域！
+      // 52 个词分批密集落下，正好铺满下方红线以下的整片区域，只留中间两条红线之间的呼吸带！
       const bodies = TERMS.map((t, idx) => {
         const fs = Math.round(t.size * scale);
         ctx.font = `${t.weight} ${fs}px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif`;
         const tw = ctx.measureText(t.text).width;
-        const bw = tw + fs * 0.14;
-        const bh = fs * 0.88;
-        // 均匀分摊水平落点，避免全部挤在一侧
-        const slot = (idx % 6 + 0.5) / 6;
-        const jitter = (Math.random() - 0.5) * (w * 0.16);
+        const bw = tw + fs * 0.1;
+        const bh = fs * 0.84;
+        const slot = (idx % 7 + 0.5) / 7;
+        const jitter = (Math.random() - 0.5) * (w * 0.14);
         const rawX = slot * w + jitter;
-        const x = Math.max(bw / 2 + 12, Math.min(w - bw / 2 - 12, rawX));
+        const x = Math.max(bw / 2 + 8, Math.min(w - bw / 2 - 8, rawX));
         return {
           ...t,
           fs,
           bw,
           bh,
           x,
-          y: -bh - 24 - idx * 34 - Math.random() * 40,
-          vx: (Math.random() - 0.5) * 1.8,
-          vy: 2 + Math.random() * 2.5,
-          rot: (Math.random() - 0.5) * 0.22,
-          targetRot: (Math.random() - 0.5) * 0.14,
+          y: -bh - 16 - idx * 22 - Math.random() * 28,
+          vx: (Math.random() - 0.5) * 1.6,
+          vy: 2.5 + Math.random() * 2.8,
+          rot: (Math.random() - 0.5) * 0.18,
+          targetRot: (Math.random() - 0.5) * 0.11,
         };
       });
 

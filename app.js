@@ -74,6 +74,7 @@ const STORAGE_KEYS = {
   mode: "socratic-coach-engine-mode",
   model: "socratic-coach-model",
   language: "socratic-coach-language",
+  customLanguages: "socratic-coach-custom-langs",
   sidebarCollapsed: "socratic-coach-sidebar-collapsed",
   sessions: "socratic-coach-sessions-v1",
 };
@@ -98,6 +99,8 @@ const els = {
   langQuickLabel: document.getElementById("lang-quick-label"),
   langPopover: document.getElementById("lang-popover"),
   langSearchInput: document.getElementById("lang-search-input"),
+  langCustomAdd: document.getElementById("lang-custom-add"),
+  langCustomAddLabel: document.getElementById("lang-custom-add-label"),
   langOptList: document.getElementById("lang-opt-list"),
   langDetectBar: document.getElementById("lang-detect-bar"),
   langDetectText: document.getElementById("lang-detect-text"),
@@ -1807,8 +1810,82 @@ document.addEventListener("keydown", (e) => {
   }
 });
 
-/* ==================== 需求 4：编程语言选择器 + 自动识别 + 记忆 ==================== */
+/* ==================== 需求 4：编程语言选择器 + 自定义小众语言 + 自动识别 + 记忆 ==================== */
 let detectedLangCandidate = null;
+const PRESET_LANGS = new Set(["Python", "Java", "C++", "C", "JavaScript", "Go"]);
+
+function loadCustomLanguages() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.customLanguages);
+    const list = raw ? JSON.parse(raw) : [];
+    return Array.isArray(list) ? list.filter((x) => typeof x === "string" && x.trim()) : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveCustomLanguages(list) {
+  try {
+    localStorage.setItem(STORAGE_KEYS.customLanguages, JSON.stringify(list.slice(0, 20)));
+  } catch {
+    // ignore
+  }
+}
+
+function renderCustomLanguageOptions() {
+  if (!els.langOptList) return;
+  els.langOptList.querySelectorAll(".lang-opt.is-custom").forEach((n) => n.remove());
+  for (const name of loadCustomLanguages()) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "lang-opt is-custom" + (config.language === name ? " active" : "");
+    btn.dataset.lang = name;
+
+    const top = document.createElement("span");
+    top.className = "lang-opt-row";
+    const title = document.createElement("strong");
+    title.textContent = name;
+    const del = document.createElement("span");
+    del.className = "lang-del";
+    del.setAttribute("role", "button");
+    del.setAttribute("aria-label", `删除自定义语言 ${name}`);
+    del.textContent = "×";
+    del.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const next = loadCustomLanguages().filter((x) => x !== name);
+      saveCustomLanguages(next);
+      if (config.language === name) setSelectedLanguage("Python");
+      renderCustomLanguageOptions();
+    });
+    top.append(title, del);
+
+    const sub = document.createElement("small");
+    sub.textContent = "自定义语言";
+    btn.append(top, sub);
+
+    btn.addEventListener("click", () => {
+      setSelectedLanguage(name);
+      els.langPopover.hidden = true;
+      els.langQuickBtn.setAttribute("aria-expanded", "false");
+    });
+    els.langOptList.appendChild(btn);
+  }
+}
+
+function addAndSelectCustomLanguage(rawName) {
+  const clean = (rawName || "").trim().slice(0, 24);
+  if (!clean) return;
+  if (!PRESET_LANGS.has(clean)) {
+    const existing = loadCustomLanguages();
+    if (!existing.some((x) => x.toLowerCase() === clean.toLowerCase())) {
+      saveCustomLanguages([clean, ...existing]);
+    }
+  }
+  renderCustomLanguageOptions();
+  setSelectedLanguage(clean);
+  if (els.langPopover) els.langPopover.hidden = true;
+  els.langQuickBtn?.setAttribute("aria-expanded", "false");
+}
 
 function setSelectedLanguage(lang) {
   config.language = lang;
@@ -1821,6 +1898,7 @@ function setSelectedLanguage(lang) {
 
 function detectCodeLanguage(text) {
   if (!text || text.length < 18) return null;
+  if (/\bfn\s+main\s*\(|println!\s*\(|let\s+mut\b/i.test(text)) return "Rust";
   if (/#include\s*<|std::|cout\s*<<|vector\s*</i.test(text)) return "C++";
   if (/#include\s*<stdio\.h>|printf\s*\(|scanf\s*\(/i.test(text)) return "C";
   if (/public\s+(?:static\s+)?(?:class|void|int)|System\.out\.print/i.test(text)) return "Java";
@@ -1830,9 +1908,21 @@ function detectCodeLanguage(text) {
   return null;
 }
 
+renderCustomLanguageOptions();
 setSelectedLanguage(config.language);
 
 if (els.langQuickBtn && els.langPopover) {
+  const syncCustomAddBtn = () => {
+    if (!els.langCustomAdd || !els.langSearchInput) return;
+    const raw = els.langSearchInput.value.trim();
+    const allExisting = [...PRESET_LANGS, ...loadCustomLanguages()].map((x) => x.toLowerCase());
+    const canAdd = raw.length > 0 && !allExisting.includes(raw.toLowerCase());
+    els.langCustomAdd.hidden = !canAdd;
+    if (canAdd && els.langCustomAddLabel) {
+      els.langCustomAddLabel.textContent = `添加并使用「${raw}」`;
+    }
+  };
+
   els.langQuickBtn.addEventListener("click", (e) => {
     e.stopPropagation();
     const opening = els.langPopover.hidden;
@@ -1841,6 +1931,7 @@ if (els.langQuickBtn && els.langPopover) {
     if (opening && els.langSearchInput) {
       els.langSearchInput.value = "";
       els.langOptList?.querySelectorAll(".lang-opt").forEach((b) => (b.hidden = false));
+      syncCustomAddBtn();
       setTimeout(() => els.langSearchInput.focus(), 20);
     }
   });
@@ -1851,9 +1942,22 @@ if (els.langQuickBtn && els.langPopover) {
       const hit = !q || b.textContent.toLowerCase().includes(q);
       b.hidden = !hit;
     });
+    syncCustomAddBtn();
   });
 
-  els.langOptList?.querySelectorAll(".lang-opt").forEach((btn) => {
+  els.langSearchInput?.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      const raw = els.langSearchInput.value.trim();
+      if (raw) addAndSelectCustomLanguage(raw);
+    }
+  });
+
+  els.langCustomAdd?.addEventListener("click", () => {
+    if (els.langSearchInput) addAndSelectCustomLanguage(els.langSearchInput.value);
+  });
+
+  els.langOptList?.querySelectorAll(".lang-opt:not(.is-custom)").forEach((btn) => {
     btn.addEventListener("click", () => {
       setSelectedLanguage(btn.dataset.lang);
       els.langPopover.hidden = true;

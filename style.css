@@ -3089,3 +3089,45 @@ body.is-chat .composer-box {
 @media (max-width: 780px) {
   .p-detail-split { grid-template-columns: 1fr; }
 }
+
+/* 自定义小众语言添加按钮与删除项 */
+.lang-custom-add {
+  width: 100%;
+  padding: 7px 9px;
+  border-radius: 7px;
+  border: 1px dashed color-mix(in srgb, var(--accent) 55%, var(--border-2));
+  background: var(--accent-subtle);
+  color: var(--accent-hover);
+  font-size: 12px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  text-align: left;
+}
+
+.lang-custom-add:hover {
+  background: color-mix(in srgb, var(--accent) 24%, var(--surface-2));
+}
+
+.lang-opt-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.lang-del {
+  font-size: 14px;
+  line-height: 1;
+  padding: 1px 5px;
+  border-radius: 4px;
+  color: var(--text-3);
+}
+
+.lang-del:hover {
+  background: var(--danger-subtle);
+  color: var(--danger);
+}

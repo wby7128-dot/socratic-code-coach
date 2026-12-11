@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="dark light">
   <title>启思小答｜苏格拉底式编程教练</title>
-  <link rel="stylesheet" href="style.css?v=5.0">
+  <link rel="stylesheet" href="style.css?v=5.1">
 </head>
 <body class="is-home">
   <!-- 统一 24x24 / 1.6px 线性 SVG 图标库 -->
@@ -356,7 +356,11 @@
                         <svg class="ic xs muted-ic" aria-hidden="true"><use href="#ic-chevron"/></svg>
                       </button>
                       <div id="lang-popover" class="lang-popover" hidden role="listbox" aria-label="选择编程语言">
-                        <input id="lang-search-input" class="lang-search" type="text" placeholder="搜索语言 (Python / Java / C++…)" autocomplete="off">
+                        <input id="lang-search-input" class="lang-search" type="text" maxlength="24" placeholder="搜索或输入自定义语言 (如 Rust / MATLAB)…" autocomplete="off">
+                        <button id="lang-custom-add" class="lang-custom-add" type="button" hidden>
+                          <svg class="ic xs" aria-hidden="true"><use href="#ic-plus"/></svg>
+                          <span id="lang-custom-add-label">添加自定义语言</span>
+                        </button>
                         <div id="lang-opt-list" class="lang-opt-list">
                           <button type="button" class="lang-opt" data-lang="Python"><strong>Python</strong><small>算法入门 / 脚本推荐</small></button>
                           <button type="button" class="lang-opt" data-lang="Java"><strong>Java</strong><small>面向对象 / 课程主流</small></button>
@@ -533,6 +537,6 @@
     </div>
   </div>
 
-  <script type="module" src="app.js?v=5.0"></script>
+  <script type="module" src="app.js?v=5.1"></script>
 </body>
 </html>

@@ -645,7 +645,68 @@ function createAssistantRow(stageLabel, passed) {
   return { row, body, badge, bubble };
 }
 
-function appendReflectionCard(body) {
+function launchPassConfetti() {
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const canvas = document.createElement("canvas");
+  canvas.className = "confetti-canvas";
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  canvas.width = w * dpr;
+  canvas.height = h * dpr;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+  ctx.scale(dpr, dpr);
+  document.body.appendChild(canvas);
+
+  const colors = ["#34d399", "#60a5fa", "#38bdf8", "#f59e0b", "#fb7185", "#a78bfa", "#f8fafc"];
+  const particles = Array.from({ length: 64 }, () => {
+    const angle = -Math.PI / 2 + (Math.random() - 0.5) * 1.35;
+    const speed = 7 + Math.random() * 11;
+    return {
+      x: w * (0.25 + Math.random() * 0.5),
+      y: h * 0.62,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed - 2,
+      size: 4 + Math.random() * 5,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      rot: Math.random() * Math.PI * 2,
+      vrot: (Math.random() - 0.5) * 0.24,
+      alpha: 1,
+    };
+  });
+
+  const start = performance.now();
+  const duration = 1450;
+  const tick = (now) => {
+    const elapsed = now - start;
+    ctx.clearRect(0, 0, w, h);
+    for (const p of particles) {
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.28;
+      p.vx *= 0.985;
+      p.rot += p.vrot;
+      p.alpha = Math.max(0, 1 - elapsed / duration);
+      ctx.save();
+      ctx.globalAlpha = p.alpha;
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.62);
+      ctx.restore();
+    }
+    if (elapsed < duration) {
+      requestAnimationFrame(tick);
+    } else {
+      canvas.remove();
+    }
+  };
+  requestAnimationFrame(tick);
+}
+
+function appendReflectionCard(body, celebrate = false) {
+  if (celebrate) launchPassConfetti();
   const card = document.createElement("div");
   card.className = "reflection-card";
 
@@ -928,7 +989,7 @@ async function runCloudApiTurn(userText, isSubstantiveAttempt) {
     attachToolsAndFollowups(body, finalText, followups);
     if (allowPass) {
       els.quickActions.hidden = true;
-      appendReflectionCard(body);
+      appendReflectionCard(body, true);
     }
     updateProgress(step, allowPass);
 
@@ -973,7 +1034,7 @@ async function runCloudApiTurn(userText, isSubstantiveAttempt) {
       attachToolsAndFollowups(body, localRes.content, localRes.followups);
       if (localRes.passed === true) {
         els.quickActions.hidden = true;
-        appendReflectionCard(body);
+        appendReflectionCard(body, true);
       }
       updateProgress(localRes.step, localRes.passed === true);
 
@@ -1036,7 +1097,7 @@ function runLocalTurn(userText) {
     attachToolsAndFollowups(body, fullText, chips);
     if (result.passed === true) {
       els.quickActions.hidden = true;
-      appendReflectionCard(body);
+      appendReflectionCard(body, true);
     }
     updateProgress(result.step, result.passed === true, result.findingProgress || null);
 
@@ -1146,6 +1207,13 @@ function resetChat() {
 els.form.addEventListener("submit", (e) => {
   e.preventDefault();
   sendMessage(els.input.value);
+});
+
+// 光标跟随镜面边框微光
+els.form.addEventListener("pointermove", (e) => {
+  const rect = els.form.getBoundingClientRect();
+  els.form.style.setProperty("--mx", `${(e.clientX - rect.left).toFixed(1)}px`);
+  els.form.style.setProperty("--my", `${(e.clientY - rect.top).toFixed(1)}px`);
 });
 
 els.stopBtn.addEventListener("click", () => {

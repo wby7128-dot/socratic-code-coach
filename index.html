@@ -68,6 +68,13 @@
   </svg>
 
   <div class="shell">
+    <!-- 极光微光与建筑透视网格氛围层（纯 CSS 零依赖，自动适配 prefers-reduced-motion） -->
+    <div class="ambient-bg" aria-hidden="true">
+      <div class="ambient-orb orb-1"></div>
+      <div class="ambient-orb orb-2"></div>
+      <div class="ambient-grid"></div>
+    </div>
+
     <!-- 极简顶栏（首页静默克制，进入对话后展示返回、当前标题与 3 步进度） -->
     <header class="topbar">
       <div class="topbar-inner">
@@ -112,7 +119,7 @@
             <path d="M34.5 9.5L40 6L37.5 12" fill="#5b8ef5"/>
           </svg>
         </div>
-        <h1 class="hero-title">今天想在 启思小答 里想明白什么？</h1>
+        <h1 class="hero-title">今天想在 <span class="brand-shimmer">启思小答</span> 里想明白什么？</h1>
         <p class="hero-sub">粘贴代码体检、亲手推演算法，绝不直接替你写作业。</p>
       </section>
 
@@ -200,20 +207,20 @@
           </div>
 
           <div class="action-pills">
-            <button type="button" class="action-pill featured-pill" data-prompt-id="topic_bubble">
-              <svg class="ic sm" aria-hidden="true"><use href="#ic-flask"/></svg>
+            <button type="button" class="action-pill pill-cobalt" data-prompt-id="topic_bubble">
+              <span class="pill-ic-wrap"><svg class="ic xs" aria-hidden="true"><use href="#ic-flask"/></svg></span>
               <span>冒泡排序可视化演示</span>
             </button>
-            <button type="button" class="action-pill" data-prompt-id="topic_binary">
-              <svg class="ic sm" aria-hidden="true"><use href="#ic-search-code"/></svg>
+            <button type="button" class="action-pill pill-cyan" data-prompt-id="topic_binary">
+              <span class="pill-ic-wrap"><svg class="ic xs" aria-hidden="true"><use href="#ic-search-code"/></svg></span>
               <span>二分查找缩区间实验</span>
             </button>
-            <button type="button" class="action-pill" data-prompt-id="bug_avg">
-              <svg class="ic sm" aria-hidden="true"><use href="#ic-bug"/></svg>
+            <button type="button" class="action-pill pill-amber" data-prompt-id="bug_avg">
+              <span class="pill-ic-wrap"><svg class="ic xs" aria-hidden="true"><use href="#ic-bug"/></svg></span>
               <span>体检这段平均分代码</span>
             </button>
-            <button type="button" class="action-pill" data-prompt-id="security_login">
-              <svg class="ic sm" aria-hidden="true"><use href="#ic-shield"/></svg>
+            <button type="button" class="action-pill pill-emerald" data-prompt-id="security_login">
+              <span class="pill-ic-wrap"><svg class="ic xs" aria-hidden="true"><use href="#ic-shield"/></svg></span>
               <span>排查登录 SQL 隐患</span>
             </button>
           </div>

@@ -3154,3 +3154,45 @@ body.is-chat .composer-box {
   border: 0;
   overflow: hidden;
 }
+
+/* 顶栏 4 项互动实验室小窗样式（与实战题库弹窗统一） */
+.lab-modal-card {
+  width: min(880px, 100%);
+}
+
+.lab-modal-body .concept-lab {
+  margin: 0;
+  max-width: 100%;
+}
+
+.ltab {
+  padding: 4px 10px;
+  border-radius: 6px;
+  border: 0;
+  background: transparent;
+  color: var(--text-2);
+  font-size: 12px;
+  font-weight: 550;
+  cursor: pointer;
+}
+
+.ltab.active {
+  background: var(--surface-3);
+  color: var(--text-1);
+}
+
+.lab-modal-foot {
+  padding: 10px 16px;
+  border-top: 1px solid var(--border-1);
+  background: var(--surface-2);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.lab-modal-tip {
+  font-size: 12px;
+  color: var(--text-3);
+}

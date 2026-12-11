@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="dark light">
   <title>启思小答｜苏格拉底式编程教练</title>
-  <link rel="icon" type="image/svg+xml" href="logo.svg?v=5.2">
-  <link rel="apple-touch-icon" href="logo.svg?v=5.2">
-  <link rel="stylesheet" href="style.css?v=5.2">
+  <link rel="icon" type="image/svg+xml" href="logo.svg?v=5.3">
+  <link rel="apple-touch-icon" href="logo.svg?v=5.3">
+  <link rel="stylesheet" href="style.css?v=5.3">
 </head>
 <body class="is-home">
   <!-- 统一 24x24 / 1.6px 线性 SVG 图标库 -->
@@ -212,10 +212,10 @@
         </div>
 
         <nav class="spline-nav home-only" aria-label="快捷入口">
-          <button type="button" class="spline-nav-link" data-prompt-id="topic_bubble">算法可视化</button>
-          <button type="button" class="spline-nav-link" data-prompt-id="topic_binary">二分实验</button>
-          <button type="button" class="spline-nav-link" data-prompt-id="bug_avg">代码体检</button>
-          <button type="button" class="spline-nav-link" data-prompt-id="security_login">安全排查</button>
+          <button type="button" class="spline-nav-link" data-lab-modal="bubble_sort">算法可视化</button>
+          <button type="button" class="spline-nav-link" data-lab-modal="binary_search">二分实验</button>
+          <button type="button" class="spline-nav-link" data-lab-modal="zero_division">代码体检</button>
+          <button type="button" class="spline-nav-link" data-lab-modal="sql_injection">安全排查</button>
           <button type="button" class="spline-nav-link" id="nav-practice-btn">实战题库</button>
         </nav>
 
@@ -539,6 +539,32 @@
     </div>
   </div>
 
-  <script type="module" src="app.js?v=5.2"></script>
+  <!-- 顶栏 4 项互动实验小窗（与实战题库保持一致，不跳二层页面） -->
+  <div id="lab-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="lab-modal-title">
+    <div class="practice-card lab-modal-card">
+      <div class="practice-head">
+        <div class="practice-head-left">
+          <svg class="ic sm" aria-hidden="true"><use href="#ic-flask"/></svg>
+          <h2 id="lab-modal-title">互动实验室</h2>
+          <div class="practice-tabs" role="tablist">
+            <button type="button" class="ltab" data-ltab="bubble_sort" role="tab">算法可视化</button>
+            <button type="button" class="ltab" data-ltab="binary_search" role="tab">二分实验</button>
+            <button type="button" class="ltab" data-ltab="zero_division" role="tab">代码体检</button>
+            <button type="button" class="ltab" data-ltab="sql_injection" role="tab">安全排查</button>
+          </div>
+        </div>
+        <button id="lab-modal-close" class="icon-btn" type="button" aria-label="关闭实验室小窗">
+          <svg class="ic sm" aria-hidden="true"><use href="#ic-x"/></svg>
+        </button>
+      </div>
+      <div id="lab-modal-body" class="practice-body lab-modal-body"></div>
+      <div class="lab-modal-foot">
+        <span class="lab-modal-tip">可直接在此小窗交互体验，关闭后仍留在首页</span>
+        <button id="lab-modal-ask-coach" type="button" class="p-btn primary">发给考官深入追问</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="app.js?v=5.3"></script>
 </body>
 </html>

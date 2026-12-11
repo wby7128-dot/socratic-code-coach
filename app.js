@@ -110,6 +110,10 @@ const els = {
   practiceModal: document.getElementById("practice-modal"),
   practiceBody: document.getElementById("practice-body"),
   practiceClose: document.getElementById("practice-close"),
+  labModal: document.getElementById("lab-modal"),
+  labModalBody: document.getElementById("lab-modal-body"),
+  labModalClose: document.getElementById("lab-modal-close"),
+  labModalAskCoach: document.getElementById("lab-modal-ask-coach"),
   ptabWrongNum: document.getElementById("ptab-wrong-num"),
   ptabDoneNum: document.getElementById("ptab-done-num"),
   recentSection: document.getElementById("recent-section"),
@@ -1389,8 +1393,78 @@ document.querySelectorAll(".sidebar-quick-btn").forEach((btn) => {
   });
 });
 
-document.querySelectorAll(".spline-nav-link").forEach((btn) => {
-  btn.addEventListener("click", () => launchStarterPrompt(btn.dataset.promptId));
+const LAB_MODAL_CONFIG = {
+  bubble_sort: {
+    title: "冒泡排序可视化演示",
+    promptId: "topic_bubble",
+  },
+  binary_search: {
+    title: "二分查找缩区间实验",
+    promptId: "topic_binary",
+  },
+  zero_division: {
+    title: "代码体检 · 除零与累加器边界沙盒",
+    promptId: "bug_avg",
+  },
+  sql_injection: {
+    title: "安全排查 · SQL 注入攻防演练",
+    promptId: "security_login",
+  },
+};
+
+let activeLabModalKey = "bubble_sort";
+
+function openLabModal(labKey) {
+  if (!els.labModal || !els.labModalBody) return;
+  const key = LAB_MODAL_CONFIG[labKey] ? labKey : "bubble_sort";
+  activeLabModalKey = key;
+
+  els.labModal.querySelectorAll(".ltab").forEach((btn) => {
+    const on = btn.dataset.ltab === key;
+    btn.classList.toggle("active", on);
+    btn.setAttribute("aria-selected", String(on));
+  });
+
+  els.labModalBody.innerHTML = "";
+  const opts =
+    key === "bubble_sort"
+      ? {
+          onStartCoach: (res) => {
+            closeLabModal();
+            startCoachFromBubbleLab(res);
+          },
+        }
+      : {};
+  const widget = createConceptWidget(key, opts);
+  if (widget) els.labModalBody.appendChild(widget);
+  els.labModal.hidden = false;
+}
+
+function closeLabModal() {
+  if (els.labModal) els.labModal.hidden = true;
+}
+
+document.querySelectorAll(".spline-nav-link[data-lab-modal]").forEach((btn) => {
+  btn.addEventListener("click", () => openLabModal(btn.dataset.labModal));
+});
+
+els.labModal?.querySelectorAll(".ltab").forEach((btn) => {
+  btn.addEventListener("click", () => openLabModal(btn.dataset.ltab));
+});
+els.labModalClose?.addEventListener("click", closeLabModal);
+els.labModal?.addEventListener("click", (e) => {
+  if (e.target === els.labModal) closeLabModal();
+});
+els.labModalAskCoach?.addEventListener("click", () => {
+  const cfg = LAB_MODAL_CONFIG[activeLabModalKey];
+  closeLabModal();
+  if (cfg?.promptId) launchStarterPrompt(cfg.promptId);
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") {
+    if (els.labModal && !els.labModal.hidden) closeLabModal();
+    if (els.practiceModal && !els.practiceModal.hidden) practiceCtrl?.closeModal();
+  }
 });
 
 const focusComposerHero = () => {

@@ -1414,6 +1414,206 @@ function startCoachFromBubbleLab(result) {
   scrollToBottom();
 }
 
-// 初始化最近会话列表 & 探测服务端状态
+/* ==================== Spline 风格可交互 3D 立体算法球 ==================== */
+function initHero3DOrb() {
+  const canvas = document.getElementById("hero-3d-canvas");
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+
+  const size = 168;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = size * dpr;
+  canvas.height = size * dpr;
+  canvas.style.width = `${size}px`;
+  canvas.style.height = `${size}px`;
+  ctx.scale(dpr, dpr);
+
+  // 正二十面体（外层立体网格）
+  const phi = (1 + Math.sqrt(5)) / 2;
+  const norm = (x, y, z, r = 1) => {
+    const l = Math.hypot(x, y, z) || 1;
+    return [x / l * r, y / l * r, z / l * r];
+  };
+  const outerVerts = [
+    [-1, phi, 0], [1, phi, 0], [-1, -phi, 0], [1, -phi, 0],
+    [0, -1, phi], [0, 1, phi], [0, -1, -phi], [0, 1, -phi],
+    [phi, 0, -1], [phi, 0, 1], [-phi, 0, -1], [-phi, 0, 1],
+  ].map(([x, y, z]) => norm(x, y, z, 1));
+
+  const outerEdges = [];
+  for (let i = 0; i < outerVerts.length; i++) {
+    for (let j = i + 1; j < outerVerts.length; j++) {
+      const d = Math.hypot(
+        outerVerts[i][0] - outerVerts[j][0],
+        outerVerts[i][1] - outerVerts[j][1],
+        outerVerts[i][2] - outerVerts[j][2]
+      );
+      if (d < 1.15) outerEdges.push([i, j]);
+    }
+  }
+
+  // 内层反向旋转正八面体核心
+  const innerVerts = [
+    [0.52, 0, 0], [-0.52, 0, 0],
+    [0, 0.52, 0], [0, -0.52, 0],
+    [0, 0, 0.52], [0, 0, -0.52],
+  ];
+  const innerEdges = [
+    [0, 2], [0, 3], [0, 4], [0, 5],
+    [1, 2], [1, 3], [1, 4], [1, 5],
+    [2, 4], [4, 3], [3, 5], [5, 2],
+  ];
+
+  // 外围悬浮环绕数据粒子
+  const ringDots = Array.from({ length: 22 }, (_, i) => {
+    const a = (i / 22) * Math.PI * 2;
+    return { a, r: 1.26 + (i % 3) * 0.06, y: Math.sin(a * 3) * 0.14 };
+  });
+
+  let rotX = 0.42;
+  let rotY = 0.35;
+  let velX = 0;
+  let velY = 0.0085;
+  let dragging = false;
+  let lastX = 0;
+  let lastY = 0;
+  let t = 0;
+
+  canvas.addEventListener("pointerdown", (e) => {
+    dragging = true;
+    lastX = e.clientX;
+    lastY = e.clientY;
+    canvas.setPointerCapture(e.pointerId);
+  });
+  canvas.addEventListener("pointermove", (e) => {
+    if (!dragging) return;
+    const dx = e.clientX - lastX;
+    const dy = e.clientY - lastY;
+    lastX = e.clientX;
+    lastY = e.clientY;
+    velY = dx * 0.011;
+    velX = dy * 0.011;
+    rotY += velY;
+    rotX += velX;
+  });
+  const endDrag = () => { dragging = false; };
+  canvas.addEventListener("pointerup", endDrag);
+  canvas.addEventListener("pointercancel", endDrag);
+
+  const rotatePt = ([x, y, z], rx, ry) => {
+    const cy = Math.cos(ry), sy = Math.sin(ry);
+    const x1 = x * cy - z * sy;
+    const z1 = x * sy + z * cy;
+    const cx = Math.cos(rx), sx = Math.sin(rx);
+    const y2 = y * cx - z1 * sx;
+    const z2 = y * sx + z1 * cx;
+    return [x1, y2, z2];
+  };
+
+  const project = ([x, y, z]) => {
+    const fov = 178;
+    const dist = 3.15;
+    const scale = fov / (dist - z);
+    return { x: size / 2 + x * scale, y: size / 2 + y * scale, z, scale };
+  };
+
+  const renderFrame = () => {
+    ctx.clearRect(0, 0, size, size);
+    const isLight = document.documentElement.dataset.theme === "light";
+
+    // 核心辉光
+    const glow = ctx.createRadialGradient(size / 2, size / 2, 4, size / 2, size / 2, 68);
+    glow.addColorStop(0, isLight ? "rgba(59, 130, 246, 0.24)" : "rgba(56, 189, 248, 0.34)");
+    glow.addColorStop(0.55, isLight ? "rgba(99, 102, 241, 0.10)" : "rgba(99, 102, 241, 0.14)");
+    glow.addColorStop(1, "rgba(0, 0, 0, 0)");
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(size / 2, size / 2, 68, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 内层八面体
+    const inProj = innerVerts.map((v) => project(rotatePt(v, -rotX * 0.9, -rotY * 1.25)));
+    ctx.lineWidth = 1.1;
+    for (const [a, b] of innerEdges) {
+      const p1 = inProj[a], p2 = inProj[b];
+      const depth = (p1.z + p2.z) * 0.5;
+      const alpha = Math.max(0.18, Math.min(0.85, 0.45 + depth * 0.45));
+      ctx.strokeStyle = isLight ? `rgba(79, 70, 229, ${alpha})` : `rgba(167, 139, 250, ${alpha})`;
+      ctx.beginPath();
+      ctx.moveTo(p1.x, p1.y);
+      ctx.lineTo(p2.x, p2.y);
+      ctx.stroke();
+    }
+
+    // 外层正二十面体（按深度排序）
+    const outProj = outerVerts.map((v) => project(rotatePt(v, rotX, rotY)));
+    const sortedEdges = outerEdges
+      .map(([a, b]) => ({ a, b, z: (outProj[a].z + outProj[b].z) * 0.5 }))
+      .sort((e1, e2) => e1.z - e2.z);
+
+    for (const { a, b, z } of sortedEdges) {
+      const p1 = outProj[a], p2 = outProj[b];
+      const alpha = Math.max(0.12, Math.min(0.95, 0.36 + z * 0.52));
+      const grad = ctx.createLinearGradient(p1.x, p1.y, p2.x, p2.y);
+      if (isLight) {
+        grad.addColorStop(0, `rgba(37, 99, 235, ${alpha})`);
+        grad.addColorStop(1, `rgba(6, 182, 212, ${alpha})`);
+      } else {
+        grad.addColorStop(0, `rgba(56, 189, 248, ${alpha})`);
+        grad.addColorStop(1, `rgba(96, 165, 250, ${alpha})`);
+      }
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = z > 0 ? 1.55 : 0.9;
+      ctx.beginPath();
+      ctx.moveTo(p1.x, p1.y);
+      ctx.lineTo(p2.x, p2.y);
+      ctx.stroke();
+    }
+
+    // 外层发光顶点
+    for (const p of outProj) {
+      const alpha = Math.max(0.22, Math.min(1, 0.48 + p.z * 0.55));
+      const radius = p.z > 0 ? 2.8 : 1.7;
+      ctx.fillStyle = isLight ? `rgba(37, 99, 235, ${alpha})` : `rgba(224, 242, 254, ${alpha})`;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, radius, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // 轨道粒子
+    for (const d of ringDots) {
+      const angle = d.a + t * 0.012;
+      const pt = project(rotatePt([Math.cos(angle) * d.r, d.y, Math.sin(angle) * d.r], rotX * 0.55 + 0.35, rotY * 0.4));
+      const alpha = Math.max(0.12, Math.min(0.85, 0.38 + pt.z * 0.4));
+      ctx.fillStyle = isLight ? `rgba(14, 165, 233, ${alpha})` : `rgba(52, 211, 153, ${alpha})`;
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, pt.z > 0 ? 1.8 : 1.1, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  };
+
+  const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  renderFrame();
+  if (reduced) return;
+
+  const loop = () => {
+    if (!document.hidden && !document.body.classList.contains("is-chat")) {
+      t += 1;
+      if (!dragging) {
+        rotY += velY;
+        rotX += velX;
+        velY = velY * 0.96 + 0.0068 * 0.04;
+        velX = velX * 0.94 + Math.sin(t * 0.015) * 0.00025;
+      }
+      renderFrame();
+    }
+    requestAnimationFrame(loop);
+  };
+  requestAnimationFrame(loop);
+}
+
+// 初始化最近会话列表、3D 立体算法球 & 探测服务端状态
+initHero3DOrb();
 renderHistorySidebar();
 probeServerStatus();

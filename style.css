@@ -3,24 +3,24 @@
    ========================================================================== */
 
 :root {
-  /* Default: 极简哑光炭黑（与参考图一致，无廉价蓝偏） */
-  --bg: #181818;
-  --surface-1: #1e1e1e;
-  --surface-2: #222222;
-  --surface-3: #2a2a2a;
-  --text-1: #ececec;
-  --text-2: #a0a0a0;
-  --text-3: #6e6e6e;
-  --border-1: #2b2b2b;
-  --border-2: #3a3a3a;
+  /* Default: Spline 级 OLED 深空黑曜石底色 + 精准冷蓝高光 */
+  --bg: #0c0d11;
+  --surface-1: #13151b;
+  --surface-2: #191c24;
+  --surface-3: #222633;
+  --text-1: #f4f6fb;
+  --text-2: #9ba3b4;
+  --text-3: #646d82;
+  --border-1: rgba(255, 255, 255, 0.08);
+  --border-2: rgba(255, 255, 255, 0.14);
 
-  --accent: #5b8ef5;
-  --accent-hover: #739ff8;
-  --accent-subtle: rgba(91, 142, 245, 0.12);
+  --accent: #4a88ff;
+  --accent-hover: #6aa0ff;
+  --accent-subtle: rgba(74, 136, 255, 0.14);
 
-  --user-bg: #262626;
-  --user-border: #363636;
-  --user-ink: #f0f0f0;
+  --user-bg: #1e2330;
+  --user-border: rgba(255, 255, 255, 0.12);
+  --user-ink: #f4f6fb;
 
   --ok: #34d399;
   --ok-subtle: rgba(52, 211, 153, 0.12);
@@ -29,9 +29,9 @@
   --danger: #f87171;
   --danger-subtle: rgba(248, 113, 113, 0.14);
 
-  --code-bg: #121212;
-  --code-head: #1b1b1b;
-  --code-ink: #e5e5e5;
+  --code-bg: #090a0e;
+  --code-head: #12141b;
+  --code-ink: #e5e9f2;
 
   --shadow-raise: 0 2px 10px rgba(0, 0, 0, 0.25);
   --shadow-float: 0 12px 36px rgba(0, 0, 0, 0.45);
@@ -605,7 +605,7 @@ body.is-home .chat-only {
 }
 
 body.is-home .main-stage {
-  padding-top: clamp(32px, 8.5vh, 84px);
+  padding-top: clamp(14px, 3.6vh, 42px);
   padding-bottom: var(--space-8);
 }
 
@@ -614,45 +614,157 @@ body.is-chat .main-stage {
   padding-bottom: 190px;
 }
 
-/* ==================== 首页居中 Hero（还原参考截图） ==================== */
+/* ==================== Spline 风格 3D 立体算法球 + CAD 选中框 Hero ==================== */
 .welcome-hero {
   text-align: center;
-  margin-bottom: 28px;
+  margin-bottom: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
 
-.hero-emblem {
-  display: inline-flex;
+.hero-3d-stage {
+  position: relative;
+  width: 168px;
+  height: 168px;
+  margin-bottom: 6px;
+  display: flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 16px;
-  color: var(--text-1);
-  filter: drop-shadow(0 0 18px rgba(91, 142, 245, 0.42));
-  animation: emblemFloat 5.5s ease-in-out infinite;
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
 }
 
-@keyframes emblemFloat {
-  0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-4px); }
+.hero-3d-stage:active {
+  cursor: grabbing;
+}
+
+#hero-3d-canvas {
+  display: block;
+  filter: drop-shadow(0 0 24px rgba(56, 189, 248, 0.28));
+}
+
+.hero-3d-gizmo {
+  position: absolute;
+  right: 4px;
+  bottom: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: rgba(15, 18, 26, 0.72);
+  border: 1px solid var(--border-1);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  pointer-events: none;
+}
+
+:root[data-theme="light"] .hero-3d-gizmo {
+  background: rgba(255, 255, 255, 0.82);
+}
+
+.hero-3d-gizmo .gz-x { color: #fb7185; }
+.hero-3d-gizmo .gz-y { color: #34d399; }
+.hero-3d-gizmo .gz-z { color: #60a5fa; }
+
+.hero-live-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 12px;
+  margin-bottom: 16px;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--surface-2) 82%, transparent);
+  border: 1px solid var(--border-2);
+  backdrop-filter: blur(12px);
+  font-size: 11.5px;
+  color: var(--text-2);
+}
+
+.live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #34d399;
+  box-shadow: 0 0 8px rgba(52, 211, 153, 0.85);
+  animation: livePulse 2s ease-in-out infinite;
+}
+
+@keyframes livePulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.48; transform: scale(0.84); }
 }
 
 .hero-title {
-  margin: 0 0 10px;
-  font-size: clamp(24px, 3.2vw, 31px);
+  margin: 0 0 12px;
+  font-size: clamp(23px, 3.3vw, 33px);
   font-weight: 650;
-  line-height: 1.28;
-  letter-spacing: -0.02em;
-  background: linear-gradient(180deg, #ffffff 25%, #aeb7c6 100%);
+  line-height: 1.42;
+  letter-spacing: -0.025em;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px 10px;
+}
+
+.hero-dim {
+  background: linear-gradient(180deg, #e5eaf5 20%, #8a94a8 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 
-:root[data-theme="light"] .hero-title {
-  background: linear-gradient(180deg, #111827 25%, #4b5563 100%);
+:root[data-theme="light"] .hero-dim {
+  background: linear-gradient(180deg, #111827 25%, #6b7280 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
+
+/* Spline 标志性蓝色 CAD 四角锚点选中框 */
+.cad-box {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 11px 3px;
+  border: 1.5px solid rgba(74, 136, 255, 0.85);
+  background: rgba(74, 136, 255, 0.10);
+  box-shadow: 0 0 26px rgba(74, 136, 255, 0.22), inset 0 0 12px rgba(56, 189, 248, 0.12);
+  border-radius: 2px;
+}
+
+.cad-tag {
+  position: absolute;
+  top: -17px;
+  left: -1.5px;
+  padding: 1px 5px;
+  border-radius: 3px 3px 0 0;
+  background: #4a88ff;
+  color: #ffffff;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+.cad-handle {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  background: #ffffff;
+  border: 1.5px solid #4a88ff;
+  border-radius: 1px;
+}
+.cad-handle.tl { top: -4px; left: -4px; }
+.cad-handle.tr { top: -4px; right: -4px; }
+.cad-handle.bl { bottom: -4px; left: -4px; }
+.cad-handle.br { bottom: -4px; right: -4px; }
 
 .brand-shimmer {
   background: linear-gradient(90deg, #60a5fa 0%, #38bdf8 48%, #818cf8 100%);
@@ -1537,18 +1649,26 @@ body.is-chat .composer-box {
 }
 
 .bsv-stage {
-  padding: 18px 16px 12px;
-  background: var(--bg);
+  position: relative;
+  padding: 20px 16px 14px;
+  background:
+    radial-gradient(ellipse 72% 48% at 50% 100%, rgba(56, 189, 248, 0.14), transparent 72%),
+    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    var(--bg);
+  background-size: 100% 100%, 28px 28px, 28px 28px, 100% 100%;
   border-bottom: 1px solid var(--border-1);
+  overflow: hidden;
 }
 
 .bsv-bars {
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  gap: 8px;
-  height: 182px;
-  padding: 6px 4px 0;
+  gap: 9px;
+  height: 186px;
+  padding: 8px 4px 2px;
+  perspective: 680px;
 }
 
 .bsv-bar-col {
@@ -1563,16 +1683,18 @@ body.is-chat .composer-box {
 
 .bsv-bar {
   width: 100%;
-  border-radius: 8px 8px 3px 3px;
+  border-radius: 9px 9px 3px 3px;
   color: #ffffff;
   font-family: var(--font-mono);
   font-size: 12px;
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
   display: flex;
   align-items: flex-end;
   justify-content: center;
   padding-bottom: 6px;
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.28) inset;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.38) inset, 0 -10px 18px rgba(0, 0, 0, 0.22) inset;
+  transform: rotateX(4deg);
   transition: height 0.24s cubic-bezier(0.22, 1, 0.36, 1), background 0.18s ease, transform 0.2s ease, box-shadow 0.2s ease;
 }
 

@@ -181,17 +181,32 @@
 
     <!-- 主居中画布 -->
     <main class="main-stage">
-      <!-- 首页 Hero（复刻极简居中暗黑工作台） -->
+      <!-- 首页 Hero（融合 Spline 交互式 3D 立体算法球 + CAD 四角选中框排版） -->
       <section id="welcome" class="welcome-hero">
-        <div class="hero-emblem" aria-hidden="true">
-          <svg viewBox="0 0 48 36" fill="none" width="52" height="38">
-            <path d="M18.5 9.5C13.8 9.5 10.5 13 10.5 18C10.5 23 13.8 26.5 18.5 26.5C20.8 26.5 22.8 25.5 24 23.9" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
-            <path d="M35.5 11.2C34 10 32.1 9.5 30 9.5C25.3 9.5 22 13 22 18C22 23 25.3 26.5 30 26.5C32.3 26.5 34.4 25.4 35.8 23.8" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
-            <path d="M17.5 18H29.5" stroke="#5b8ef5" stroke-width="3.2" stroke-linecap="round"/>
-            <path d="M34.5 9.5L40 6L37.5 12" fill="#5b8ef5"/>
-          </svg>
+        <div class="hero-3d-stage" title="拖拽或移动鼠标可旋转 3D 立体算法球">
+          <canvas id="hero-3d-canvas" width="220" height="220" aria-label="可交互 3D 立体算法球"></canvas>
+          <div class="hero-3d-gizmo" aria-hidden="true">
+            <span class="gz-x">X</span>
+            <span class="gz-y">Y</span>
+            <span class="gz-z">Z</span>
+          </div>
         </div>
-        <h1 class="hero-title">今天想在 <span class="brand-shimmer">启思小答</span> 里想明白什么？</h1>
+        <div class="hero-live-pill">
+          <span class="live-dot" aria-hidden="true"></span>
+          <span>苏格拉底考官在线 · 拖拽上方 3D 模型可旋转</span>
+        </div>
+        <h1 class="hero-title">
+          <span class="hero-dim">今天想在</span>
+          <span class="cad-box">
+            <span class="cad-tag" aria-hidden="true">SOCRATIC · 3D</span>
+            <span class="cad-handle tl" aria-hidden="true"></span>
+            <span class="cad-handle tr" aria-hidden="true"></span>
+            <span class="cad-handle bl" aria-hidden="true"></span>
+            <span class="cad-handle br" aria-hidden="true"></span>
+            <span class="brand-shimmer">启思小答</span>
+          </span>
+          <span class="hero-dim">里想明白什么？</span>
+        </h1>
         <p class="hero-sub">粘贴代码体检、亲手推演算法，绝不直接替你写作业。</p>
       </section>
 

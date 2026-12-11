@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>启思小答 · 下滑掉落编程名词加载动画预览</title>
+  <link rel="icon" type="image/svg+xml" href="logo.svg">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: #f6f8fc;
+      color: #0f172a;
+      min-height: 100vh;
+      overflow: hidden;
+    }
+
+    /* 底层模拟真实启思小答明亮首页（用来观察加载页退场时的自然衔接） */
+    .home-preview {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 20px;
+      text-align: center;
+      background:
+        radial-gradient(ellipse 68% 42% at 18% 0%, rgba(56, 189, 248, 0.22), transparent 65%),
+        radial-gradient(ellipse 56% 40% at 84% 4%, rgba(129, 140, 248, 0.20), transparent 65%),
+        #f6f8fc;
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity 0.55s ease, transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    body.revealed .home-preview {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .home-preview h2 {
+      font-size: clamp(24px, 4vw, 38px);
+      font-weight: 750;
+      letter-spacing: -0.03em;
+      margin: 14px 0 10px;
+      color: #0f172a;
+    }
+
+    .home-preview p {
+      font-size: 14.5px;
+      color: #475569;
+      margin-bottom: 24px;
+    }
+
+    .ctrl-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn {
+      height: 40px;
+      padding: 0 20px;
+      border-radius: 999px;
+      border: 1px solid rgba(15, 23, 42, 0.14);
+      background: #ffffff;
+      color: #0f172a;
+      font-size: 13.5px;
+      font-weight: 650;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+
+    .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(37, 99, 235, 0.14); }
+    .btn.primary { background: #0f172a; border-color: #0f172a; color: #ffffff; }
+
+    /* ==================== 加载页面主层（从上往下滑落 + 专业名词自然掉落） ==================== */
+    .loader-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: linear-gradient(180deg, #ffffff 0%, #f5f7fb 100%);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.65s cubic-bezier(0.76, 0, 0.24, 1), opacity 0.45s ease;
+    }
+
+    .loader-screen.slide-out {
+      transform: translateY(-100%);
+      opacity: 0.92;
+      pointer-events: none;
+    }
+
+    /* 顶部灵动岛胶囊（还原参考视频顶栏从上往下滑入） */
+    .dynamic-island {
+      position: absolute;
+      top: 22px;
+      left: 50%;
+      transform: translate(-50%, -90px) scale(0.86);
+      z-index: 10;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 18px;
+      border-radius: 999px;
+      background: #111318;
+      color: #f8fafc;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.18);
+      opacity: 0;
+      transition: transform 0.68s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.45s ease;
+    }
+
+    .loader-screen.play .dynamic-island {
+      transform: translate(-50%, 0) scale(1);
+      opacity: 1;
+    }
+
+    .island-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #34d399;
+      box-shadow: 0 0 8px #34d399;
+    }
+
+    .island-nav {
+      display: inline-flex;
+      gap: 10px;
+      font-size: 11.5px;
+      color: #94a3b8;
+      font-weight: 450;
+      padding-left: 8px;
+      border-left: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    /* 物理重力自然掉落的编程专业名词 Canvas 层 */
+    #fall-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    /* 居中大标题卡片（复刻视频：先白底清字下滑出现，随后深色大胶囊平滑展开） */
+    .center-pill {
+      position: relative;
+      z-index: 6;
+      padding: 36px 56px;
+      border-radius: 999px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      transform: translateY(-48px);
+      opacity: 0;
+      background: transparent;
+      transition:
+        transform 0.72s cubic-bezier(0.16, 1, 0.3, 1),
+        opacity 0.55s ease,
+        background 0.52s cubic-bezier(0.16, 1, 0.3, 1),
+        box-shadow 0.52s ease,
+        padding 0.52s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .loader-screen.play .center-pill {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    .loader-screen.morph .center-pill {
+      background: #13151a;
+      padding: 40px 72px;
+      box-shadow: 0 28px 72px rgba(15, 23, 42, 0.28);
+    }
+
+    .center-kicker {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      letter-spacing: 0.24em;
+      color: #64748b;
+      transition: color 0.45s ease;
+    }
+
+    .loader-screen.morph .center-kicker { color: #94a3b8; }
+
+    .center-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      font-size: clamp(32px, 5.5vw, 54px);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: #0f172a;
+      transition: color 0.45s ease;
+    }
+
+    .loader-screen.morph .center-title { color: #ffffff; }
+
+    .center-title img {
+      width: 46px;
+      height: 46px;
+      border-radius: 13px;
+      box-shadow: 0 8px 24px rgba(37, 99, 235, 0.26);
+    }
+
+    .center-sub {
+      font-size: 14px;
+      color: #475569;
+      transition: color 0.45s ease;
+    }
+
+    .loader-screen.morph .center-sub { color: #cbd5e1; }
+
+    .skip-btn {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 12;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(15, 23, 42, 0.14);
+      background: rgba(255, 255, 255, 0.86);
+      color: #475569;
+      font-size: 12px;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+    }
+    .skip-btn:hover { color: #0f172a; border-color: rgba(15, 23, 42, 0.3); }
+
+    @media (max-width: 600px) {
+      .island-nav { display: none; }
+      .center-pill { padding: 26px 28px; }
+      .loader-screen.morph .center-pill { padding: 30px 36px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- 底层预览区 -->
+  <main class="home-preview">
+    <img src="logo.svg" width="52" height="52" style="border-radius:14px;" alt="启思小答">
+    <h2>加载动画播放完成！</h2>
+    <p>刚刚看到的是「顶部灵动岛下滑 + 大小不一编程专业名词自然重力掉落 + 居中大胶囊变形揭幕」效果。</p>
+    <div class="ctrl-row">
+      <button type="button" class="btn primary" onclick="startDemo(1)">↻ 再看一遍（标准 2.1秒）</button>
+      <button type="button" class="btn" onclick="startDemo(0.65)">慢放看细节</button>
+      <a class="btn" href="./">← 返回启思小答首页</a>
+    </div>
+  </main>
+
+  <!-- 加载动画层 -->
+  <div id="loader" class="loader-screen">
+    <div class="dynamic-island">
+      <img src="logo.svg" width="18" height="18" style="border-radius:5px;" alt="">
+      <span>启思小答</span>
+      <span class="island-dot"></span>
+      <span class="island-nav">Python · C++ · 算法 · 实战</span>
+    </div>
+
+    <canvas id="fall-canvas"></canvas>
+
+    <div class="center-pill">
+      <span class="center-kicker">SOCRATIC CODE STUDIO</span>
+      <div class="center-title">
+        <img src="logo.svg" alt="启思小答">
+        <span>启思小答</span>
+      </div>
+      <div class="center-sub">不替你写作业 · 一步步把代码想明白</div>
+    </div>
+
+    <button id="skip-btn" class="skip-btn" type="button">跳过</button>
+  </div>
+
+  <script>
+    const loader = document.getElementById("loader");
+    const canvas = document.getElementById("fall-canvas");
+    const ctx = canvas.getContext("2d");
+    const skipBtn = document.getElementById("skip-btn");
+
+    // 大小不一的计算机与编程专业名词池
+    const TERMS = [
+      { text: "Python",      size: 22, bg: "rgba(37, 99, 235, 0.12)",  fg: "#1d4ed8", bd: "rgba(37, 99, 235, 0.28)" },
+      { text: "C++",         size: 24, bg: "rgba(99, 102, 241, 0.12)", fg: "#4338ca", bd: "rgba(99, 102, 241, 0.28)" },
+      { text: "Java",        size: 19, bg: "rgba(245, 158, 11, 0.13)", fg: "#b45309", bd: "rgba(245, 158, 11, 0.30)" },
+      { text: "Algorithm",   size: 16, bg: "rgba(16, 185, 129, 0.12)", fg: "#047857", bd: "rgba(16, 185, 129, 0.28)" },
+      { text: "O(log n)",    size: 15, bg: "rgba(236, 72, 153, 0.11)", fg: "#be185d", bd: "rgba(236, 72, 153, 0.26)" },
+      { text: "Rust",        size: 18, bg: "rgba(234, 88, 12, 0.12)",  fg: "#c2410c", bd: "rgba(234, 88, 12, 0.28)" },
+      { text: "JavaScript",  size: 15, bg: "rgba(234, 179, 8, 0.14)",  fg: "#a16207", bd: "rgba(234, 179, 8, 0.32)" },
+      { text: "Go",          size: 21, bg: "rgba(6, 182, 212, 0.12)",  fg: "#0e7490", bd: "rgba(6, 182, 212, 0.28)" },
+      { text: "SQL",         size: 17, bg: "rgba(15, 23, 42, 0.08)",   fg: "#334155", bd: "rgba(15, 23, 42, 0.16)" },
+      { text: "Binary Search", size: 13, bg: "rgba(59, 130, 246, 0.10)", fg: "#2563eb", bd: "rgba(59, 130, 246, 0.22)" },
+      { text: "Bubble Sort", size: 14, bg: "rgba(16, 185, 129, 0.10)", fg: "#059669", bd: "rgba(16, 185, 129, 0.22)" },
+      { text: "Recursion",   size: 12, bg: "rgba(139, 92, 246, 0.10)", fg: "#6d28d9", bd: "rgba(139, 92, 246, 0.22)" },
+      { text: "Pointer *",   size: 14, bg: "rgba(244, 63, 94, 0.10)",  fg: "#e11d48", bd: "rgba(244, 63, 94, 0.24)" },
+      { text: "HashMap",     size: 13, bg: "rgba(15, 23, 42, 0.07)",   fg: "#475569", bd: "rgba(15, 23, 42, 0.15)" },
+      { text: "DP",          size: 20, bg: "rgba(99, 102, 241, 0.12)", fg: "#4f46e5", bd: "rgba(99, 102, 241, 0.26)" },
+      { text: "DFS / BFS",   size: 12, bg: "rgba(6, 182, 212, 0.10)",  fg: "#0891b2", bd: "rgba(6, 182, 212, 0.22)" },
+      { text: "TypeScript",  size: 13, bg: "rgba(37, 99, 235, 0.10)",  fg: "#1d4ed8", bd: "rgba(37, 99, 235, 0.22)" },
+      { text: "Stack",       size: 15, bg: "rgba(15, 23, 42, 0.06)",   fg: "#334155", bd: "rgba(15, 23, 42, 0.14)" },
+      { text: "Linux",       size: 12, bg: "rgba(245, 158, 11, 0.10)", fg: "#b45309", bd: "rgba(245, 158, 11, 0.22)" },
+      { text: "Git",         size: 16, bg: "rgba(239, 68, 68, 0.10)",  fg: "#dc2626", bd: "rgba(239, 68, 68, 0.24)" },
+      { text: "Tree",        size: 11, bg: "rgba(16, 185, 129, 0.10)", fg: "#059669", bd: "rgba(16, 185, 129, 0.20)" },
+      { text: "Compiler",    size: 12, bg: "rgba(100, 116, 139, 0.10)", fg: "#475569", bd: "rgba(100, 116, 139, 0.22)" },
+    ];
+
+    let rafId = null;
+    let timers = [];
+
+    function clearAll() {
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = null;
+      timers.forEach((id) => clearTimeout(id));
+      timers = [];
+    }
+
+    function finishDemo() {
+      clearAll();
+      loader.classList.add("slide-out");
+      document.body.classList.add("revealed");
+    }
+
+    skipBtn.onclick = finishDemo;
+
+    function roundRect(x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    }
+
+    function startDemo(speed = 1) {
+      clearAll();
+      document.body.classList.remove("revealed");
+      loader.classList.remove("slide-out", "play", "morph");
+      void loader.offsetWidth;
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      // 生成大小不一、带物理重力、初始错落高度与微旋转的专业名词胶囊
+      const items = TERMS.map((t, idx) => {
+        ctx.font = `650 ${t.size}px ui-monospace, SFMono-Regular, Menlo, monospace`;
+        const tw = ctx.measureText(t.text).width;
+        const padX = t.size * 0.72;
+        const padY = t.size * 0.42;
+        const boxW = tw + padX * 2;
+        const boxH = t.size + padY * 2;
+        // 尽量分布在左右两侧与全屏，避免全部死挡中间标题
+        const lane = (idx + 0.5) / TERMS.length;
+        const jitter = (Math.random() - 0.5) * (w * 0.14);
+        const x = Math.max(boxW / 2 + 16, Math.min(w - boxW / 2 - 16, lane * w + jitter));
+        const depth = t.size >= 18 ? 1 : t.size >= 14 ? 0.78 : 0.56;
+        return {
+          ...t,
+          boxW,
+          boxH,
+          x,
+          y: -40 - Math.random() * 260 - idx * 14,
+          vx: (Math.random() - 0.5) * 0.8,
+          vy: (2.2 + Math.random() * 2.6) * depth * speed,
+          gravity: (0.22 + depth * 0.16) * speed * speed,
+          rot: (Math.random() - 0.5) * 0.32,
+          vrot: (Math.random() - 0.5) * 0.014 * speed,
+          alpha: depth === 1 ? 0.96 : depth === 0.78 ? 0.76 : 0.52,
+        };
+      });
+
+      requestAnimationFrame(() => loader.classList.add("play"));
+      timers.push(setTimeout(() => loader.classList.add("morph"), Math.round(1050 / speed)));
+      timers.push(setTimeout(finishDemo, Math.round(2150 / speed)));
+
+      const tick = () => {
+        ctx.clearRect(0, 0, w, h);
+        for (const it of items) {
+          it.vy += it.gravity;
+          it.y += it.vy;
+          it.x += it.vx;
+          it.rot += it.vrot;
+
+          ctx.save();
+          ctx.globalAlpha = it.alpha;
+          ctx.translate(it.x, it.y);
+          ctx.rotate(it.rot);
+
+          ctx.fillStyle = it.bg;
+          ctx.strokeStyle = it.bd;
+          ctx.lineWidth = 1.2;
+          roundRect(-it.boxW / 2, -it.boxH / 2, it.boxW, it.boxH, it.boxH / 2);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.font = `650 ${it.size}px ui-monospace, SFMono-Regular, Menlo, monospace`;
+          ctx.fillStyle = it.fg;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(it.text, 0, 1);
+          ctx.restore();
+        }
+        rafId = requestAnimationFrame(tick);
+      };
+      rafId = requestAnimationFrame(tick);
+    }
+
+    startDemo(1);
+  </script>
+</body>
+</html>

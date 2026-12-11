@@ -72,18 +72,21 @@ function makeShell(tag, title, subtitle) {
   return { wrap, stage, foot };
 }
 
-/* ==================== 1. 冒泡排序交互微实验 ==================== */
+/* ==================== 1. 冒泡排序「你来当 CPU」交互决策微实验 ==================== */
 function buildBubbleSortLab() {
   const { wrap, stage, foot } = makeShell(
-    "交互实验",
-    "冒泡排序 · 第 1 轮两两比较",
-    "动手点步进，观察最大数怎么“冒”到最右"
+    "互动实验 · 你来当 CPU",
+    "冒泡排序 · 第 1 轮两两决策",
+    "亲自判断相邻两数该「交换」还是「保持不动」，跑完第 1 轮"
   );
 
   const initArr = [5, 2, 8, 1];
   let arr = [...initArr];
   let j = 0;
-  let phase = "compare"; // 'compare' | 'swapped' | 'done'
+  let phase = "compare"; // 'compare' | 'done'
+  let mistakes = 0;
+  let feedbackText = "";
+  let feedbackKind = ""; // '' | 'ok' | 'err'
 
   const barsRow = document.createElement("div");
   barsRow.className = "lab-bars";
@@ -92,17 +95,30 @@ function buildBubbleSortLab() {
   stage.appendChild(barsRow);
   stage.appendChild(statusLine);
 
-  const stepBtn = document.createElement("button");
-  stepBtn.type = "button";
-  stepBtn.className = "lab-btn primary";
+  const swapBtn = document.createElement("button");
+  swapBtn.type = "button";
+  swapBtn.className = "lab-btn primary";
+  swapBtn.textContent = "交换位置";
+
+  const keepBtn = document.createElement("button");
+  keepBtn.type = "button";
+  keepBtn.className = "lab-btn";
+  keepBtn.textContent = "保持不动";
 
   const resetBtn = document.createElement("button");
   resetBtn.type = "button";
   resetBtn.className = "lab-btn";
   resetBtn.textContent = "重置";
 
-  foot.appendChild(stepBtn);
+  foot.appendChild(swapBtn);
+  foot.appendChild(keepBtn);
   foot.appendChild(resetBtn);
+
+  const triggerShake = () => {
+    barsRow.classList.remove("lab-shake");
+    void barsRow.offsetWidth;
+    barsRow.classList.add("lab-shake");
+  };
 
   const render = () => {
     barsRow.innerHTML = "";
@@ -130,38 +146,62 @@ function buildBubbleSortLab() {
       barsRow.appendChild(col);
     });
 
+    statusLine.className = "lab-caption" + (feedbackKind ? ` ${feedbackKind}` : "");
     if (phase === "done") {
-      statusLine.textContent = `第 1 轮走完！看看最右侧下标 [${arr.length - 1}] 停住了谁？`;
-      stepBtn.textContent = "第 1 轮已完成";
-      stepBtn.disabled = true;
+      const perfect = mistakes === 0 ? "（全部一次判断正确！）" : `（共纠偏 ${mistakes} 次）`;
+      statusLine.textContent = `第 1 轮跑通${perfect}看看最右端下标 [${arr.length - 1}] 落定了谁？`;
+      swapBtn.disabled = true;
+      keepBtn.disabled = true;
     } else {
       const a = arr[j];
       const b = arr[j + 1];
       statusLine.textContent =
-        a > b
-          ? `当前比较 arr[${j}]=${a} 与 arr[${j + 1}]=${b}：前大后小，准备交换`
-          : `当前比较 arr[${j}]=${a} 与 arr[${j + 1}]=${b}：顺序正确，无需交换`;
-      stepBtn.textContent = a > b ? "执行交换并前进" : "保持不动并前进";
-      stepBtn.disabled = false;
+        feedbackText || `正在比较 arr[${j}] = ${a} 与 arr[${j + 1}] = ${b}（目标从小到大）：该怎么操作？`;
+      swapBtn.disabled = false;
+      keepBtn.disabled = false;
     }
   };
 
-  stepBtn.addEventListener("click", () => {
+  const decide = (userWantsSwap) => {
     if (phase === "done") return;
-    if (arr[j] > arr[j + 1]) {
+    const a = arr[j];
+    const b = arr[j + 1];
+    const shouldSwap = a > b;
+
+    if (userWantsSwap !== shouldSwap) {
+      mistakes += 1;
+      feedbackKind = "err";
+      feedbackText = shouldSwap
+        ? `再看一眼：${a} > ${b}（前大后小），如果保持不动，大数就浮不到右边去啦！`
+        : `再看一眼：${a} < ${b} 已经是从小到大，交换反而会打乱顺序哦！`;
+      triggerShake();
+      render();
+      return;
+    }
+
+    if (shouldSwap) {
       [arr[j], arr[j + 1]] = [arr[j + 1], arr[j]];
     }
+    feedbackKind = "ok";
+    feedbackText = shouldSwap
+      ? `判断正确：${a} > ${b}，已交换并向右推进一步！`
+      : `判断正确：${a} <= ${b}，保持不动并继续向右！`;
     j += 1;
     if (j >= arr.length - 1) {
       phase = "done";
     }
     render();
-  });
+  };
 
+  swapBtn.addEventListener("click", () => decide(true));
+  keepBtn.addEventListener("click", () => decide(false));
   resetBtn.addEventListener("click", () => {
     arr = [...initArr];
     j = 0;
     phase = "compare";
+    mistakes = 0;
+    feedbackText = "";
+    feedbackKind = "";
     render();
   });
 
@@ -511,5 +551,82 @@ function buildSqlInjectionLab() {
       "SELECT * FROM users WHERE username = 'admin' OR '1'='1' -- 恒成立，绕过校验！";
   });
 
+  return wrap;
+}
+
+/* ==================== 7. 任意粘贴代码自动执行流程图（零依赖纯本地解析） ==================== */
+export function createCodeFlowchartWidget(rawCode, suspectLineNo = null) {
+  const fenced = rawCode.match(/```(?:\w*)\r?\n([\s\S]*?)```/);
+  const code = (fenced ? fenced[1] : rawCode).trim();
+  const lines = code.split(/\r?\n/);
+  const nodes = [];
+
+  lines.forEach((raw, idx) => {
+    const line = raw.trim();
+    if (!line || line.startsWith("#") || line.startsWith("//")) return;
+    const lineNo = idx + 1;
+    const isSuspect = suspectLineNo === lineNo;
+    let kind = "step";
+    let label = `L${lineNo} · ${line.length > 34 ? `${line.slice(0, 34)}…` : line}`;
+
+    if (/^(def |function |int |void |public )/.test(line)) {
+      kind = "start";
+      label = `入口 L${lineNo} · ${line.replace(/[:{]\s*$/, "")}`;
+    } else if (/^(for |while )/.test(line)) {
+      kind = "loop";
+      label = `循环 L${lineNo} · ${line.replace(/[:{]\s*$/, "")}`;
+    } else if (/^(if |elif |else)/.test(line)) {
+      kind = "branch";
+      label = `分支 L${lineNo} · ${line.replace(/[:{]\s*$/, "")}`;
+    } else if (/^(return\b|print\(|console\.log)/.test(line)) {
+      kind = "end";
+      label = `输出/返回 L${lineNo} · ${line.length > 32 ? `${line.slice(0, 32)}…` : line}`;
+    }
+
+    if (nodes.length < 7) {
+      nodes.push({ kind, label, lineNo, isSuspect });
+    }
+  });
+
+  if (nodes.length < 2) return null;
+
+  const { wrap, stage, foot } = makeShell(
+    "代码结构透视",
+    "自动执行流程图（不剧透答案）",
+    "点击下方节点可逐行追踪程序执行走向"
+  );
+
+  const flowList = document.createElement("div");
+  flowList.className = "flow-list";
+  const caption = document.createElement("div");
+  caption.className = "lab-caption";
+  caption.textContent = "已提取关键执行节点，点击任意节点聚焦观察";
+
+  nodes.forEach((n, idx) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = `flow-node kind-${n.kind}${n.isSuspect ? " suspect" : ""}`;
+    btn.textContent = n.label + (n.isSuspect ? "  [重点观察]" : "");
+    btn.addEventListener("click", () => {
+      flowList.querySelectorAll(".flow-node").forEach((el) => el.classList.remove("selected"));
+      btn.classList.add("selected");
+      caption.textContent = n.isSuspect
+        ? `聚焦第 ${n.lineNo} 行：试着代入极端输入（如空值/0/越界），看看这一行会发生什么？`
+        : `正在追踪第 ${n.lineNo} 行（${n.kind === "loop" ? "循环体重复执行" : n.kind === "branch" ? "条件分支判定" : "顺序执行"}）`;
+    });
+    flowList.appendChild(btn);
+
+    if (idx < nodes.length - 1) {
+      const arrow = document.createElement("div");
+      arrow.className = "flow-arrow";
+      arrow.setAttribute("aria-hidden", "true");
+      arrow.textContent = "↓";
+      flowList.appendChild(arrow);
+    }
+  });
+
+  stage.appendChild(flowList);
+  stage.appendChild(caption);
+  foot.remove();
   return wrap;
 }

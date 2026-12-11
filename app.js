@@ -1,7 +1,11 @@
 import { SocraticEngine } from "./engine.js";
-import { looksLikeCode } from "./analyzer.js";
+import { analyzeCodeForSocratic, looksLikeCode } from "./analyzer.js";
 import { renderMarkdown } from "./markdown.js";
-import { ALLOWED_WIDGETS, createConceptWidget } from "./visualizers.js";
+import {
+  ALLOWED_WIDGETS,
+  createCodeFlowchartWidget,
+  createConceptWidget,
+} from "./visualizers.js";
 
 const localEngine = new SocraticEngine();
 
@@ -23,10 +27,18 @@ function inferWidgetForFirstTurn(text) {
   return null;
 }
 
-function mountConceptLab(body, widgetId) {
-  if (!widgetId || !ALLOWED_WIDGETS.has(widgetId)) return;
-  const widgetEl = createConceptWidget(widgetId);
-  if (widgetEl) body.appendChild(widgetEl);
+function mountConceptLab(body, widgetId, flowchartCode = null) {
+  if (widgetId && ALLOWED_WIDGETS.has(widgetId)) {
+    const widgetEl = createConceptWidget(widgetId);
+    if (widgetEl) body.appendChild(widgetEl);
+    return;
+  }
+  if (flowchartCode && looksLikeCode(flowchartCode)) {
+    const report = analyzeCodeForSocratic(flowchartCode);
+    const suspectLine = report?.primary?.lineNo || null;
+    const flowEl = createCodeFlowchartWidget(flowchartCode, suspectLine);
+    if (flowEl) body.appendChild(flowEl);
+  }
 }
 
 // 安全原则：localStorage 仅存主题、偏好与学习记录，绝不保存任何 API Key 或口令！
@@ -256,7 +268,7 @@ function openSavedSession(item) {
       const { body, bubble } = createAssistantRow(m.stageLabel, m.passed === true);
       bubble.classList.remove("streaming");
       bubble.innerHTML = renderCoachHtml(m.content, m.passed === true);
-      if (m.widget) mountConceptLab(body, m.widget);
+      if (m.widget || m.flowchartCode) mountConceptLab(body, m.widget, m.flowchartCode);
       attachToolsAndFollowups(body, m.content, isLast ? m.followups || [] : []);
       if (isLast && m.passed === true) {
         appendReflectionCard(body);
@@ -417,7 +429,9 @@ function updateProgress(step, passed, findingProgress = null) {
 /* ==================== 输入框自适应 ==================== */
 function autoResize() {
   els.input.style.height = "auto";
-  els.input.style.height = `${Math.min(els.input.scrollHeight, 180)}px`;
+  const nextHeight = Math.min(els.input.scrollHeight, 180);
+  els.input.style.height = `${nextHeight}px`;
+  els.input.style.overflowY = els.input.scrollHeight > 180 ? "auto" : "hidden";
 }
 
 els.input.addEventListener("input", autoResize);
@@ -824,13 +838,17 @@ async function runCloudApiTurn(userText, isSubstantiveAttempt) {
     const followups = [];
     const resolvedWidget =
       meta?.widget || (step === 1 && !isSubstantiveAttempt ? inferWidgetForFirstTurn(userText) : null);
+    const flowchartCode =
+      !resolvedWidget && step === 1 && !isSubstantiveAttempt && looksLikeCode(userText)
+        ? userText
+        : null;
 
     badge.textContent = stageLabel;
     badge.classList.toggle("passed", allowPass);
     bubble.classList.remove("streaming");
     bubble.classList.toggle("passed-bubble", allowPass);
     bubble.innerHTML = renderCoachHtml(finalText, allowPass);
-    if (resolvedWidget) mountConceptLab(body, resolvedWidget);
+    if (resolvedWidget || flowchartCode) mountConceptLab(body, resolvedWidget, flowchartCode);
     attachToolsAndFollowups(body, finalText, followups);
     if (allowPass) {
       els.quickActions.hidden = true;
@@ -844,6 +862,7 @@ async function runCloudApiTurn(userText, isSubstantiveAttempt) {
       stageLabel,
       passed: allowPass,
       widget: resolvedWidget,
+      flowchartCode,
       followups,
     });
     persistCurrentSession();
@@ -932,9 +951,10 @@ function runLocalTurn(userText) {
   const finish = () => {
     if (myVersion !== sessionVersion) return;
     const shown = aborted ? fullText.slice(0, Math.max(cursor, 20)) : fullText;
+    const flowchartCode = !result.widget && result.step === 1 && looksLikeCode(userText) ? userText : null;
     bubble.classList.remove("streaming");
     bubble.innerHTML = renderCoachHtml(shown, result.passed === true);
-    if (result.widget) mountConceptLab(body, result.widget);
+    if (result.widget || flowchartCode) mountConceptLab(body, result.widget, flowchartCode);
     // 引导进行中只保留底部单排动作条，不重复渲染消息内快捷按钮
     const chips = result.step === 0 ? result.followups : [];
     attachToolsAndFollowups(body, fullText, chips);
@@ -950,6 +970,7 @@ function runLocalTurn(userText) {
       stageLabel: result.stageLabel,
       passed: result.passed === true,
       widget: result.widget || null,
+      flowchartCode,
       followups: chips,
     });
     persistCurrentSession();

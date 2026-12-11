@@ -105,16 +105,26 @@ function buildBubbleSortLab(options = {}) {
   const visualPane = document.createElement("div");
   visualPane.className = "lab-visual-pane";
 
+  const boardWrap = document.createElement("div");
+  boardWrap.className = "calc-board";
+
   const barsRow = document.createElement("div");
-  barsRow.className = "lab-bars";
+  barsRow.className = "calc-cards";
   barsRow.setAttribute("role", "list");
-  barsRow.setAttribute("aria-label", "待排序数组元素");
+  barsRow.setAttribute("aria-label", "待排序数字演算卡");
+
+  // 蓝色工程括号标注层（动态圈住正在比较的两格，或在完成态圈住前三格待处理区）
+  const bracketBar = document.createElement("div");
+  bracketBar.className = "calc-brackets";
+
+  boardWrap.appendChild(barsRow);
+  boardWrap.appendChild(bracketBar);
 
   const statusLine = document.createElement("div");
   statusLine.className = "lab-caption";
   statusLine.setAttribute("aria-live", "polite");
 
-  visualPane.appendChild(barsRow);
+  visualPane.appendChild(boardWrap);
   visualPane.appendChild(statusLine);
 
   const codePane = document.createElement("div");
@@ -207,57 +217,92 @@ function buildBubbleSortLab(options = {}) {
       `</div>`;
   };
 
-  const renderBars = (prevRects = null) => {
+  const renderBars = (prevRects = null, swappedPairIds = null) => {
     barsRow.innerHTML = "";
     items.forEach((item, idx) => {
       const col = document.createElement("div");
-      col.className = "lab-bar-col";
+      col.className = "calc-card-slot";
       col.dataset.itemId = item.id;
       col.setAttribute("role", "listitem");
 
-      if (phase !== "done" && (idx === j || idx === j + 1)) {
-        col.classList.add("comparing");
-      }
-      if (phase === "done" && idx === items.length - 1) {
-        col.classList.add("settled");
-      }
+      const isComparing = phase !== "done" && (idx === j || idx === j + 1);
+      const isSettled = phase === "done" && idx === items.length - 1;
+      const isRemaining = phase === "done" && idx < items.length - 1;
 
-      const bar = document.createElement("div");
-      bar.className = "lab-bar";
-      bar.style.height = `${28 + item.val * 12}px`;
-      bar.textContent = String(item.val);
+      if (isComparing) col.classList.add("comparing");
+      if (isSettled) col.classList.add("settled");
+      if (isRemaining) col.classList.add("remaining");
+
+      const card = document.createElement("div");
+      card.className = "calc-card";
+      card.textContent = String(item.val);
+
+      if (isSettled) {
+        const stamp = document.createElement("span");
+        stamp.className = "settled-stamp";
+        stamp.textContent = "已归位";
+        card.appendChild(stamp);
+      }
 
       const indexTag = document.createElement("span");
       indexTag.className = "lab-idx";
-      indexTag.textContent = phase === "done" && idx === items.length - 1 ? "已归位" : `a[${idx}]`;
+      indexTag.textContent = `a[${idx}]`;
 
-      col.appendChild(bar);
+      col.appendChild(card);
       col.appendChild(indexTag);
       barsRow.appendChild(col);
     });
 
-    // FLIP 短路径物理换位动画（Emil Kowalski 物理动效原则 + 无障碍降级）
-    if (prevRects && !prefersReducedMotion()) {
-      const cols = barsRow.querySelectorAll(".lab-bar-col");
+    // 渲染底部蓝色工程括号：进行中只圈住正在比较的 2 格；第 1 趟结束时前三格亮出醒目括号 + 末尾标明「可跳过」
+    if (phase === "done") {
+      bracketBar.innerHTML =
+        `<div class="bracket-span span-3">` +
+          `<div class="bracket-line"></div>` +
+          `<span class="bracket-label">下一趟只处理前 3 格</span>` +
+        `</div>` +
+        `<div class="bracket-skip">` +
+          `<div class="bracket-skip-line"></div>` +
+          `<span class="bracket-skip-label">可跳过</span>` +
+        `</div>`;
+    } else {
+      const leftSlots = j;
+      const rightSlots = items.length - 2 - j;
+      bracketBar.innerHTML =
+        `<div class="bracket-spacer" style="grid-column: span ${Math.max(0, leftSlots)};${leftSlots === 0 ? "display:none" : ""}"></div>` +
+        `<div class="bracket-span span-2">` +
+          `<div class="bracket-line"></div>` +
+          `<span class="bracket-label">比较 a[${j}] 与 a[${j + 1}]</span>` +
+        `</div>` +
+        `<div class="bracket-spacer" style="grid-column: span ${Math.max(0, rightSlots)};${rightSlots === 0 ? "display:none" : ""}"></div>`;
+    }
+
+    // 弧线物理换位动画（左卡沿上弧线向右、右卡沿下弧线向左，尊重 prefers-reduced-motion）
+    if (prevRects && swappedPairIds && !prefersReducedMotion()) {
+      const [movedRightId, movedLeftId] = swappedPairIds;
+      const cols = barsRow.querySelectorAll(".calc-card-slot");
       cols.forEach((col) => {
-        const oldRect = prevRects.get(col.dataset.itemId);
+        const id = col.dataset.itemId;
+        const oldRect = prevRects.get(id);
         if (!oldRect) return;
         const newRect = col.getBoundingClientRect();
         const dx = oldRect.left - newRect.left;
-        if (Math.abs(dx) > 1) {
-          col.style.transition = "none";
-          col.style.transform = `translateX(${dx}px)`;
-          requestAnimationFrame(() => {
-            col.style.transition = "transform 280ms cubic-bezier(0.22, 1, 0.36, 1)";
-            col.style.transform = "translateX(0)";
-          });
+        if (Math.abs(dx) > 1 && col.animate) {
+          const arcY = id === movedRightId ? -18 : id === movedLeftId ? 14 : 0;
+          col.animate(
+            [
+              { transform: `translate(${dx}px, 0px)` },
+              { transform: `translate(${dx * 0.5}px, ${arcY}px)`, offset: 0.48 },
+              { transform: "translate(0px, 0px)" },
+            ],
+            { duration: 360, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
+          );
         }
       });
     }
   };
 
-  const render = (prevRects = null) => {
-    renderBars(prevRects);
+  const render = (prevRects = null, swappedPairIds = null) => {
+    renderBars(prevRects, swappedPairIds);
     renderCodeTrace();
 
     statusLine.className = "lab-caption" + (feedbackKind ? ` ${feedbackKind}` : "");
@@ -297,14 +342,16 @@ function buildBubbleSortLab(options = {}) {
     }
 
     const prevRects = new Map();
-    barsRow.querySelectorAll(".lab-bar-col").forEach((col) => {
+    barsRow.querySelectorAll(".calc-card-slot").forEach((col) => {
       prevRects.set(col.dataset.itemId, col.getBoundingClientRect());
     });
 
     // 在交换前记录本次实际执行的比较，确保结束态仍准确显示最后一次 8 > 1 -> True
     lastComparison = { idx: j, a, b, condTrue: shouldSwap };
 
+    let swappedPairIds = null;
     if (shouldSwap) {
+      swappedPairIds = [items[j].id, items[j + 1].id];
       [items[j], items[j + 1]] = [items[j + 1], items[j]];
       lastAction = "swapped";
       feedbackText = `已交换：${a} > ${b} → True，执行 a[${j}], a[${j + 1}] = a[${j + 1}], a[${j}]`;
@@ -319,10 +366,10 @@ function buildBubbleSortLab(options = {}) {
       phase = "done";
     }
     isAnimating = true;
-    render(prevRects);
+    render(prevRects, swappedPairIds);
     setTimeout(() => {
       isAnimating = false;
-    }, prefersReducedMotion() ? 0 : 290);
+    }, prefersReducedMotion() ? 0 : 370);
   };
 
   const doReset = () => {
@@ -788,32 +835,56 @@ export function createCodeFlowchartWidget(rawCode, suspectLineNo = null) {
 export function createBubbleResultSnapshot(snapshot) {
   const { finalArray = [2, 5, 1, 8], settledIndex = 3, settledValue = 8, mistakes = 0 } = snapshot || {};
   const { wrap, stage, foot } = makeShell(
-    "实验完成态 · 已保留你的结果",
+    "纸质演算板 · 完成态快照",
     `第 1 趟结果：a = [${finalArray.join(", ")}]`,
-    `最大值 ${settledValue} 已归位末尾 a[${settledIndex}]（${mistakes === 0 ? "全部一次答对" : `纠偏 ${mistakes} 次`}）`
+    `最大值 ${settledValue} 已盖章归位末尾（${mistakes === 0 ? "全部一次答对" : `纠偏 ${mistakes} 次`}）`
   );
 
-  const barsRow = document.createElement("div");
-  barsRow.className = "lab-bars";
+  const boardWrap = document.createElement("div");
+  boardWrap.className = "calc-board";
+
+  const cardsRow = document.createElement("div");
+  cardsRow.className = "calc-cards";
   finalArray.forEach((val, idx) => {
     const col = document.createElement("div");
-    col.className = "lab-bar-col" + (idx === settledIndex ? " settled" : "");
+    col.className =
+      "calc-card-slot" + (idx === settledIndex ? " settled" : " remaining");
 
-    const bar = document.createElement("div");
-    bar.className = "lab-bar";
-    bar.style.height = `${24 + val * 11}px`;
-    bar.textContent = String(val);
+    const card = document.createElement("div");
+    card.className = "calc-card";
+    card.textContent = String(val);
+
+    if (idx === settledIndex) {
+      const stamp = document.createElement("span");
+      stamp.className = "settled-stamp";
+      stamp.textContent = "已归位";
+      card.appendChild(stamp);
+    }
 
     const indexTag = document.createElement("span");
     indexTag.className = "lab-idx";
-    indexTag.textContent = idx === settledIndex ? "已归位" : `a[${idx}]`;
+    indexTag.textContent = `a[${idx}]`;
 
-    col.appendChild(bar);
+    col.appendChild(card);
     col.appendChild(indexTag);
-    barsRow.appendChild(col);
+    cardsRow.appendChild(col);
   });
 
-  stage.appendChild(barsRow);
+  const bracketBar = document.createElement("div");
+  bracketBar.className = "calc-brackets";
+  bracketBar.innerHTML =
+    `<div class="bracket-span span-3">` +
+      `<div class="bracket-line"></div>` +
+      `<span class="bracket-label">下一趟只处理前 3 格</span>` +
+    `</div>` +
+    `<div class="bracket-skip">` +
+      `<div class="bracket-skip-line"></div>` +
+      `<span class="bracket-skip-label">可跳过</span>` +
+    `</div>`;
+
+  boardWrap.appendChild(cardsRow);
+  boardWrap.appendChild(bracketBar);
+  stage.appendChild(boardWrap);
   foot.remove();
   return wrap;
 }

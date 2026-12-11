@@ -360,16 +360,15 @@ async function probeServerStatus() {
   refreshEngineIndicator();
 }
 
-/* ==================== 主题切换 ==================== */
+/* ==================== 主题切换（默认暖白纸质演算板，支持手动切深色黑板） ==================== */
 const savedTheme = localStorage.getItem(STORAGE_KEYS.theme);
 if (savedTheme === "dark" || savedTheme === "light") {
   document.documentElement.setAttribute("data-theme", savedTheme);
 }
 
 els.themeToggle.addEventListener("click", () => {
-  const cur = document.documentElement.getAttribute("data-theme");
-  const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-  const next = cur ? (cur === "dark" ? "light" : "dark") : prefersDark ? "light" : "dark";
+  const cur = document.documentElement.getAttribute("data-theme") || "light";
+  const next = cur === "dark" ? "light" : "dark";
   document.documentElement.setAttribute("data-theme", next);
   localStorage.setItem(STORAGE_KEYS.theme, next);
 });

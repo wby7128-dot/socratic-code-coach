@@ -1996,7 +1996,7 @@ function initBootSplash() {
   els.bootSplash.addEventListener("click", closeSplash);
 
   requestAnimationFrame(() => els.bootSplash.classList.add("play"));
-  setTimeout(closeSplash, 1950);
+  setTimeout(closeSplash, 2250);
 
   if (!ctx) return;
 
@@ -2036,14 +2036,17 @@ function initBootSplash() {
   }
 
   const scale = w < 520 ? 0.56 : w < 960 ? 0.84 : 1.04;
+  const edgePad = 26;
   const bodies = shuffled.map(([text, size, weight], idx) => {
-    const jitterScale = 0.9 + Math.random() * 0.2;
+    const jitterScale = 0.92 + Math.random() * 0.16;
     const fs = Math.round(size * scale * jitterScale);
     ctx.font = `${weight} ${fs}px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif`;
     const tw = ctx.measureText(text).width;
-    const bw = tw + fs * 0.1;
+    const bw = tw + fs * 0.12;
     const bh = fs * 0.84;
-    const x = Math.max(bw / 2 + 8, Math.min(w - bw / 2 - 8, Math.random() * w));
+    const slot = (idx % 7 + 0.5) / 7;
+    const jitter = (Math.random() - 0.5) * (w * 0.14);
+    const x = Math.max(bw / 2 + edgePad, Math.min(w - bw / 2 - edgePad, slot * w + jitter));
     return {
       text,
       weight,
@@ -2052,17 +2055,18 @@ function initBootSplash() {
       bw,
       bh,
       x,
-      y: -bh - 12 - idx * 18 - Math.random() * 34,
-      vx: (Math.random() - 0.5) * 2.4,
-      vy: 3.2 + Math.random() * 3.4,
-      rot: (Math.random() - 0.5) * 0.22,
-      targetRot: (Math.random() - 0.5) * 0.14,
+      // 紧凑高初速错落出生：确保 1.0 秒内 52 个词全部落地堆满，留足 1.1 秒完整展示后再优雅上滑！
+      y: -bh - 6 - idx * 8 - Math.random() * 22,
+      vx: (Math.random() - 0.5) * 2.2,
+      vy: 7.5 + Math.random() * 5.5,
+      rot: (Math.random() - 0.5) * 0.16,
+      targetRot: (Math.random() - 0.5) * 0.10,
     };
   });
 
-  const floorY = h - 8;
+  const floorY = h - 10;
   const ceilingGuardY = h * 0.44;
-  const gravity = 0.88;
+  const gravity = 1.48;
 
   const tick = () => {
     if (closed) return;
@@ -2070,21 +2074,21 @@ function initBootSplash() {
       b.vy += gravity;
       b.x += b.vx;
       b.y += b.vy;
-      b.vx *= 0.98;
-      b.rot += (b.targetRot - b.rot) * 0.08;
+      b.vx *= 0.97;
+      b.rot += (b.targetRot - b.rot) * 0.1;
 
       const hw = b.bw / 2, hh = b.bh / 2;
-      if (b.x - hw < 8) { b.x = 8 + hw; b.vx = Math.abs(b.vx) * 0.4; }
-      else if (b.x + hw > w - 8) { b.x = w - 8 - hw; b.vx = -Math.abs(b.vx) * 0.4; }
+      if (b.x - hw < edgePad) { b.x = edgePad + hw; b.vx = Math.abs(b.vx) * 0.35; }
+      else if (b.x + hw > w - edgePad) { b.x = w - edgePad - hw; b.vx = -Math.abs(b.vx) * 0.35; }
 
       if (b.y + hh > floorY) {
         b.y = floorY - hh;
-        if (Math.abs(b.vy) > 1.5) { b.vy = -b.vy * 0.22; b.vx *= 0.8; }
-        else { b.vy = 0; b.vx *= 0.68; }
+        if (Math.abs(b.vy) > 1.8) { b.vy = -b.vy * 0.2; b.vx *= 0.78; }
+        else { b.vy = 0; b.vx *= 0.65; }
       }
     }
 
-    for (let iter = 0; iter < 3; iter++) {
+    for (let iter = 0; iter < 4; iter++) {
       for (let i = 0; i < bodies.length; i++) {
         for (let j = i + 1; j < bodies.length; j++) {
           const a = bodies[i], b = bodies[j];
@@ -2096,8 +2100,8 @@ function initBootSplash() {
               const s = dy >= 0 ? 1 : -1;
               a.y -= s * oy * 0.5;
               b.y += s * oy * 0.5;
-              if (s > 0 && a.vy > 0) a.vy *= 0.18;
-              if (s < 0 && b.vy > 0) b.vy *= 0.18;
+              if (s > 0 && a.vy > 0) a.vy *= 0.15;
+              if (s < 0 && b.vy > 0) b.vy *= 0.15;
             } else {
               const s = dx >= 0 ? 1 : -1;
               a.x -= s * ox * 0.48;
@@ -2109,10 +2113,10 @@ function initBootSplash() {
       for (const b of bodies) {
         const hh = b.bh / 2, hw = b.bw / 2;
         if (b.y + hh > floorY) b.y = floorY - hh;
-        if (b.x - hw < 8) b.x = 8 + hw;
-        if (b.x + hw > w - 8) b.x = w - 8 - hw;
-        if (b.y > 0 && b.y < ceilingGuardY && Math.abs(b.vy) < 1.2) {
-          b.vx += b.x < w / 2 ? -0.35 : 0.35;
+        if (b.x - hw < edgePad) b.x = edgePad + hw;
+        if (b.x + hw > w - edgePad) b.x = w - edgePad - hw;
+        if (b.y > 0 && b.y < ceilingGuardY && Math.abs(b.vy) < 1.5) {
+          b.vx += b.x < w / 2 ? -0.4 : 0.4;
         }
       }
     }

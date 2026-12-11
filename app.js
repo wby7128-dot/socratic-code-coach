@@ -12,6 +12,7 @@ const localEngine = new SocraticEngine();
 
 const STARTER_PROMPTS = {
   topic_bubble: "教我一步步理解并写出冒泡排序",
+  topic_binary: "怎么写二分查找？一步步引导我",
   bug_avg: `帮我看看这段求平均分的 Python 代码哪里有问题？\n\n\`\`\`python\ndef calc_average(scores):\n    for s in scores:\n        total = 0\n        total += s\n    return total / len(scores)\n\`\`\``,
   security_login: `这段登录校验代码能直接交作业吗？有什么隐患？\n\n\`\`\`python\nADMIN_PASSWORD = "admin123456"\n\ndef login(cursor, username, password):\n    sql = "SELECT * FROM users WHERE username = '" + username + "' AND password = '" + password + "'"\n    cursor.execute(sql)\n    return cursor.fetchone()\n\`\`\``,
   topic_palindrome: "怎么用 Python 判断一个字符串是不是回文？不知道从哪下手，一步步引导我吧。",
@@ -57,17 +58,13 @@ const STORAGE_KEYS = {
 localStorage.removeItem("socratic-coach-dashscope-key");
 
 const els = {
-  sidebar: document.getElementById("sidebar"),
-  sidebarBackdrop: document.getElementById("sidebar-backdrop"),
-  sidebarOpen: document.getElementById("sidebar-open"),
-  sidebarClose: document.getElementById("sidebar-close"),
   historyList: document.getElementById("history-list"),
   topbarTitle: document.getElementById("topbar-title"),
-  heroLabSlot: document.getElementById("hero-lab-slot"),
   welcome: document.getElementById("welcome"),
   conversation: document.getElementById("conversation"),
   form: document.getElementById("chat-form"),
   input: document.getElementById("message-input"),
+  insertSampleBtn: document.getElementById("insert-sample-btn"),
   sendBtn: document.getElementById("send-button"),
   stopBtn: document.getElementById("stop-button"),
   statusText: document.getElementById("status-text"),
@@ -78,9 +75,10 @@ const els = {
   progressText: document.getElementById("progress-text"),
   quickActions: document.getElementById("quick-actions"),
   settingsBtn: document.getElementById("settings-btn"),
+  modelQuickBtn: document.getElementById("model-quick-btn"),
+  modelQuickLabel: document.getElementById("model-quick-label"),
   modeDot: document.getElementById("mode-dot"),
   modeLabel: document.getElementById("mode-label"),
-  welcomeEngineBadge: document.getElementById("welcome-engine-badge"),
   settingsModal: document.getElementById("settings-modal"),
   settingsClose: document.getElementById("settings-close"),
   settingsForm: document.getElementById("settings-form"),
@@ -178,40 +176,54 @@ function persistCurrentSession() {
   renderHistorySidebar();
 }
 
+function formatRelativeTime(ts) {
+  if (!ts) return "刚刚";
+  const mins = Math.max(0, Math.floor((Date.now() - ts) / 60000));
+  if (mins < 1) return "刚刚";
+  if (mins < 60) return `${mins}分钟前`;
+  const hours = Math.floor(mins / 60);
+  if (hours < 24) return `${hours}小时前`;
+  return `${Math.floor(hours / 24)}天前`;
+}
+
 function renderHistorySidebar() {
   const list = loadSavedSessions();
   els.historyList.innerHTML = "";
   if (list.length === 0) {
     const empty = document.createElement("div");
-    empty.className = "history-empty";
-    empty.textContent = "还没有探索记录，选一道题或贴段代码开始吧";
+    empty.className = "recent-empty";
+    empty.textContent = "还没有探索记录，点上方胶囊或粘贴代码开始吧";
     els.historyList.appendChild(empty);
     return;
   }
 
-  for (const item of list) {
-    const card = document.createElement("div");
-    card.className = "history-item" + (item.id === learningSession.id ? " active" : "");
-    card.setAttribute("role", "button");
-    card.tabIndex = 0;
+  for (const item of list.slice(0, 8)) {
+    const row = document.createElement("div");
+    row.className = "recent-item";
+    row.setAttribute("role", "button");
+    row.tabIndex = 0;
 
-    const title = document.createElement("div");
-    title.className = "history-title";
+    const left = document.createElement("div");
+    left.className = "recent-left";
+    left.innerHTML = `<svg class="ic sm muted-ic" aria-hidden="true"><use href="#ic-doc"/></svg>`;
+
+    const title = document.createElement("span");
+    title.className = "recent-title";
     title.textContent = item.title || "未命名探索";
+    left.appendChild(title);
 
-    const meta = document.createElement("div");
-    meta.className = "history-meta" + (item.passed ? " passed" : "");
-    meta.textContent = item.passed
-      ? item.reflection
-        ? "已通关 · 已写复盘"
-        : "已独立通关"
-      : `已探索 ${Math.max(1, item.step || 1)} / 3 步`;
+    const right = document.createElement("div");
+    right.className = "recent-right";
+
+    const badge = document.createElement("span");
+    badge.className = "recent-badge" + (item.passed ? " passed" : "");
+    badge.textContent = item.passed ? "已通关" : formatRelativeTime(item.updatedAt);
 
     const delBtn = document.createElement("button");
     delBtn.type = "button";
-    delBtn.className = "history-del";
+    delBtn.className = "recent-del";
     delBtn.title = "删除这条记录";
-    delBtn.setAttribute("aria-label", "删除这条学习记录");
+    delBtn.setAttribute("aria-label", "删除这条会话");
     delBtn.textContent = "✕";
     delBtn.addEventListener("click", (e) => {
       e.stopPropagation();
@@ -224,24 +236,24 @@ function renderHistorySidebar() {
       }
     });
 
-    card.appendChild(title);
-    card.appendChild(meta);
-    card.appendChild(delBtn);
+    right.appendChild(badge);
+    right.appendChild(delBtn);
+    row.appendChild(left);
+    row.appendChild(right);
 
     const openItem = () => {
       if (isStreaming) return;
       openSavedSession(item);
-      closeMobileSidebar();
     };
-    card.addEventListener("click", openItem);
-    card.addEventListener("keydown", (e) => {
+    row.addEventListener("click", openItem);
+    row.addEventListener("keydown", (e) => {
       if (e.key === "Enter" || e.key === " ") {
         e.preventDefault();
         openItem();
       }
     });
 
-    els.historyList.appendChild(card);
+    els.historyList.appendChild(row);
   }
 }
 
@@ -261,6 +273,8 @@ function openSavedSession(item) {
 
   localEngine.restoreContextIfIdle(learningSession);
 
+  document.body.classList.remove("is-home");
+  document.body.classList.add("is-chat");
   els.welcome.hidden = true;
   els.conversation.hidden = false;
   els.quickActions.hidden = learningSession.passed;
@@ -290,19 +304,6 @@ function openSavedSession(item) {
   scrollToBottom();
 }
 
-/* ==================== 移动端边栏抽屉 ==================== */
-function openMobileSidebar() {
-  els.sidebar.classList.add("open");
-  els.sidebarBackdrop.hidden = false;
-}
-function closeMobileSidebar() {
-  els.sidebar.classList.remove("open");
-  els.sidebarBackdrop.hidden = true;
-}
-els.sidebarOpen.addEventListener("click", openMobileSidebar);
-els.sidebarClose.addEventListener("click", closeMobileSidebar);
-els.sidebarBackdrop.addEventListener("click", closeMobileSidebar);
-
 /* ==================== 引擎状态与探测 ==================== */
 function getEffectiveModel() {
   return config.model || serverStatus.defaultModel || "qwen-plus";
@@ -317,18 +318,13 @@ function shouldUseCloudApi() {
 function refreshEngineIndicator() {
   const useCloud = shouldUseCloudApi();
   const modelName = getEffectiveModel();
+  if (els.modelQuickLabel) els.modelQuickLabel.textContent = modelName;
   if (useCloud) {
     els.modeDot.className = "mode-dot cloud";
-    els.modeLabel.textContent = `百炼 · ${modelName}`;
-    if (els.welcomeEngineBadge) {
-      els.welcomeEngineBadge.textContent = `已通过服务端安全接入阿里云百炼（${modelName}）`;
-    }
+    els.modeLabel.textContent = "百炼在线";
   } else {
     els.modeDot.className = "mode-dot local";
     els.modeLabel.textContent = "本地引擎";
-    if (els.welcomeEngineBadge) {
-      els.welcomeEngineBadge.textContent = "本地离线引擎";
-    }
   }
 
   els.accessTokenField.hidden = !serverStatus.requiresAccessToken;
@@ -363,14 +359,12 @@ async function probeServerStatus() {
   refreshEngineIndicator();
 }
 
-/* ==================== 主题切换（默认暖白纸质演算板，支持手动切深色黑板） ==================== */
-const savedTheme = localStorage.getItem(STORAGE_KEYS.theme);
-if (savedTheme === "dark" || savedTheme === "light") {
-  document.documentElement.setAttribute("data-theme", savedTheme);
-}
+/* ==================== 主题切换（默认极简哑光暗黑，支持一键切暖白纸面） ==================== */
+const savedTheme = localStorage.getItem(STORAGE_KEYS.theme) || "dark";
+document.documentElement.setAttribute("data-theme", savedTheme);
 
 els.themeToggle.addEventListener("click", () => {
-  const cur = document.documentElement.getAttribute("data-theme") || "light";
+  const cur = document.documentElement.getAttribute("data-theme") || "dark";
   const next = cur === "dark" ? "light" : "dark";
   document.documentElement.setAttribute("data-theme", next);
   localStorage.setItem(STORAGE_KEYS.theme, next);
@@ -390,6 +384,7 @@ function closeSettings() {
 }
 
 els.settingsBtn.addEventListener("click", openSettings);
+if (els.modelQuickBtn) els.modelQuickBtn.addEventListener("click", openSettings);
 els.settingsClose.addEventListener("click", closeSettings);
 els.settingsModal.addEventListener("click", (e) => {
   if (e.target === els.settingsModal) closeSettings();
@@ -443,6 +438,7 @@ function autoResize() {
   const nextHeight = Math.min(els.input.scrollHeight, 180);
   els.input.style.height = `${nextHeight}px`;
   els.input.style.overflowY = els.input.scrollHeight > 180 ? "auto" : "hidden";
+  els.sendBtn.classList.toggle("ready", els.input.value.trim().length > 0);
 }
 
 els.input.addEventListener("input", autoResize);
@@ -1035,6 +1031,8 @@ function runLocalTurn(userText) {
 
 /* ==================== 发送与重置 ==================== */
 function enterConversationView() {
+  document.body.classList.remove("is-home");
+  document.body.classList.add("is-chat");
   els.welcome.hidden = true;
   els.conversation.hidden = false;
   els.quickActions.hidden = false;
@@ -1079,17 +1077,18 @@ function resetChat() {
   setStreamingUI(false, "");
   localEngine.reset();
   learningSession.reset();
+  document.body.classList.remove("is-chat");
+  document.body.classList.add("is-home");
   els.conversation.innerHTML = "";
   els.conversation.hidden = true;
   els.welcome.hidden = false;
   els.quickActions.hidden = true;
-  els.topbarTitle.textContent = "学习，从一个好问题开始";
+  els.topbarTitle.textContent = "启思小答";
   updateProgress(0, false);
   renderHistorySidebar();
   els.input.value = "";
   autoResize();
   els.input.focus();
-  closeMobileSidebar();
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
@@ -1109,19 +1108,44 @@ els.brandHome.addEventListener("click", (e) => {
   resetChat();
 });
 
-document.querySelectorAll(".prompt-card").forEach((btn) => {
+document.querySelectorAll(".action-pill").forEach((btn) => {
   btn.addEventListener("click", () => {
     const id = btn.dataset.promptId;
+    if (id === "topic_bubble") {
+      // 点击冒泡排序胶囊，0 毫秒直接进入互动演算板并绑定完成态考官接手！
+      enterConversationView();
+      els.conversation.innerHTML = "";
+      localEngine.reset();
+      learningSession.reset();
+      learningSession.id = `s_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+      learningSession.title = "冒泡排序 · 互动演算板";
+      learningSession.originalQuestion = STARTER_PROMPTS.topic_bubble;
+      learningSession.step = 1;
+      els.topbarTitle.textContent = learningSession.title;
+      const { body, bubble } = createAssistantRow("第 1 步 · 先亲手跑完第 1 趟冒泡", false);
+      bubble.classList.remove("streaming");
+      bubble.innerHTML = renderCoachHtml(
+        "先不写任何代码！请在下方演算板里亲自判断相邻两数该 **交换位置** 还是 **保持原位**，跑完第 1 趟后点击按钮进入考官追问。",
+        false
+      );
+      const lab = createConceptWidget("bubble_sort", {
+        onStartCoach: (res) => startCoachFromBubbleLab(res),
+      });
+      if (lab) body.appendChild(lab);
+      updateProgress(1, false);
+      return;
+    }
     if (STARTER_PROMPTS[id]) sendMessage(STARTER_PROMPTS[id]);
   });
 });
 
-document.querySelectorAll(".topic-chip").forEach((btn) => {
-  btn.addEventListener("click", () => {
-    const text = btn.dataset.text;
-    if (text) sendMessage(text);
+if (els.insertSampleBtn) {
+  els.insertSampleBtn.addEventListener("click", () => {
+    els.input.value = STARTER_PROMPTS.bug_avg;
+    autoResize();
+    els.input.focus();
   });
-});
+}
 
 document.querySelectorAll(".mini-action").forEach((btn) => {
   btn.addEventListener("click", () => {
@@ -1201,17 +1225,6 @@ function startCoachFromBubbleLab(result) {
   scrollToBottom();
 }
 
-// 初始化首屏主角实验台、边栏学习记录 & 探测服务端状态
-function initHeroLab() {
-  if (!els.heroLabSlot) return;
-  els.heroLabSlot.innerHTML = "";
-  const heroWidget = createConceptWidget("bubble_sort", {
-    isHero: true,
-    onStartCoach: (result) => startCoachFromBubbleLab(result),
-  });
-  if (heroWidget) els.heroLabSlot.appendChild(heroWidget);
-}
-
-initHeroLab();
+// 初始化最近会话列表 & 探测服务端状态
 renderHistorySidebar();
 probeServerStatus();

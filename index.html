@@ -1,240 +1,224 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="color-scheme" content="light dark">
+  <meta name="color-scheme" content="dark light">
   <title>启思小答｜苏格拉底式编程教练</title>
   <link rel="stylesheet" href="style.css">
 </head>
-<body>
-  <!-- 统一 24x24 / 1.75px 线性 SVG 图标库（全站去功能性 Emoji） -->
+<body class="is-home">
+  <!-- 统一 24x24 / 1.6px 线性 SVG 图标库 -->
   <svg class="svg-sprite" aria-hidden="true" focusable="false">
     <defs>
-      <symbol id="ic-bug" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M8 2l1.88 1.88"/><path d="M14.12 3.88L16 2"/><path d="M9 7.13v-1a3.003 3.003 0 1 1 6 0v1"/>
+      <symbol id="ic-bug" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M8 2l1.88 1.88"/><path d="M14.12 3.88L16 2"/><path d="M9 7.13v-1a3 3 0 1 1 6 0v1"/>
         <path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6z"/>
-        <path d="M12 20v-9"/><path d="M6.53 9C4.6 8.8 3 7.1 3 5"/><path d="M6 13H2"/><path d="M3 21c0-2.1 1.7-3.9 3.8-4"/>
-        <path d="M20.97 5c0 2.1-1.6 3.8-3.5 4"/><path d="M22 13h-4"/><path d="M17.2 17c2.1.1 3.8 1.9 3.8 4"/>
+        <path d="M12 20v-9"/><path d="M6 13H2"/><path d="M22 13h-4"/>
       </symbol>
-      <symbol id="ic-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <symbol id="ic-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
         <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/>
       </symbol>
-      <symbol id="ic-puzzle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M19.439 7.85c-.049.322.059.648.289.878l1.568 1.568c.47.47.706 1.087.706 1.704s-.235 1.233-.706 1.704l-1.611 1.611a.98.98 0 0 1-.837.276c-.47-.07-.802-.48-.968-.925a2.501 2.501 0 1 0-3.214 3.214c.446.166.855.497.925.968a.979.979 0 0 1-.276.837l-1.61 1.61a2.404 2.404 0 0 1-1.705.707 2.402 2.402 0 0 1-1.704-.706l-1.568-1.568a1.026 1.026 0 0 0-.877-.29c-.493.074-.84.504-1.02.968a2.5 2.5 0 1 1-3.237-3.237c.464-.18.894-.527.967-1.02a1.026 1.026 0 0 0-.289-.877l-1.568-1.568A2.402 2.402 0 0 1 1.998 12c0-.617.236-1.234.706-1.704L4.23 8.77c.24-.24.581-.353.917-.303.515.077.877.528 1.073 1.01a2.5 2.5 0 1 0 3.259-3.259c-.482-.196-.933-.558-1.01-1.073-.05-.336.062-.676.303-.917l1.525-1.525A2.402 2.402 0 0 1 12 1.998c.617 0 1.234.236 1.704.706l1.568 1.568c.23.23.556.338.877.29.493-.074.84-.504 1.02-.968a2.5 2.5 0 1 1 3.237 3.237c-.464.18-.894.527-.967 1.02z"/>
+      <symbol id="ic-search-code" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/><path d="M9.5 9.5L8 11l1.5 1.5"/><path d="M12.5 9.5L14 11l-1.5 1.5"/>
       </symbol>
-      <symbol id="ic-grad" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/>
+      <symbol id="ic-flask" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M10 2v7.5a2 2 0 0 1-.2.9L4.7 20.5a1 1 0 0 0 .9 1.5h12.8a1 1 0 0 0 .9-1.5l-5.1-10.1a2 2 0 0 1-.2-.9V2"/>
+        <path d="M8.5 2h7"/><path d="M7 16h10"/>
       </symbol>
-      <symbol id="ic-bulb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <symbol id="ic-bulb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
         <path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/>
         <path d="M9 18h6"/><path d="M10 22h4"/>
       </symbol>
-      <symbol id="ic-flask" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M10 2v7.527a2 2 0 0 1-.211.896L4.72 20.55a1 1 0 0 0 .9 1.45h12.76a1 1 0 0 0 .9-1.45l-5.069-10.127A2 2 0 0 1 14 9.527V2"/>
-        <path d="M8.5 2h7"/><path d="M7 16h10"/>
-      </symbol>
-      <symbol id="ic-frame" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <symbol id="ic-frame" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
         <rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 9h8"/><path d="M8 13h3"/><path d="M14 13h2"/>
       </symbol>
-      <symbol id="ic-shield-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9.5 9.5l5 5"/><path d="M14.5 9.5l-5 5"/>
+      <symbol id="ic-folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6z"/>
       </symbol>
-      <symbol id="ic-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <symbol id="ic-branch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/>
+        <path d="M6 8.5v7"/><path d="M18 8.5a6 6 0 0 1-6 6H6"/>
+      </symbol>
+      <symbol id="ic-doc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="4" y="4" width="16" height="16" rx="2.5"/>
+      </symbol>
+      <symbol id="ic-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
         <path d="M12 5v14"/><path d="M5 12h14"/>
       </symbol>
-      <symbol id="ic-sun-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="12" cy="12" r="9"/><path d="M12 3v18"/><path d="M12 8l4-2"/><path d="M12 12l5-2.5"/><path d="M12 16l4-2"/>
+      <symbol id="ic-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M6 9l6 6 6-6"/>
       </symbol>
-      <symbol id="ic-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/>
+      <symbol id="ic-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M15 18l-6-6 6-6"/>
       </symbol>
-      <symbol id="ic-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <symbol id="ic-sun-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="8"/><path d="M12 4v16"/><path d="M12 9l4-2"/><path d="M12 13l4-2"/>
+      </symbol>
+      <symbol id="ic-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
         <path d="M18 6L6 18"/><path d="M6 6l12 12"/>
       </symbol>
-      <symbol id="ic-send" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <symbol id="ic-send" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
         <path d="M12 19V5"/><path d="M5 12l7-7 7 7"/>
       </symbol>
-      <symbol id="ic-stop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <symbol id="ic-stop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
         <rect x="6" y="6" width="12" height="12" rx="2"/>
       </symbol>
     </defs>
   </svg>
 
-  <div class="workspace">
-    <!-- 移动端抽屉遮罩 -->
-    <div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
-
-    <!-- 左侧学习记录边栏 -->
-    <aside id="sidebar" class="sidebar" aria-label="学习记录与导航">
-      <div class="sidebar-top">
-        <a href="#" id="brand-home" class="brand" title="返回首页">
-          <span class="brand-mark" aria-hidden="true">启</span>
-          <span class="brand-text">
-            <strong>启思小答</strong>
-            <small>Socratic Code Lab</small>
-          </span>
-        </a>
-        <button id="sidebar-close" class="icon-btn mobile-only" type="button" aria-label="收起边栏">
-          <svg class="ic" aria-hidden="true"><use href="#ic-x"/></svg>
-        </button>
-      </div>
-
-      <button id="new-chat" class="new-explore-btn" type="button">
-        <svg class="ic" aria-hidden="true"><use href="#ic-plus"/></svg>
-        <span>开始新的探索</span>
-      </button>
-
-      <div class="history-section">
-        <div class="history-head">
-          <span>学习记录</span>
-          <small>仅存本机</small>
+  <div class="shell">
+    <!-- 极简顶栏（首页静默克制，进入对话后展示返回、当前标题与 3 步进度） -->
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="topbar-left">
+          <button id="brand-home" class="ghost-btn chat-only" type="button" title="返回首页">
+            <svg class="ic" aria-hidden="true"><use href="#ic-back"/></svg>
+            <span>首页</span>
+          </button>
+          <span id="topbar-title" class="topbar-title chat-only">启思小答</span>
         </div>
-        <div id="history-list" class="history-list"></div>
-      </div>
 
-      <div class="sidebar-footer">
-        <blockquote class="sidebar-quote">
-          <span class="quote-mark" aria-hidden="true">“</span>
-          答案可以被告知，理解需要自己抵达。
-        </blockquote>
-      </div>
-    </aside>
-
-    <!-- 右侧主内容区 -->
-    <div class="app-shell">
-      <header class="topbar">
-        <div class="topbar-inner">
-          <div class="topbar-left">
-            <button id="sidebar-open" class="icon-btn mobile-only" type="button" aria-label="打开学习记录">
-              <svg class="ic" aria-hidden="true"><use href="#ic-menu"/></svg>
-            </button>
-            <span id="topbar-title" class="topbar-title">学习，从一个好问题开始</span>
+        <div class="topbar-actions">
+          <div id="progress-pill" class="progress-pill" hidden aria-label="当前引导进度">
+            <span class="step-dot" data-step="1">1</span>
+            <span class="step-line"></span>
+            <span class="step-dot" data-step="2">2</span>
+            <span class="step-line"></span>
+            <span class="step-dot" data-step="3">3</span>
+            <span id="progress-text" class="progress-text">第 1/3 步</span>
           </div>
 
-          <div class="topbar-actions">
-            <div id="progress-pill" class="progress-pill" hidden aria-label="当前引导进度">
-              <span class="step-dot" data-step="1" title="第 1 步：定位核心">1</span>
-              <span class="step-line"></span>
-              <span class="step-dot" data-step="2" title="第 2 步：推导思路">2</span>
-              <span class="step-line"></span>
-              <span class="step-dot" data-step="3" title="第 3 步：验证通关">3</span>
-              <span id="progress-text" class="progress-text">第 1/3 步</span>
-            </div>
-
-            <button id="settings-btn" class="mode-btn" type="button" title="配置阿里云百炼模型">
-              <span id="mode-dot" class="mode-dot local" aria-hidden="true"></span>
-              <span id="mode-label">本地引擎</span>
-            </button>
-            <button id="theme-toggle" class="icon-btn" type="button" title="切换浅色/深色模式" aria-label="切换浅色或深色模式">
-              <svg class="ic" aria-hidden="true"><use href="#ic-sun-moon"/></svg>
-            </button>
-          </div>
+          <button id="new-chat" class="ghost-btn chat-only" type="button" title="开始新对话">
+            <svg class="ic sm" aria-hidden="true"><use href="#ic-plus"/></svg>
+            <span>新对话</span>
+          </button>
+          <button id="theme-toggle" class="icon-btn" type="button" title="切换深色/暖白主题" aria-label="切换深色或暖白主题">
+            <svg class="ic sm" aria-hidden="true"><use href="#ic-sun-moon"/></svg>
+          </button>
         </div>
-      </header>
+      </div>
+    </header>
 
-      <main class="main-content">
-        <!-- 欢迎页 -->
-        <section id="welcome" class="welcome">
-          <h1 class="hero-title">
-            <span class="hero-highlight">你来决定</span>这两个数要不要交换。
-          </h1>
-          <p class="hero-sub">冒泡排序第 1 趟 · 先亲手跑出结果，再由考官顺着你的结果追问</p>
+    <!-- 主居中画布 -->
+    <main class="main-stage">
+      <!-- 首页 Hero（复刻极简居中暗黑工作台） -->
+      <section id="welcome" class="welcome-hero">
+        <div class="hero-emblem" aria-hidden="true">
+          <svg viewBox="0 0 48 36" fill="none" width="46" height="34">
+            <path d="M18.5 9.5C13.8 9.5 10.5 13 10.5 18C10.5 23 13.8 26.5 18.5 26.5C20.8 26.5 22.8 25.5 24 23.9" stroke="currentColor" stroke-width="4.2" stroke-linecap="round"/>
+            <path d="M35.5 11.2C34 10 32.1 9.5 30 9.5C25.3 9.5 22 13 22 18C22 23 25.3 26.5 30 26.5C32.3 26.5 34.4 25.4 35.8 23.8" stroke="currentColor" stroke-width="4.2" stroke-linecap="round"/>
+            <path d="M17.5 18H29.5" stroke="#4f8cff" stroke-width="3.4" stroke-linecap="round"/>
+            <path d="M34.5 9.5L40 6L37.5 12" fill="#4f8cff"/>
+          </svg>
+        </div>
+        <h1 class="hero-title">今天想在 启思小答 里想明白什么？</h1>
+        <p class="hero-sub">粘贴代码体检、亲手推演算法，绝不直接替你写作业。</p>
+      </section>
 
-          <!-- 首屏唯一主角：暖白算法实验台 + 深色实时代码同步栏（访客 0 秒直接动手） -->
-          <div id="hero-lab-slot" class="hero-lab-slot" aria-label="首屏互动算法实验台"></div>
+      <!-- 对话流（点击胶囊或发送后出现） -->
+      <section id="conversation" class="conversation" hidden aria-live="polite"></section>
 
-          <div class="section-label">或选择其他实战场景</div>
-          <div class="prompt-grid secondary-grid">
-            <button type="button" class="prompt-card" data-prompt-id="bug_avg">
-              <span class="prompt-tag">
-                <svg class="ic sm" aria-hidden="true"><use href="#ic-bug"/></svg>
-                <span>代码体检 · 边界沙盒</span>
-              </span>
-              <span class="prompt-title">求平均分代码哪里有问题？</span>
-              <span class="prompt-desc">含除零与累加清零隐患，配空列表压力测试沙盒</span>
-            </button>
+      <!-- 统一核心输入框（首页居中作为主角，对话时自然沉底悬浮） -->
+      <section class="composer-dock">
+        <div id="quick-actions" class="quick-actions" hidden>
+          <button type="button" class="mini-action" data-quick="给我一点提示">
+            <svg class="ic xs" aria-hidden="true"><use href="#ic-bulb"/></svg>
+            <span>给点提示</span>
+          </button>
+          <button type="button" class="mini-action" data-quick="换一个更小的例子带我推">
+            <svg class="ic xs" aria-hidden="true"><use href="#ic-flask"/></svg>
+            <span>换个例子</span>
+          </button>
+          <button type="button" class="mini-action" data-quick="给我带空白的填空框架">
+            <svg class="ic xs" aria-hidden="true"><use href="#ic-frame"/></svg>
+            <span>填空框架</span>
+          </button>
+        </div>
 
-            <button type="button" class="prompt-card" data-prompt-id="security_login">
-              <span class="prompt-tag">
-                <svg class="ic sm" aria-hidden="true"><use href="#ic-shield"/></svg>
-                <span>安全排查 · 注入透视</span>
-              </span>
-              <span class="prompt-title">登录校验代码能直接交作业吗？</span>
-              <span class="prompt-desc">含硬编码密码与 SQL 拼接，交互对比注入输入</span>
-            </button>
+        <form id="chat-form" class="composer-box">
+          <textarea
+            id="message-input"
+            rows="2"
+            maxlength="4000"
+            placeholder="随便问点什么，或粘贴一段作业代码…"
+            autocomplete="off"
+          ></textarea>
 
-            <button type="button" class="prompt-card" data-prompt-id="topic_palindrome">
-              <span class="prompt-tag">
-                <svg class="ic sm" aria-hidden="true"><use href="#ic-puzzle"/></svg>
-                <span>双指针实验 · 回文判断</span>
-              </span>
-              <span class="prompt-title">怎么判断字符串是不是回文？</span>
-              <span class="prompt-desc">先在首尾指针字母卡片动手对比，再推导代码</span>
-            </button>
-          </div>
-
-          <div class="divider"></div>
-          <div class="topic-bar">
-            <span class="topic-bar-label">更多内置引导题库（带交互实验）</span>
-            <div class="topic-chips">
-              <button type="button" class="topic-chip" data-text="怎么写二分查找？一步步引导我">二分查找 · 指针实验</button>
-              <button type="button" class="topic-chip" data-text="看不懂斐波那契递归，答辩老师会怎么问我？">斐波那契 · 递归树实验</button>
-              <button type="button" class="topic-chip" data-text="怎么判断一个数是不是素数？">素数判断</button>
-              <button type="button" class="topic-chip" data-text="水仙花数怎么用代码求？">水仙花数</button>
-              <button type="button" class="topic-chip" data-text="怎么给列表去重并保持原来顺序？">列表去重</button>
-              <button type="button" class="topic-chip" data-text="两数之和怎么从暴力优化到字典？">两数之和</button>
-              <button type="button" class="topic-chip" data-text="怎么用双层循环打印九九乘法表？">九九乘法表</button>
-              <button type="button" class="topic-chip" data-text="阶乘怎么写？一步步教我">阶乘与累加</button>
-            </div>
-          </div>
-        </section>
-
-        <!-- 对话流 -->
-        <section id="conversation" class="conversation" hidden aria-live="polite"></section>
-      </main>
-
-      <!-- 底部悬浮面板 -->
-      <footer class="composer-area">
-        <div class="composer-inner">
-          <div id="quick-actions" class="quick-actions" hidden>
-            <button type="button" class="mini-action" data-quick="给我一点提示">
-              <svg class="ic xs" aria-hidden="true"><use href="#ic-bulb"/></svg>
-              <span>给点提示</span>
-            </button>
-            <button type="button" class="mini-action" data-quick="换一个更小的例子带我推">
-              <svg class="ic xs" aria-hidden="true"><use href="#ic-flask"/></svg>
-              <span>换个例子</span>
-            </button>
-            <button type="button" class="mini-action" data-quick="给我带空白的填空框架">
-              <svg class="ic xs" aria-hidden="true"><use href="#ic-frame"/></svg>
-              <span>填空框架</span>
-            </button>
-          </div>
-
-          <form id="chat-form" class="composer-box">
-            <textarea
-              id="message-input"
-              rows="1"
-              maxlength="4000"
-              placeholder="粘贴一段代码，或输入你的思路与问题（Enter 发送，Shift+Enter 换行）…"
-              autocomplete="off"
-            ></textarea>
-            <div class="composer-controls">
+          <div class="composer-bar">
+            <div class="composer-left">
+              <button id="insert-sample-btn" class="bar-icon-btn" type="button" title="插入一段示例代码进行体检" aria-label="插入示例代码">
+                <svg class="ic" aria-hidden="true"><use href="#ic-plus"/></svg>
+              </button>
               <span id="status-text" class="status-text" aria-live="polite"></span>
+            </div>
+
+            <div class="composer-right">
+              <button id="settings-btn" class="mode-pill" type="button" title="切换引擎与模型设置">
+                <span id="mode-dot" class="mode-dot local" aria-hidden="true"></span>
+                <span id="mode-label">本地引擎</span>
+                <svg class="ic xs muted-ic" aria-hidden="true"><use href="#ic-chevron"/></svg>
+              </button>
+
+              <button id="model-quick-btn" class="model-pill" type="button" title="选择百炼白名单模型">
+                <span id="model-quick-label">qwen-plus</span>
+                <svg class="ic xs muted-ic" aria-hidden="true"><use href="#ic-chevron"/></svg>
+              </button>
+
               <button id="stop-button" class="stop-btn" type="button" hidden aria-label="停止生成">
                 <svg class="ic sm" aria-hidden="true"><use href="#ic-stop"/></svg>
-                <span>停止</span>
               </button>
               <button id="send-button" class="send-btn" type="submit" aria-label="发送">
                 <svg class="ic sm" aria-hidden="true"><use href="#ic-send"/></svg>
               </button>
             </div>
-          </form>
-          <p class="disclaimer">启思引导，你来思考 · 支持阿里云百炼大模型与本地概念微实验双引擎</p>
+          </div>
+        </form>
+
+        <!-- 首页输入框下方：轻量元信息 + 4 枚带图标胶囊 + 最近会话列表 -->
+        <div id="home-extras" class="home-extras">
+          <div class="workspace-meta">
+            <span class="meta-item">
+              <svg class="ic xs" aria-hidden="true"><use href="#ic-folder"/></svg>
+              <span>socratic-code-coach</span>
+            </span>
+            <span class="meta-sep">/</span>
+            <span class="meta-item">
+              <svg class="ic xs" aria-hidden="true"><use href="#ic-branch"/></svg>
+              <span>苏格拉底 3 步引导</span>
+            </span>
+          </div>
+
+          <div class="action-pills">
+            <button type="button" class="action-pill" data-prompt-id="topic_bubble">
+              <svg class="ic sm" aria-hidden="true"><use href="#ic-flask"/></svg>
+              <span>冒泡排序纸质演算板</span>
+            </button>
+            <button type="button" class="action-pill" data-prompt-id="topic_binary">
+              <svg class="ic sm" aria-hidden="true"><use href="#ic-search-code"/></svg>
+              <span>二分查找缩区间实验</span>
+            </button>
+            <button type="button" class="action-pill" data-prompt-id="bug_avg">
+              <svg class="ic sm" aria-hidden="true"><use href="#ic-bug"/></svg>
+              <span>体检这段平均分代码</span>
+            </button>
+            <button type="button" class="action-pill" data-prompt-id="security_login">
+              <svg class="ic sm" aria-hidden="true"><use href="#ic-shield"/></svg>
+              <span>排查登录 SQL 隐患</span>
+            </button>
+          </div>
+
+          <!-- 最近会话列表（精确还原截图底部结构） -->
+          <section class="recent-section" aria-label="最近会话">
+            <div class="recent-head">
+              <strong>最近会话</strong>
+              <span>启思小答 · 仅存本机</span>
+            </div>
+            <div id="history-list" class="recent-list"></div>
+          </section>
         </div>
-      </footer>
-    </div>
+      </section>
+    </main>
   </div>
 
   <!-- 模型与阿里云百炼 API 设置弹窗 -->
@@ -243,7 +227,7 @@
       <div class="modal-head">
         <h2 id="settings-title">模型与服务端代理设置</h2>
         <button id="settings-close" class="icon-btn" type="button" aria-label="关闭设置">
-          <svg class="ic" aria-hidden="true"><use href="#ic-x"/></svg>
+          <svg class="ic sm" aria-hidden="true"><use href="#ic-x"/></svg>
         </button>
       </div>
 
@@ -282,7 +266,7 @@
         </label>
 
         <div class="modal-actions">
-          <button type="submit" class="send-btn text-btn">保存设置</button>
+          <button type="submit" class="save-btn">保存设置</button>
         </div>
       </form>
     </div>

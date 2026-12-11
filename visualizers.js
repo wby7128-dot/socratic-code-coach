@@ -418,12 +418,12 @@ function buildBubbleSortLab(options = {}) {
   return wrap;
 }
 
-/* ==================== 2. 二分查找指针缩区间微实验 ==================== */
+/* ==================== 2. 二分查找「你来当 CPU」决策丢半边 + 同步代码栏微实验 ==================== */
 function buildBinarySearchLab() {
   const { wrap, stage, foot } = makeShell(
-    "交互实验",
-    "二分查找 · 区间折半演示",
-    "目标值 target = 23，观察 L / M / R 怎么砍掉一半"
+    "互动实验 · 你来当 CPU",
+    "二分查找 · 亲自决策缩区间",
+    "目标 target = 23：根据当前中点 M，判断该丢掉左半边、右半边还是已命中"
   );
 
   const nums = [2, 5, 8, 12, 16, 23, 38, 56, 72];
@@ -431,26 +431,83 @@ function buildBinarySearchLab() {
   let left = 0;
   let right = nums.length - 1;
   let found = false;
+  let mistakes = 0;
+  let lastAction = "idle"; // 'idle' | 'drop_left' | 'drop_right' | 'hit' | 'err'
+  let lastCheck = null; // { mid, val }
+  let feedbackText = "";
+  let feedbackKind = "";
+
+  const split = document.createElement("div");
+  split.className = "lab-split";
+
+  const visualPane = document.createElement("div");
+  visualPane.className = "lab-visual-pane";
 
   const cellsRow = document.createElement("div");
   cellsRow.className = "lab-cells";
   const caption = document.createElement("div");
   caption.className = "lab-caption";
-  stage.appendChild(cellsRow);
-  stage.appendChild(caption);
+  caption.setAttribute("aria-live", "polite");
+  visualPane.appendChild(cellsRow);
+  visualPane.appendChild(caption);
 
-  const stepBtn = document.createElement("button");
-  stepBtn.type = "button";
-  stepBtn.className = "lab-btn primary";
-  stepBtn.textContent = "执行一步折半";
+  const codePane = document.createElement("div");
+  codePane.className = "lab-code-pane";
+
+  split.appendChild(visualPane);
+  split.appendChild(codePane);
+  stage.appendChild(split);
+
+  const dropLeftBtn = document.createElement("button");
+  dropLeftBtn.type = "button";
+  dropLeftBtn.className = "lab-btn primary touch-target";
+  dropLeftBtn.textContent = "丢掉左半边";
+
+  const dropRightBtn = document.createElement("button");
+  dropRightBtn.type = "button";
+  dropRightBtn.className = "lab-btn touch-target";
+  dropRightBtn.textContent = "丢掉右半边";
+
+  const hitBtn = document.createElement("button");
+  hitBtn.type = "button";
+  hitBtn.className = "lab-btn touch-target";
+  hitBtn.textContent = "命中目标";
 
   const resetBtn = document.createElement("button");
   resetBtn.type = "button";
-  resetBtn.className = "lab-btn";
+  resetBtn.className = "lab-btn touch-target";
   resetBtn.textContent = "重置";
 
-  foot.appendChild(stepBtn);
+  foot.appendChild(dropLeftBtn);
+  foot.appendChild(dropRightBtn);
+  foot.appendChild(hitBtn);
   foot.appendChild(resetBtn);
+
+  const triggerShake = () => {
+    cellsRow.classList.remove("lab-shake");
+    void cellsRow.offsetWidth;
+    cellsRow.classList.add("lab-shake");
+  };
+
+  const renderCodeTrace = (mid) => {
+    const lineHit = lastAction === "hit";
+    const lineLeft = lastAction === "drop_left";
+    const lineRight = lastAction === "drop_right";
+    const statusHeader = found ? `命中下标 ${mid}` : `L=${left}, M=${mid}, R=${right}`;
+    const cmpComment =
+      lastCheck && lastAction !== "idle"
+        ? `# 上一步 nums[${lastCheck.mid}]=${lastCheck.val} vs target=${target}`
+        : "# 待你判断当前中点与目标的大小关系";
+
+    codePane.innerHTML =
+      `<div class="lab-code-head"><span>target = ${target}</span><span>${statusHeader}</span></div>` +
+      `<div class="lab-code-lines">` +
+      `<div class="trace-line is-ctx">mid = (L + R) // 2  <span class="trace-cmt">${cmpComment}</span></div>` +
+      `<div class="trace-line${lineHit ? " is-ok" : ""}">if nums[mid] == target: return mid</div>` +
+      `<div class="trace-line${lineLeft ? " is-hot" : ""}">elif nums[mid] &lt; target: L = mid + 1</div>` +
+      `<div class="trace-line${lineRight ? " is-hot" : ""}">else: R = mid - 1</div>` +
+      `</div>`;
+  };
 
   const render = () => {
     const mid = Math.floor((left + right) / 2);
@@ -479,41 +536,73 @@ function buildBinarySearchLab() {
       cellsRow.appendChild(cell);
     });
 
+    renderCodeTrace(mid);
+
+    caption.className = "lab-caption" + (feedbackKind ? ` ${feedbackKind}` : "");
     if (found) {
-      caption.textContent = `命中！nums[${mid}] == ${target}，只用了极少次比较就锁定目标。`;
-      stepBtn.disabled = true;
-    } else if (nums[mid] === target) {
-      caption.textContent = `中点 nums[${mid}] = ${nums[mid]}，刚好等于目标 ${target}！`;
-      stepBtn.textContent = "确认命中";
-      stepBtn.disabled = false;
-    } else if (nums[mid] < target) {
-      caption.textContent = `中点 nums[${mid}]=${nums[mid]} < ${target}：左半边全比目标小，准备整体砍掉`;
-      stepBtn.textContent = "砍掉左半边 (L = M + 1)";
-      stepBtn.disabled = false;
+      const note = mistakes === 0 ? "全部一次判对" : `共纠偏 ${mistakes} 次`;
+      caption.textContent = `命中！nums[${mid}] == ${target}（${note}），每次都直接砍掉了一半搜索区间！`;
+      dropLeftBtn.disabled = true;
+      dropRightBtn.disabled = true;
+      hitBtn.disabled = true;
     } else {
-      caption.textContent = `中点 nums[${mid}]=${nums[mid]} > ${target}：右半边全比目标大，准备整体砍掉`;
-      stepBtn.textContent = "砍掉右半边 (R = M - 1)";
-      stepBtn.disabled = false;
+      caption.textContent =
+        feedbackText || `当前中点 nums[${mid}] = ${nums[mid]}，目标 target = ${target}，该怎么缩区间？`;
+      dropLeftBtn.disabled = false;
+      dropRightBtn.disabled = false;
+      hitBtn.disabled = false;
     }
   };
 
-  stepBtn.addEventListener("click", () => {
+  const decide = (choice) => {
     if (found) return;
     const mid = Math.floor((left + right) / 2);
-    if (nums[mid] === target) {
+    const val = nums[mid];
+    const correct = val === target ? "hit" : val < target ? "drop_left" : "drop_right";
+
+    if (choice !== correct) {
+      mistakes += 1;
+      lastAction = "err";
+      feedbackKind = "err";
+      if (val < target) {
+        feedbackText = `再看一眼：中点 ${val} < 目标 ${target}，数组是从小到大排的，比 ${val} 更小的哪半边绝不可能有 ${target}？`;
+      } else if (val > target) {
+        feedbackText = `再看一眼：中点 ${val} > 目标 ${target}，比 ${val} 更大的右半边还需要留着吗？`;
+      } else {
+        feedbackText = `注意！当前中点 nums[${mid}] = ${val} 已经刚好等于目标 ${target} 了！`;
+      }
+      triggerShake();
+      render();
+      return;
+    }
+
+    lastCheck = { mid, val };
+    lastAction = choice;
+    feedbackKind = "ok";
+    if (choice === "hit") {
       found = true;
-    } else if (nums[mid] < target) {
+    } else if (choice === "drop_left") {
       left = mid + 1;
+      feedbackText = `判断正确：${val} < ${target}，已丢掉左半边（L 更新为 ${left}）`;
     } else {
       right = mid - 1;
+      feedbackText = `判断正确：${val} > ${target}，已丢掉右半边（R 更新为 ${right}）`;
     }
     render();
-  });
+  };
 
+  dropLeftBtn.addEventListener("click", () => decide("drop_left"));
+  dropRightBtn.addEventListener("click", () => decide("drop_right"));
+  hitBtn.addEventListener("click", () => decide("hit"));
   resetBtn.addEventListener("click", () => {
     left = 0;
     right = nums.length - 1;
     found = false;
+    mistakes = 0;
+    lastAction = "idle";
+    lastCheck = null;
+    feedbackText = "";
+    feedbackKind = "";
     render();
   });
 

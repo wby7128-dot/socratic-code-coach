@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark">
+<html lang="zh-CN" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="color-scheme" content="dark light">
+  <meta name="color-scheme" content="light dark">
   <title>启思小答｜苏格拉底式编程教练</title>
-  <link rel="icon" type="image/svg+xml" href="logo.svg?v=7.0">
-  <link rel="apple-touch-icon" href="logo.svg?v=7.0">
-  <link rel="stylesheet" href="style.css?v=7.0">
+  <link rel="icon" type="image/svg+xml" href="logo.svg?v=8.0">
+  <link rel="apple-touch-icon" href="logo.svg?v=8.0">
+  <link rel="stylesheet" href="style.css?v=8.0">
 </head>
 <body class="is-home">
   <!-- 统一 24x24 / 1.6px 线性 SVG 图标库 -->
@@ -103,13 +103,13 @@
     </defs>
   </svg>
 
-  <!-- 方案 3：60fps 黑洞奇点坍缩 → 宇宙大爆炸开场动画（1.4s 丝滑退场，支持跳过与减少动态效果） -->
-  <div id="boot-splash" class="boot-splash fx-bigbang" role="status" aria-live="polite" aria-label="启思小答正在启动">
-    <canvas id="boot-canvas" class="boot-canvas"></canvas>
-    <div id="boot-brand" class="boot-brand">
-      <img src="logo.svg?v=6.1" class="boot-logo-img" width="66" height="66" alt="启思小答 Logo">
+  <!-- v8.0 极净晨光棱镜入场动画（1.0s 清爽高级不眩晕，点击任意处或点跳过立即进入） -->
+  <div id="boot-splash" class="boot-splash v8-prism-splash" role="status" aria-live="polite" aria-label="启思小答正在启动">
+    <div class="v8-prism-glow" aria-hidden="true"></div>
+    <div id="boot-brand" class="boot-brand v8-boot-brand">
+      <img src="logo.svg?v=8.0" class="boot-logo-img" width="68" height="68" alt="启思小答 Logo">
       <div class="boot-title">启思小答</div>
-      <div class="boot-sub">SINGULARITY · 3D STUDIO</div>
+      <div class="boot-sub">3D 苏格拉底编程与实战工作台</div>
     </div>
     <button id="boot-skip" class="boot-skip" type="button">跳过</button>
   </div>
@@ -249,7 +249,7 @@
       <section id="welcome" class="welcome-hero v7-hero">
         <div class="v7-eyebrow">
           <span class="v7-eyebrow-dot" aria-hidden="true"></span>
-          <span>启思小答 v7.0 · 交互式 3D 苏格拉底编程工作台</span>
+          <span>启思小答 · 晴空棱镜 3D 编程学习工作台</span>
         </div>
 
         <h1 class="spline-hero-title v7-hero-title">
@@ -626,6 +626,6 @@
     </div>
   </div>
 
-  <script type="module" src="app.js?v=7.0"></script>
+  <script type="module" src="app.js?v=8.0"></script>
 </body>
 </html>

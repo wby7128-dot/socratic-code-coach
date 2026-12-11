@@ -3757,3 +3757,275 @@ body.is-home .composer-box:focus-within {
   .v7-bento { grid-template-columns: 1fr; }
   .bento-lab-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+
+/* ==========================================================================
+   v8.0 晴空棱镜 · 明亮通透光感白主视觉（Apple / Stripe 级，高冲击、零阴暗、不眩晕）
+   ========================================================================== */
+:root[data-theme="light"] {
+  --bg: #f6f8fc;
+  --surface-1: #ffffff;
+  --surface-2: #f8fafc;
+  --surface-3: #eef2f9;
+  --text-1: #0f172a;
+  --text-2: #475569;
+  --text-3: #64748b;
+  --border-1: rgba(15, 23, 42, 0.08);
+  --border-2: rgba(15, 23, 42, 0.13);
+
+  --accent: #2563eb;
+  --accent-hover: #1d4ed8;
+  --accent-subtle: rgba(37, 99, 235, 0.09);
+
+  --user-bg: #2563eb;
+  --user-border: #1d4ed8;
+  --user-ink: #ffffff;
+
+  --ok: #059669;
+  --ok-subtle: rgba(16, 185, 129, 0.11);
+  --warn: #d97706;
+  --warn-subtle: rgba(245, 158, 11, 0.12);
+  --danger: #e11d48;
+  --danger-subtle: rgba(244, 63, 94, 0.10);
+
+  --code-bg: #0f172a;
+  --code-head: #1e293b;
+  --code-ink: #f1f5f9;
+
+  --shadow-raise: 0 4px 16px rgba(15, 23, 42, 0.05);
+  --shadow-float: 0 18px 48px rgba(37, 99, 235, 0.09), 0 4px 14px rgba(15, 23, 42, 0.05);
+  --shadow-overlay: 0 28px 72px rgba(15, 23, 42, 0.16);
+}
+
+/* 晴空柔和静态彩霞背景（明亮有活力、静止柔和绝不头晕！） */
+:root[data-theme="light"] .v7-ambient {
+  background:
+    radial-gradient(ellipse 68% 42% at 18% 0%, rgba(56, 189, 248, 0.22), transparent 65%),
+    radial-gradient(ellipse 56% 40% at 84% 4%, rgba(129, 140, 248, 0.20), transparent 65%),
+    radial-gradient(ellipse 52% 38% at 50% 100%, rgba(52, 211, 153, 0.14), transparent 68%),
+    #f6f8fc;
+}
+
+:root[data-theme="light"] .v7-aurora {
+  display: none;
+}
+
+:root[data-theme="light"] .v7-grid {
+  background-image:
+    linear-gradient(to right, rgba(37, 99, 235, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(37, 99, 235, 0.045) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+
+/* 明亮顶栏与侧边栏 */
+:root[data-theme="light"] .topbar {
+  background: rgba(246, 248, 252, 0.82);
+  border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+}
+
+:root[data-theme="light"] .spline-nav {
+  background: rgba(255, 255, 255, 0.88);
+  border-color: rgba(15, 23, 42, 0.08);
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+}
+
+:root[data-theme="light"] .sidebar {
+  background: rgba(255, 255, 255, 0.92);
+  border-right: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow: 4px 0 28px rgba(15, 23, 42, 0.04);
+}
+
+:root[data-theme="light"] .sidebar-new-btn {
+  background: linear-gradient(135deg, #2563eb 0%, #3b82f6 100%);
+  border-color: #2563eb;
+  color: #ffffff;
+  box-shadow: 0 6px 18px rgba(37, 99, 235, 0.28);
+}
+
+:root[data-theme="light"] .sidebar-new-btn:hover {
+  background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 100%);
+}
+
+/* 明亮高对比 Hero 排版与彩虹渐变 */
+:root[data-theme="light"] .v7-eyebrow {
+  background: rgba(255, 255, 255, 0.92);
+  border-color: rgba(37, 99, 235, 0.22);
+  color: #1d4ed8;
+  box-shadow: 0 4px 16px rgba(37, 99, 235, 0.08);
+}
+
+:root[data-theme="light"] .spline-line-dim {
+  color: #475569;
+}
+
+:root[data-theme="light"] .v7-gradient-text {
+  background: linear-gradient(95deg, #2563eb 0%, #6366f1 42%, #ec4899 78%, #0284c7 100%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+:root[data-theme="light"] .v7-fbadge {
+  background: rgba(255, 255, 255, 0.88);
+  border-color: rgba(15, 23, 42, 0.09);
+  color: #334155;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+}
+
+:root[data-theme="light"] .v7-btn-glow {
+  background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%) !important;
+  color: #ffffff !important;
+  box-shadow: 0 10px 28px rgba(37, 99, 235, 0.34) !important;
+}
+
+:root[data-theme="light"] .spline-btn-glass {
+  background: #ffffff !important;
+  border-color: rgba(15, 23, 42, 0.14) !important;
+  color: #0f172a !important;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+}
+
+:root[data-theme="light"] .spline-btn-glass:hover {
+  border-color: #2563eb !important;
+  color: #2563eb !important;
+  background: #eff6ff !important;
+}
+
+/* 明亮纯白悬浮双栏 Studio 工作台 + 珠光天蓝 3D 排序视口 */
+:root[data-theme="light"] body.is-home .wb-shell,
+:root[data-theme="light"] .wb-shell {
+  background: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.10);
+  box-shadow: 0 24px 68px rgba(37, 99, 235, 0.10), 0 4px 18px rgba(15, 23, 42, 0.05);
+}
+
+:root[data-theme="light"] .wb-topbar {
+  background: #f8fafc;
+  border-bottom-color: rgba(15, 23, 42, 0.07);
+}
+
+:root[data-theme="light"] .wb-dots span:nth-child(1) { background: #ff5f56; }
+:root[data-theme="light"] .wb-dots span:nth-child(2) { background: #ffbd2e; }
+:root[data-theme="light"] .wb-dots span:nth-child(3) { background: #27c93f; }
+
+:root[data-theme="light"] .wb-right {
+  background: linear-gradient(155deg, #eef6ff 0%, #f1f5ff 52%, #f8fafc 100%);
+}
+
+:root[data-theme="light"] .wb-agent-row {
+  background: #f8fafc;
+  border-color: rgba(15, 23, 42, 0.07);
+}
+
+:root[data-theme="light"] .composer-box {
+  background: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.13);
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
+}
+
+:root[data-theme="light"] .send-btn {
+  background: #2563eb;
+  color: #ffffff;
+}
+
+/* 明亮 Bento 彩色展板卡片 */
+:root[data-theme="light"] .bento-card {
+  background: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.09);
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.05);
+}
+
+:root[data-theme="light"] .bento-card:hover {
+  border-color: rgba(37, 99, 235, 0.35);
+  box-shadow: 0 18px 42px rgba(37, 99, 235, 0.12);
+}
+
+:root[data-theme="light"] .bento-accent {
+  background: linear-gradient(145deg, #ecfdf5 0%, #ffffff 72%);
+  border-color: rgba(16, 185, 129, 0.28);
+}
+
+:root[data-theme="light"] .bento-kicker {
+  color: #2563eb;
+}
+
+:root[data-theme="light"] .bento-accent .bento-kicker {
+  color: #059669;
+}
+
+:root[data-theme="light"] .bento-mini-btn {
+  background: #f8fafc;
+  border-color: rgba(15, 23, 42, 0.09);
+  color: #0f172a;
+}
+
+:root[data-theme="light"] .bento-mini-btn:hover {
+  background: #eff6ff;
+  border-color: rgba(37, 99, 235, 0.4);
+  color: #1d4ed8;
+}
+
+/* 明亮对话气泡（用户深蓝白字 + 教练纯白卡片） */
+:root[data-theme="light"] .bubble.user {
+  background: linear-gradient(135deg, #2563eb, #3b82f6);
+  border-color: #2563eb;
+  color: #ffffff;
+  box-shadow: 0 6px 18px rgba(37, 99, 235, 0.22);
+}
+
+:root[data-theme="light"] .bubble.assistant {
+  background: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow: 0 6px 22px rgba(15, 23, 42, 0.05);
+}
+
+/* 明亮极细滚动条 */
+:root[data-theme="light"] * {
+  scrollbar-color: rgba(15, 23, 42, 0.16) transparent;
+}
+:root[data-theme="light"] ::-webkit-scrollbar-thumb {
+  background: rgba(15, 23, 42, 0.16);
+}
+
+/* v8.0 极净晨光棱镜开场（明亮清爽、0.95秒丝滑淡出不眩晕） */
+.v8-prism-splash {
+  background:
+    radial-gradient(circle at 30% 25%, rgba(56, 189, 248, 0.24), transparent 55%),
+    radial-gradient(circle at 72% 70%, rgba(129, 140, 248, 0.22), transparent 55%),
+    #f8fafc;
+  transition: opacity 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:root[data-theme="dark"] .v8-prism-splash {
+  background:
+    radial-gradient(circle at 30% 25%, rgba(56, 189, 248, 0.2), transparent 55%),
+    #060913;
+}
+
+.v8-boot-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  opacity: 0;
+  transform: translateY(14px) scale(0.92);
+  transition: opacity 0.42s cubic-bezier(0.16, 1, 0.3, 1), transform 0.48s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.v8-boot-brand.show {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.v8-boot-brand.out {
+  opacity: 0;
+  transform: translateY(-10px) scale(1.04);
+}
+
+.v8-prism-splash .boot-skip {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  margin-top: 0;
+}

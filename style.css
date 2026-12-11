@@ -4109,3 +4109,22 @@ body.is-home .composer-box:focus-within {
 :root[data-theme="light"] .sidebar {
   background: rgba(255, 255, 255, 0.76);
 }
+
+/* 修复首页模型选择器与语言选择器向上弹出被截断的问题：首页统一向下展开完整显示全部选项 */
+body.is-home .wb-shell {
+  z-index: 15;
+}
+
+body.is-home .model-popover,
+body.is-home .lang-popover {
+  top: calc(100% + 10px);
+  bottom: auto;
+  z-index: 65;
+  max-height: none;
+}
+
+body.is-home .wb-left,
+body.is-home .wb-grid,
+body.is-home .composer-box {
+  overflow: visible;
+}

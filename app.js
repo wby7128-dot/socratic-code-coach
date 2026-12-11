@@ -1963,27 +1963,30 @@ function initHero3DOrb() {
 }
 
 // 初始化最近会话列表、3D 立体算法球 & 探测服务端状态
-/* ==================== v8.0 极净晨光棱镜开场（1.0s 清爽丝滑不眩晕，支持跳过） ==================== */
+/* ==================== v9.0 随机巨字编程名词物理堆叠开场（每次刷新随机掉落，1.9s 丝滑上滑揭幕） ==================== */
 function initBootSplash() {
   if (!els.bootSplash) return;
   const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const seen = sessionStorage.getItem("socratic-boot-v8") === "1";
+  const seen = sessionStorage.getItem("socratic-boot-v9") === "1";
   if (reduced || seen) {
     els.bootSplash.hidden = true;
     return;
   }
 
-  const brand = document.getElementById("boot-brand");
+  const canvas = document.getElementById("boot-fall-canvas");
+  const ctx = canvas ? canvas.getContext("2d") : null;
+  let rafId = null;
   let closed = false;
+
   const closeSplash = () => {
     if (closed) return;
     closed = true;
-    sessionStorage.setItem("socratic-boot-v8", "1");
-    brand?.classList.add("out");
-    els.bootSplash.classList.add("fade-out");
+    sessionStorage.setItem("socratic-boot-v9", "1");
+    if (rafId) cancelAnimationFrame(rafId);
+    els.bootSplash.classList.add("slide-out");
     setTimeout(() => {
       els.bootSplash.hidden = true;
-    }, 340);
+    }, 660);
   };
 
   els.bootSkip?.addEventListener("click", (e) => {
@@ -1992,8 +1995,143 @@ function initBootSplash() {
   });
   els.bootSplash.addEventListener("click", closeSplash);
 
-  requestAnimationFrame(() => brand?.classList.add("show"));
-  setTimeout(closeSplash, 950);
+  requestAnimationFrame(() => els.bootSplash.classList.add("play"));
+  setTimeout(closeSplash, 1950);
+
+  if (!ctx) return;
+
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  canvas.width = w * dpr;
+  canvas.height = h * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  const isDark = (document.documentElement.getAttribute("data-theme") || "light") === "dark";
+  const lightPalette = ["#0b1120", "#111827", "#1e293b", "#1d4ed8", "#312e81", "#4338ca", "#334155", "#0f172a"];
+  const darkPalette = ["#ffffff", "#e2e8f0", "#38bdf8", "#60a5fa", "#a78bfa", "#cbd5e1", "#7dd3fc", "#f8fafc"];
+  const palette = isDark ? darkPalette : lightPalette;
+
+  const BASE_TERMS = [
+    ["Python", 108, 900], ["C++", 116, 900], ["Java", 98, 900], ["Go", 102, 900],
+    ["SQL", 90, 900], ["C", 106, 900], ["Rust", 84, 900], ["C#", 88, 900],
+    ["JavaScript", 66, 850], ["Algorithm", 62, 850], ["TypeScript", 56, 800], ["O(log n)", 58, 850],
+    ["DP", 72, 900], ["HTML", 58, 850], ["Linux", 60, 850], ["Kotlin", 54, 800],
+    ["Swift", 56, 850], ["PHP", 58, 850], ["MATLAB", 50, 800], ["Docker", 52, 800],
+    ["Bubble Sort", 40, 800], ["Binary Search", 38, 800], ["QuickSort", 40, 800], ["Recursion", 40, 750],
+    ["Pointer *", 42, 800], ["Git", 52, 850], ["CSS", 48, 850], ["PyTorch", 42, 800],
+    ["Shell", 42, 800], ["Redis", 44, 800], ["MySQL", 42, 800], ["React", 44, 800],
+    ["Vue", 46, 850], ["Node.js", 40, 800], ["HTTP", 44, 850], ["TCP/IP", 38, 800],
+    ["Ruby", 42, 800], ["R", 54, 900], ["HashMap", 30, 750], ["DFS / BFS", 30, 750],
+    ["Stack", 32, 750], ["Queue", 30, 750], ["Tree", 34, 800], ["Graph", 32, 750],
+    ["Heap", 32, 750], ["Trie", 30, 750], ["Compiler", 28, 700], ["API", 38, 850],
+    ["JSON", 32, 750], ["JVM", 34, 800], ["Async", 30, 750], ["Regex", 28, 700],
+  ];
+
+  // 每次进入随机洗牌顺序、随机微调字号与落点，保证每次掉落效果都不一样！
+  const shuffled = [...BASE_TERMS];
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const r = Math.floor(Math.random() * (i + 1));
+    [shuffled[i], shuffled[r]] = [shuffled[r], shuffled[i]];
+  }
+
+  const scale = w < 520 ? 0.56 : w < 960 ? 0.84 : 1.04;
+  const bodies = shuffled.map(([text, size, weight], idx) => {
+    const jitterScale = 0.9 + Math.random() * 0.2;
+    const fs = Math.round(size * scale * jitterScale);
+    ctx.font = `${weight} ${fs}px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif`;
+    const tw = ctx.measureText(text).width;
+    const bw = tw + fs * 0.1;
+    const bh = fs * 0.84;
+    const x = Math.max(bw / 2 + 8, Math.min(w - bw / 2 - 8, Math.random() * w));
+    return {
+      text,
+      weight,
+      color: palette[Math.floor(Math.random() * palette.length)],
+      fs,
+      bw,
+      bh,
+      x,
+      y: -bh - 12 - idx * 18 - Math.random() * 34,
+      vx: (Math.random() - 0.5) * 2.4,
+      vy: 3.2 + Math.random() * 3.4,
+      rot: (Math.random() - 0.5) * 0.22,
+      targetRot: (Math.random() - 0.5) * 0.14,
+    };
+  });
+
+  const floorY = h - 8;
+  const ceilingGuardY = h * 0.44;
+  const gravity = 0.88;
+
+  const tick = () => {
+    if (closed) return;
+    for (const b of bodies) {
+      b.vy += gravity;
+      b.x += b.vx;
+      b.y += b.vy;
+      b.vx *= 0.98;
+      b.rot += (b.targetRot - b.rot) * 0.08;
+
+      const hw = b.bw / 2, hh = b.bh / 2;
+      if (b.x - hw < 8) { b.x = 8 + hw; b.vx = Math.abs(b.vx) * 0.4; }
+      else if (b.x + hw > w - 8) { b.x = w - 8 - hw; b.vx = -Math.abs(b.vx) * 0.4; }
+
+      if (b.y + hh > floorY) {
+        b.y = floorY - hh;
+        if (Math.abs(b.vy) > 1.5) { b.vy = -b.vy * 0.22; b.vx *= 0.8; }
+        else { b.vy = 0; b.vx *= 0.68; }
+      }
+    }
+
+    for (let iter = 0; iter < 3; iter++) {
+      for (let i = 0; i < bodies.length; i++) {
+        for (let j = i + 1; j < bodies.length; j++) {
+          const a = bodies[i], b = bodies[j];
+          const dx = b.x - a.x, dy = b.y - a.y;
+          const ox = (a.bw + b.bw) / 2 - Math.abs(dx);
+          const oy = (a.bh + b.bh) / 2 - Math.abs(dy);
+          if (ox > 0 && oy > 0) {
+            if (oy < ox) {
+              const s = dy >= 0 ? 1 : -1;
+              a.y -= s * oy * 0.5;
+              b.y += s * oy * 0.5;
+              if (s > 0 && a.vy > 0) a.vy *= 0.18;
+              if (s < 0 && b.vy > 0) b.vy *= 0.18;
+            } else {
+              const s = dx >= 0 ? 1 : -1;
+              a.x -= s * ox * 0.48;
+              b.x += s * ox * 0.48;
+            }
+          }
+        }
+      }
+      for (const b of bodies) {
+        const hh = b.bh / 2, hw = b.bw / 2;
+        if (b.y + hh > floorY) b.y = floorY - hh;
+        if (b.x - hw < 8) b.x = 8 + hw;
+        if (b.x + hw > w - 8) b.x = w - 8 - hw;
+        if (b.y > 0 && b.y < ceilingGuardY && Math.abs(b.vy) < 1.2) {
+          b.vx += b.x < w / 2 ? -0.35 : 0.35;
+        }
+      }
+    }
+
+    ctx.clearRect(0, 0, w, h);
+    for (const b of bodies) {
+      ctx.save();
+      ctx.translate(b.x, b.y);
+      ctx.rotate(b.rot);
+      ctx.font = `${b.weight} ${b.fs}px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif`;
+      ctx.fillStyle = b.color;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(b.text, 0, 0);
+      ctx.restore();
+    }
+    rafId = requestAnimationFrame(tick);
+  };
+  rafId = requestAnimationFrame(tick);
 }
 
 /* ==================== 需求 3：桌面端可收缩侧边栏 + 状态记忆 + Ctrl/Cmd+B ==================== */

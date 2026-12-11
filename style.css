@@ -4128,3 +4128,154 @@ body.is-home .wb-grid,
 body.is-home .composer-box {
   overflow: visible;
 }
+
+
+/* ==========================================================================
+   v9.0 随机巨字物理堆叠开场页（自动适配浅色晴空渐变与深色极光渐变）
+   ========================================================================== */
+.v9-fall-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding-top: clamp(72px, 10.5vh, 114px);
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 72% 48% at 15% 8%, rgba(56, 189, 248, 0.28), transparent 62%),
+    radial-gradient(ellipse 64% 46% at 86% 12%, rgba(167, 139, 250, 0.26), transparent 62%),
+    radial-gradient(ellipse 68% 46% at 50% 96%, rgba(251, 113, 133, 0.14), transparent 66%),
+    linear-gradient(180deg, #f8fbff 0%, #eef3fb 56%, #e7eef9 100%);
+  transition: transform 0.64s cubic-bezier(0.76, 0, 0.24, 1);
+}
+
+:root[data-theme="dark"] .v9-fall-splash {
+  background:
+    radial-gradient(ellipse 72% 48% at 15% 8%, rgba(59, 130, 246, 0.34), transparent 62%),
+    radial-gradient(ellipse 64% 46% at 86% 12%, rgba(168, 85, 247, 0.30), transparent 62%),
+    linear-gradient(135deg, #0b1126 0%, #161132 45%, #0a1829 100%);
+}
+
+.v9-fall-splash.slide-out {
+  transform: translateY(-100%);
+  pointer-events: none;
+}
+
+.v9-fall-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.v9-top-pill {
+  position: absolute;
+  top: 18px;
+  left: 50%;
+  transform: translate(-50%, -80px);
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 16px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface-1) 82%, transparent);
+  border: 1px solid var(--border-2);
+  backdrop-filter: blur(14px);
+  color: var(--text-1);
+  font-size: 12.5px;
+  font-weight: 600;
+  opacity: 0;
+  transition: transform 0.62s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.4s ease;
+}
+
+.v9-fall-splash.play .v9-top-pill {
+  transform: translate(-50%, 0);
+  opacity: 1;
+}
+
+.v9-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #10b981;
+  box-shadow: 0 0 8px rgba(16, 185, 129, 0.6);
+}
+
+.v9-nav {
+  font-size: 11.5px;
+  color: var(--text-2);
+  padding-left: 8px;
+  border-left: 1px solid var(--border-1);
+}
+
+.v9-center-hero {
+  position: relative;
+  z-index: 5;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  transform: translateY(-48px);
+  opacity: 0;
+  transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.5s ease;
+}
+
+.v9-fall-splash.play .v9-center-hero {
+  transform: translateY(0);
+  opacity: 1;
+}
+
+.v9-kicker {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.28em;
+  color: var(--accent);
+}
+
+.v9-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 18px;
+  font-size: clamp(50px, 8.2vw, 92px);
+  font-weight: 900;
+  letter-spacing: -0.035em;
+  color: var(--text-1);
+  line-height: 1.08;
+}
+
+.v9-title img {
+  width: clamp(58px, 7.6vw, 84px);
+  height: clamp(58px, 7.6vw, 84px);
+  border-radius: 20px;
+  box-shadow: 0 14px 36px rgba(37, 99, 235, 0.28);
+}
+
+.v9-sub {
+  font-size: clamp(16px, 2.2vw, 20px);
+  color: var(--text-2);
+  font-weight: 550;
+}
+
+.v9-skip {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 10;
+  margin-top: 0;
+  padding: 7px 14px;
+  background: color-mix(in srgb, var(--surface-1) 90%, transparent);
+  color: var(--text-1);
+  font-weight: 600;
+  backdrop-filter: blur(10px);
+}
+
+@media (max-width: 600px) {
+  .v9-nav { display: none; }
+}

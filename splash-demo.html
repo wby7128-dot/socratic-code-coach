@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>启思小答 · 4 套炸裂开场动画对比挑选</title>
+  <link rel="icon" type="image/svg+xml" href="logo.svg">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #000000;
+      color: #f4f6fb;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* 底层模拟真实启思小答首页（让用户直观感受开场动画退场进入首页的丝滑衔接） */
+    .stage-bg {
+      min-height: 100vh;
+      padding: 36px 20px 64px;
+      background:
+        radial-gradient(ellipse 65% 45% at 50% 0%, rgba(59, 130, 246, 0.22), transparent 70%),
+        linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        #000000;
+      background-size: 100% 100%, 44px 44px, 44px 44px, 100% 100%;
+      transition: transform 0.65s cubic-bezier(0.16, 1, 0.3, 1), filter 0.65s ease;
+    }
+
+    body.intro-zoom .stage-bg {
+      transform: scale(1.06);
+      filter: blur(4px);
+    }
+
+    .wrap {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    .head {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    .head-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 12px;
+      color: #a5b4fc;
+      margin-bottom: 14px;
+    }
+
+    .head h1 {
+      font-size: clamp(26px, 4vw, 40px);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      background: linear-gradient(180deg, #ffffff 30%, #94a3b8 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      margin-bottom: 10px;
+    }
+
+    .head p {
+      font-size: 14px;
+      color: #8b93a7;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      position: relative;
+      padding: 20px;
+      border-radius: 18px;
+      background: rgba(18, 20, 28, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.2s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(74, 136, 255, 0.55);
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.6), 0 0 24px rgba(59, 130, 246, 0.16);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .num {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(74, 136, 255, 0.18);
+      color: #60a5fa;
+    }
+
+    .tag {
+      font-size: 11px;
+      color: #34d399;
+      font-weight: 600;
+    }
+
+    .card h2 {
+      font-size: 18px;
+      color: #ffffff;
+    }
+
+    .card p {
+      font-size: 13px;
+      line-height: 1.6;
+      color: #9ba3b4;
+      flex: 1;
+    }
+
+    .play-btn {
+      margin-top: 8px;
+      height: 40px;
+      border-radius: 999px;
+      border: 0;
+      background: #ffffff;
+      color: #000000;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.14s ease, opacity 0.14s ease;
+    }
+
+    .play-btn:hover {
+      transform: scale(1.02);
+      opacity: 0.92;
+    }
+
+    .back-row {
+      margin-top: 28px;
+      text-align: center;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #9ba3b4;
+      font-size: 13px;
+      text-decoration: none;
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .back-link:hover {
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.32);
+    }
+
+    /* ==================== 全屏动画演示层 ==================== */
+    .fx-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      pointer-events: auto;
+      overflow: hidden;
+      display: none;
+    }
+
+    .fx-layer.active {
+      display: block;
+    }
+
+    .fx-skip {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 1010;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(0, 0, 0, 0.55);
+      color: rgba(255, 255, 255, 0.8);
+      font-size: 12px;
+      backdrop-filter: blur(8px);
+      cursor: pointer;
+    }
+
+    /* ---------- 方案 1：星门光圈脉冲展开 (Portal Iris) ---------- */
+    .fx1-bg {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 50%, #0b1428 0%, #000000 72%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      clip-path: circle(150% at 50% 50%);
+      transition: clip-path 0.62s cubic-bezier(0.76, 0, 0.24, 1), opacity 0.4s ease;
+    }
+
+    .fx1-bg.reveal {
+      clip-path: circle(0% at 50% 50%);
+      opacity: 0;
+    }
+
+    .fx1-ring {
+      position: absolute;
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      border: 2px solid rgba(56, 189, 248, 0.9);
+      box-shadow: 0 0 42px rgba(56, 189, 248, 0.8), inset 0 0 32px rgba(99, 102, 241, 0.55);
+      animation: fx1Pulse 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes fx1Pulse {
+      0% { transform: scale(2.8); opacity: 0; }
+      45% { transform: scale(0.95); opacity: 1; }
+      100% { transform: scale(1.18); opacity: 0.7; }
+    }
+
+    .fx1-shockwave {
+      position: absolute;
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      border: 3px solid rgba(96, 165, 250, 0.85);
+      box-shadow: 0 0 60px rgba(56, 189, 248, 0.9);
+      opacity: 0;
+      transform: scale(0.6);
+      transition: transform 0.65s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.55s ease;
+    }
+
+    .fx1-shockwave.boom {
+      opacity: 0;
+      transform: scale(16);
+    }
+
+    .fx-brand-center {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      animation: brandPop 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes brandPop {
+      0% { opacity: 0; transform: scale(0.75) translateY(14px); filter: blur(8px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); filter: blur(0); }
+    }
+
+    .fx-brand-center img {
+      width: 68px;
+      height: 68px;
+      border-radius: 18px;
+      box-shadow: 0 0 44px rgba(59, 130, 246, 0.75);
+    }
+
+    .fx-brand-center h3 {
+      font-size: 28px;
+      font-weight: 750;
+      letter-spacing: 0.06em;
+      background: linear-gradient(90deg, #ffffff, #7dd3fc, #ffffff);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .fx-brand-center span {
+      font-size: 12px;
+      letter-spacing: 0.24em;
+      color: rgba(148, 163, 184, 0.9);
+      text-transform: uppercase;
+    }
+
+    /* ---------- 方案 2：量子代码雨聚光 + 双幕拉开 ---------- */
+    .fx2-curtain-top,
+    .fx2-curtain-bot {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 50%;
+      background: #02040a;
+      transition: transform 0.62s cubic-bezier(0.76, 0, 0.24, 1);
+      z-index: 2;
+    }
+    .fx2-curtain-top { top: 0; border-bottom: 1px solid rgba(56, 189, 248, 0.45); }
+    .fx2-curtain-bot { bottom: 0; border-top: 1px solid rgba(56, 189, 248, 0.45); }
+    .fx2-open .fx2-curtain-top { transform: translateY(-102%); }
+    .fx2-open .fx2-curtain-bot { transform: translateY(102%); }
+
+    .fx2-canvas {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      transition: opacity 0.32s ease;
+    }
+    .fx2-open .fx2-canvas { opacity: 0; }
+
+    .fx2-laser {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 50%;
+      height: 2px;
+      z-index: 4;
+      background: linear-gradient(90deg, transparent, #38bdf8, #ffffff, #38bdf8, transparent);
+      box-shadow: 0 0 28px #38bdf8, 0 0 12px #ffffff;
+      transform: scaleX(0);
+      transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease;
+    }
+    .fx2-laser.fire { transform: scaleX(1); }
+    .fx2-open .fx2-laser { opacity: 0; }
+
+    /* ---------- 方案 3：赛博光刃斜切撕裂 ---------- */
+    .fx3-half-a,
+    .fx3-half-b {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 50%, #0d111d, #000000);
+      transition: transform 0.64s cubic-bezier(0.76, 0, 0.24, 1), opacity 0.55s ease;
+    }
+    .fx3-half-a { clip-path: polygon(0 0, 100% 0, 100% 32%, 0 68%); }
+    .fx3-half-b { clip-path: polygon(0 68%, 100% 32%, 100% 100%, 0 100%); }
+    .fx3-split .fx3-half-a { transform: translate(-18%, -55%); opacity: 0; }
+    .fx3-split .fx3-half-b { transform: translate(18%, 55%); opacity: 0; }
+
+    .fx3-slash {
+      position: absolute;
+      left: -10%;
+      top: 50%;
+      width: 120%;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, #60a5fa, #ffffff, #ec4899, transparent);
+      box-shadow: 0 0 36px #60a5fa, 0 0 18px #ffffff;
+      transform: rotate(-16deg) scaleX(0);
+      transform-origin: left center;
+      transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease;
+      z-index: 4;
+    }
+    .fx3-slash.cut { transform: rotate(-16deg) scaleX(1); }
+    .fx3-split .fx3-slash { opacity: 0; }
+
+    /* ---------- 方案 4：3D 算法光柱浪潮 ---------- */
+    .fx4-wrap {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 70% 55% at 50% 55%, #091326 0%, #000000 75%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+      transition: opacity 0.45s ease, transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .fx4-wrap.out {
+      opacity: 0;
+      transform: scale(1.12);
+    }
+    .fx4-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      height: 110px;
+    }
+    .fx4-bar {
+      width: 14px;
+      border-radius: 6px 6px 2px 2px;
+      background: linear-gradient(180deg, #60a5fa, #2563eb);
+      box-shadow: 0 0 18px rgba(59, 130, 246, 0.7);
+      transition: height 0.22s cubic-bezier(0.22, 1, 0.36, 1), background 0.18s ease, box-shadow 0.18s ease, transform 0.45s ease;
+    }
+    .fx4-bar.gold { background: linear-gradient(180deg, #fde047, #f59e0b); box-shadow: 0 0 24px rgba(245, 158, 11, 0.9); }
+    .fx4-bar.green { background: linear-gradient(180deg, #6ee7b7, #10b981); box-shadow: 0 0 24px rgba(16, 185, 129, 0.85); }
+    .fx4-wrap.out .fx4-bar { transform: translateY(-60px) scaleY(1.8); }
+  </style>
+</head>
+<body>
+  <div class="stage-bg">
+    <div class="wrap">
+      <div class="head">
+        <div class="head-badge">60fps GPU 丝滑转场 · 无卡顿无白屏</div>
+        <h1>选一个你最喜欢的炸裂开场动画</h1>
+        <p>点下面任意卡片的「▶ 全屏预览」，体验完告诉我编号（1 / 2 / 3 / 4），我 10 秒帮你装进首页！</p>
+      </div>
+
+      <div class="grid">
+        <article class="card">
+          <div class="card-top"><span class="num">方案 1</span><span class="tag">Apple / Linear 质感</span></div>
+          <h2>星门光圈 · 脉冲揭幕</h2>
+          <p>高能蓝青光环在纯黑深空收缩聚能，启思 Logo 弹性点亮，紧接着一道圆形能量冲击波从中心炸开，像时空门一样丝滑揭幕首页。</p>
+          <button class="play-btn" type="button" onclick="playScheme(1)">▶ 全屏预览方案 1</button>
+        </article>
+
+        <article class="card">
+          <div class="card-top"><span class="num">方案 2</span><span class="tag">极客最爱</span></div>
+          <h2>量子代码粒子 · 激光开舱</h2>
+          <p>上百个发光代码符号与粒子从四周高速向心坍缩凝结成徽标，一道冰蓝激光横扫全屏，上下双幕布如机甲舱门般丝滑拉开幕布。</p>
+          <button class="play-btn" type="button" onclick="playScheme(2)">▶ 全屏预览方案 2</button>
+        </article>
+
+        <article class="card">
+          <div class="card-top"><span class="num">方案 3</span><span class="tag">电影大片感</span></div>
+          <h2>赛博光刃 · 斜切撕裂</h2>
+          <p>炽亮霓虹光刃 0.3 秒闪电斜切纯黑幕布，屏幕沿斜线向两侧高速撕裂退场，同时背后首页伴随景深缩放丝滑浮现，冲击力极强。</p>
+          <button class="play-btn" type="button" onclick="playScheme(3)">▶ 全屏预览方案 3</button>
+        </article>
+
+        <article class="card">
+          <div class="card-top"><span class="num">方案 4</span><span class="tag">最贴合算法主题</span></div>
+          <h2>3D 排序光柱 · 音律跃起</h2>
+          <p>10 根发光霓虹柱像钢琴键般弹起，瞬间完成一次蓝→金→翡翠绿的闪电排序跃动，随后化作光束升腾散开露出首页。</p>
+          <button class="play-btn" type="button" onclick="playScheme(4)">▶ 全屏预览方案 4</button>
+        </article>
+      </div>
+
+      <div class="back-row">
+        <a class="back-link" href="./">← 返回启思小答首页</a>
+      </div>
+    </div>
+  </div>
+
+  <div id="fx-layer" class="fx-layer"></div>
+
+  <script>
+    const layer = document.getElementById("fx-layer");
+    let timers = [];
+    let rafId = null;
+
+    function clearFx() {
+      timers.forEach((id) => clearTimeout(id));
+      timers = [];
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = null;
+      document.body.classList.remove("intro-zoom");
+      layer.classList.remove("active");
+      layer.innerHTML = "";
+    }
+
+    function later(fn, ms) {
+      timers.push(setTimeout(fn, ms));
+    }
+
+    function addSkip() {
+      const btn = document.createElement("button");
+      btn.className = "fx-skip";
+      btn.type = "button";
+      btn.textContent = "跳过";
+      btn.onclick = clearFx;
+      layer.appendChild(btn);
+    }
+
+    function playScheme(n) {
+      clearFx();
+      layer.classList.add("active");
+      document.body.classList.add("intro-zoom");
+
+      if (n === 1) {
+        layer.innerHTML = `
+          <div class="fx1-bg" id="fx1-bg">
+            <div class="fx1-ring"></div>
+            <div class="fx1-shockwave" id="fx1-wave"></div>
+            <div class="fx-brand-center">
+              <img src="logo.svg" alt="启思小答">
+              <h3>启思小答</h3>
+              <span>SOCRATIC CODE STUDIO</span>
+            </div>
+          </div>`;
+        addSkip();
+        later(() => {
+          document.getElementById("fx1-wave").style.opacity = "0.95";
+          requestAnimationFrame(() => document.getElementById("fx1-wave").classList.add("boom"));
+          document.getElementById("fx1-bg").classList.add("reveal");
+          document.body.classList.remove("intro-zoom");
+        }, 780);
+        later(clearFx, 1450);
+      }
+
+      if (n === 2) {
+        layer.innerHTML = `
+          <div id="fx2-root" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;">
+            <div class="fx2-curtain-top"></div>
+            <div class="fx2-curtain-bot"></div>
+            <canvas id="fx2-canvas" class="fx2-canvas"></canvas>
+            <div id="fx2-laser" class="fx2-laser"></div>
+            <div class="fx-brand-center" style="z-index:5;">
+              <img src="logo.svg" alt="启思小答">
+              <h3>启思小答</h3>
+              <span>QUANTUM CODE ENGINE</span>
+            </div>
+          </div>`;
+        addSkip();
+        const cv = document.getElementById("fx2-canvas");
+        const ctx = cv.getContext("2d");
+        const w = window.innerWidth, h = window.innerHeight;
+        cv.width = w; cv.height = h;
+        const glyphs = ["0", "1", "{", "}", "=>", "∇", "O(n)", "if", "for", "[]"];
+        const pts = Array.from({ length: 75 }, () => {
+          const a = Math.random() * Math.PI * 2;
+          const dist = Math.max(w, h) * (0.35 + Math.random() * 0.45);
+          return {
+            x: w / 2 + Math.cos(a) * dist,
+            y: h / 2 + Math.sin(a) * dist,
+            g: glyphs[Math.floor(Math.random() * glyphs.length)],
+            c: Math.random() > 0.4 ? "#38bdf8" : "#818cf8",
+          };
+        });
+        const start = performance.now();
+        const draw = (now) => {
+          const p = Math.min(1, (now - start) / 760);
+          const ease = 1 - Math.pow(1 - p, 3);
+          ctx.clearRect(0, 0, w, h);
+          ctx.font = "600 13px ui-monospace, monospace";
+          for (const pt of pts) {
+            const cx = pt.x + (w / 2 - pt.x) * ease;
+            const cy = pt.y + (h / 2 - pt.y) * ease;
+            ctx.globalAlpha = Math.max(0, 1 - p * 0.9);
+            ctx.fillStyle = pt.c;
+            ctx.fillText(pt.g, cx, cy);
+          }
+          if (p < 1) rafId = requestAnimationFrame(draw);
+        };
+        rafId = requestAnimationFrame(draw);
+
+        later(() => document.getElementById("fx2-laser").classList.add("fire"), 520);
+        later(() => {
+          document.getElementById("fx2-root").classList.add("fx2-open");
+          document.querySelector("#fx2-root .fx-brand-center").style.opacity = "0";
+          document.querySelector("#fx2-root .fx-brand-center").style.transition = "opacity 0.28s";
+          document.body.classList.remove("intro-zoom");
+        }, 880);
+        later(clearFx, 1520);
+      }
+
+      if (n === 3) {
+        layer.innerHTML = `
+          <div id="fx3-root" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;">
+            <div class="fx3-half-a"></div>
+            <div class="fx3-half-b"></div>
+            <div id="fx3-slash" class="fx3-slash"></div>
+            <div class="fx-brand-center" style="z-index:5;">
+              <img src="logo.svg" alt="启思小答">
+              <h3>启思小答</h3>
+              <span>THINK FIRST · CODE BETTER</span>
+            </div>
+          </div>`;
+        addSkip();
+        later(() => document.getElementById("fx3-slash").classList.add("cut"), 460);
+        later(() => {
+          document.getElementById("fx3-root").classList.add("fx3-split");
+          document.querySelector("#fx3-root .fx-brand-center").style.opacity = "0";
+          document.querySelector("#fx3-root .fx-brand-center").style.transition = "opacity 0.26s";
+          document.body.classList.remove("intro-zoom");
+        }, 800);
+        later(clearFx, 1480);
+      }
+
+      if (n === 4) {
+        layer.innerHTML = `
+          <div id="fx4-wrap" class="fx4-wrap">
+            <div id="fx4-bars" class="fx4-bars"></div>
+            <div class="fx-brand-center">
+              <h3>启思小答</h3>
+              <span>LIVE 3D ALGORITHM STUDIO</span>
+            </div>
+          </div>`;
+        addSkip();
+        const box = document.getElementById("fx4-bars");
+        const initH = [52, 86, 34, 98, 44, 72, 26, 90, 62, 108];
+        const sortedH = [...initH].sort((a, b) => a - b);
+        const bars = initH.map((h) => {
+          const el = document.createElement("div");
+          el.className = "fx4-bar";
+          el.style.height = "8px";
+          box.appendChild(el);
+          return el;
+        });
+        later(() => bars.forEach((b, i) => (b.style.height = `${initH[i]}px`)), 60);
+        later(() => {
+          bars.forEach((b, i) => {
+            if (i % 2 === 0) b.classList.add("gold");
+          });
+        }, 340);
+        later(() => {
+          bars.forEach((b, i) => {
+            b.classList.remove("gold");
+            b.classList.add("green");
+            b.style.height = `${sortedH[i]}px`;
+          });
+        }, 620);
+        later(() => {
+          document.getElementById("fx4-wrap").classList.add("out");
+          document.body.classList.remove("intro-zoom");
+        }, 980);
+        later(clearFx, 1500);
+      }
+    }
+  </script>
+</body>
+</html>

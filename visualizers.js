@@ -72,349 +72,350 @@ function makeShell(tag, title, subtitle) {
   return { wrap, stage, foot };
 }
 
-/* ==================== 1. 冒泡排序「你来当 CPU」物理换位 + 实时代码同步实验台 ==================== */
+/* ==================== 1. 冒泡排序完整可视化交互台（复刻视频同款：滑块/四色柱/播放单步/计数器/同步代码高亮） ==================== */
 function buildBubbleSortLab(options = {}) {
-  const { isHero = false, onStartCoach = null } = options;
-  const { wrap, stage, foot } = makeShell(
-    isHero ? "首屏互动实验台 · 零等待直接上手" : "互动实验 · 你来当 CPU",
-    "冒泡排序 · 第 1 轮两两决策",
-    "亲自选「交换」或「保持原位」，观察右侧代码如何与你的操作逐行对应"
-  );
-  if (isHero) wrap.classList.add("hero-lab");
+  const { onStartCoach = null } = options;
+  const wrap = document.createElement("div");
+  wrap.className = "concept-lab bsv-lab";
 
-  const initItems = [
-    { id: "n5", val: 5 },
-    { id: "n2", val: 2 },
-    { id: "n8", val: 8 },
-    { id: "n1", val: 1 },
-  ];
-  let items = initItems.map((x) => ({ ...x }));
-  let j = 0;
-  let phase = "compare"; // 'compare' | 'done'
-  let mistakes = 0;
-  let isAnimating = false;
-  let lastAction = "idle"; // 'idle' | 'swapped' | 'kept' | 'err'
-  let lastComparison = null; // { idx, a, b, condTrue } 仅在选择后揭晓，且结束时保留最后一次实际比较
-  let feedbackText = "";
-  let feedbackKind = "";
+  // 顶部标题 + 控制栏（数组长度滑块、动画速度滑块、新数组/开始/单步/重置）
+  const head = document.createElement("div");
+  head.className = "bsv-head";
+  head.innerHTML =
+    `<div class="bsv-title-row">` +
+      `<div><strong class="bsv-title">冒泡排序可视化</strong><span class="bsv-sub">Bubble Sort · 逐步展示相邻元素的比较与交换过程</span></div>` +
+    `</div>`;
 
-  // 双栏实验台：左（柱状图 + 决策状态）| 右（深色实时代码同步栏）
-  const split = document.createElement("div");
-  split.className = "lab-split";
+  const controls = document.createElement("div");
+  controls.className = "bsv-controls";
+  controls.innerHTML =
+    `<label class="bsv-slider-wrap">` +
+      `<div class="bsv-slider-label"><span>数组长度</span><strong class="bsv-len-val">8</strong></div>` +
+      `<input type="range" class="bsv-len-slider" min="5" max="12" value="8">` +
+    `</label>` +
+    `<label class="bsv-slider-wrap">` +
+      `<div class="bsv-slider-label"><span>动画速度</span><strong class="bsv-spd-val">5</strong></div>` +
+      `<input type="range" class="bsv-spd-slider" min="1" max="10" value="5">` +
+    `</label>` +
+    `<div class="bsv-btn-group">` +
+      `<button type="button" class="lab-btn bsv-new">新数组</button>` +
+      `<button type="button" class="lab-btn accent bsv-play">▶ 开始</button>` +
+      `<button type="button" class="lab-btn bsv-step">→ 单步</button>` +
+      `<button type="button" class="lab-btn bsv-reset">↺ 重置</button>` +
+    `</div>`;
+  head.appendChild(controls);
+  wrap.appendChild(head);
 
-  const visualPane = document.createElement("div");
-  visualPane.className = "lab-visual-pane";
-
-  const boardWrap = document.createElement("div");
-  boardWrap.className = "calc-board";
-
+  // 中间柱状图画布 + 四色图例
+  const stageBox = document.createElement("div");
+  stageBox.className = "bsv-stage";
   const barsRow = document.createElement("div");
-  barsRow.className = "calc-cards";
-  barsRow.setAttribute("role", "list");
-  barsRow.setAttribute("aria-label", "待排序数字演算卡");
+  barsRow.className = "bsv-bars";
+  const legend = document.createElement("div");
+  legend.className = "bsv-legend";
+  legend.innerHTML =
+    `<span><i class="lg-dot unsorted"></i>未排序</span>` +
+    `<span><i class="lg-dot compare"></i>正在比较</span>` +
+    `<span><i class="lg-dot swap"></i>准备交换</span>` +
+    `<span><i class="lg-dot sorted"></i>已归位</span>`;
+  stageBox.appendChild(barsRow);
+  stageBox.appendChild(legend);
+  wrap.appendChild(stageBox);
 
-  // 蓝色工程括号标注层（动态圈住正在比较的两格，或在完成态圈住前三格待处理区）
-  const bracketBar = document.createElement("div");
-  bracketBar.className = "calc-brackets";
+  // 底部双栏：左（实时解说 + 3 枚计数卡）| 右（同步高亮概念代码，不剧透最终循环边界答案）
+  const bottom = document.createElement("div");
+  bottom.className = "bsv-bottom";
 
-  boardWrap.appendChild(barsRow);
-  boardWrap.appendChild(bracketBar);
+  const telemetry = document.createElement("div");
+  telemetry.className = "bsv-telemetry";
+  const logBox = document.createElement("div");
+  logBox.className = "bsv-log";
+  logBox.setAttribute("aria-live", "polite");
 
-  const statusLine = document.createElement("div");
-  statusLine.className = "lab-caption";
-  statusLine.setAttribute("aria-live", "polite");
-
-  visualPane.appendChild(boardWrap);
-  visualPane.appendChild(statusLine);
+  const statsGrid = document.createElement("div");
+  statsGrid.className = "bsv-stats";
+  statsGrid.innerHTML =
+    `<div class="bsv-stat"><span>当前轮次</span><strong class="stat-pass">—</strong></div>` +
+    `<div class="bsv-stat"><span>比较次数</span><strong class="stat-cmp">0</strong></div>` +
+    `<div class="bsv-stat"><span>交换次数</span><strong class="stat-swp">0</strong></div>`;
+  telemetry.appendChild(logBox);
+  telemetry.appendChild(statsGrid);
 
   const codePane = document.createElement("div");
-  codePane.className = "lab-code-pane";
-  codePane.setAttribute("aria-label", "实时对应代码追踪");
+  codePane.className = "lab-code-pane bsv-code";
+  codePane.innerHTML =
+    `<div class="lab-code-lines">` +
+      `<div class="trace-line" data-ln="1">for i in range(n - 1):</div>` +
+      `<div class="trace-line" data-ln="2">    for j in range(____):  <span class="trace-cmt"># 思考：内层上限怎么写？</span></div>` +
+      `<div class="trace-line" data-ln="3">        if a[j] &gt; a[j + 1]:</div>` +
+      `<div class="trace-line" data-ln="4">            a[j], a[j + 1] = a[j + 1], a[j]</div>` +
+    `</div>`;
 
-  split.appendChild(visualPane);
-  split.appendChild(codePane);
-  stage.appendChild(split);
+  bottom.appendChild(telemetry);
+  bottom.appendChild(codePane);
+  wrap.appendChild(bottom);
 
-  const swapBtn = document.createElement("button");
-  swapBtn.type = "button";
-  swapBtn.className = "lab-btn primary touch-target";
-  swapBtn.innerHTML = `交换位置 <kbd>S</kbd>`;
-
-  const keepBtn = document.createElement("button");
-  keepBtn.type = "button";
-  keepBtn.className = "lab-btn touch-target";
-  keepBtn.innerHTML = `保持原位 <kbd>K</kbd>`;
-
-  const resetBtn = document.createElement("button");
-  resetBtn.type = "button";
-  resetBtn.className = "lab-btn touch-target";
-  resetBtn.innerHTML = `重置 <kbd>R</kbd>`;
-
-  foot.appendChild(swapBtn);
-  foot.appendChild(keepBtn);
-  foot.appendChild(resetBtn);
-
-  let coachCtaBtn = null;
+  // 底部衔接苏格拉底深度追问按钮
+  let coachBar = null;
   if (typeof onStartCoach === "function") {
-    coachCtaBtn = document.createElement("button");
-    coachCtaBtn.type = "button";
-    coachCtaBtn.className = "lab-btn accent touch-target";
-    coachCtaBtn.hidden = true;
-    coachCtaBtn.textContent = "带着结果进入考官追问 →";
-    coachCtaBtn.addEventListener("click", () => {
+    coachBar = document.createElement("div");
+    coachBar.className = "bsv-coach-bar";
+    const cta = document.createElement("button");
+    cta.type = "button";
+    cta.className = "lab-btn accent";
+    cta.textContent = "初步看懂过程了，进入 3 步考官追问与填空 →";
+    cta.addEventListener("click", () => {
+      stopPlay();
+      const sortedCount = Math.max(1, i);
+      const maxVal = Math.max(...initialArr);
       onStartCoach({
         topicId: "bubble_sort",
-        initialArray: initItems.map((x) => x.val),
-        finalArray: items.map((x) => x.val),
-        settledIndex: items.length - 1,
-        settledValue: items[items.length - 1].val,
-        mistakes,
+        initialArray: [...initialArr],
+        finalArray: [...arr],
+        settledIndex: arr.length - 1,
+        settledValue: maxVal,
+        mistakes: 0,
+        passesObserved: sortedCount,
+        comparisons: cmpCount,
+        swaps: swpCount,
       });
     });
-    foot.appendChild(coachCtaBtn);
+    coachBar.appendChild(cta);
+    wrap.appendChild(coachBar);
   }
 
-  const prefersReducedMotion = () =>
-    typeof window !== "undefined" &&
-    window.matchMedia &&
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // DOM refs
+  const lenSlider = controls.querySelector(".bsv-len-slider");
+  const lenVal = controls.querySelector(".bsv-len-val");
+  const spdSlider = controls.querySelector(".bsv-spd-slider");
+  const spdVal = controls.querySelector(".bsv-spd-val");
+  const newBtn = controls.querySelector(".bsv-new");
+  const playBtn = controls.querySelector(".bsv-play");
+  const stepBtn = controls.querySelector(".bsv-step");
+  const resetBtn = controls.querySelector(".bsv-reset");
+  const statPass = statsGrid.querySelector(".stat-pass");
+  const statCmp = statsGrid.querySelector(".stat-cmp");
+  const statSwp = statsGrid.querySelector(".stat-swp");
 
-  const triggerShake = () => {
-    if (prefersReducedMotion()) return;
-    barsRow.classList.remove("lab-shake");
-    void barsRow.offsetWidth;
-    barsRow.classList.add("lab-shake");
-  };
+  // 状态机
+  let initialArr = [];
+  let arr = [];
+  let i = 0; // 已完成轮次（0..n-1）
+  let j = 0; // 当前比较位置
+  let subPhase = "ready"; // 'ready' | 'compare' | 'swap' | 'pass_done' | 'all_done'
+  let cmpCount = 0;
+  let swpCount = 0;
+  let activeLine = 0;
+  let message = "";
+  let timerId = null;
 
-  const renderCodeTrace = () => {
-    const arrStr = `[${items.map((x) => x.val).join(", ")}]`;
-    const activeJ = Math.min(j, items.length - 2);
-
-    // 选择前绝不提前剧透 True/False；选择后揭晓，结束时保留最后一次实际执行的比较（8 > 1 -> True）
-    let condLine = `    if a[${activeJ}] &gt; a[${activeJ + 1}]:  <span class="trace-cmt"># 待你判断：是否满足？</span>`;
-    if (phase === "done" && lastComparison) {
-      condLine = `    if a[${lastComparison.idx}] &gt; a[${lastComparison.idx + 1}]:  <span class="trace-cmt"># 最后一步：${lastComparison.a} &gt; ${lastComparison.b} → ${lastComparison.condTrue ? "True" : "False"}</span>`;
-    } else if ((lastAction === "swapped" || lastAction === "kept") && lastComparison) {
-      condLine = `    if a[${activeJ}] &gt; a[${activeJ + 1}]:  <span class="trace-cmt"># 上一步 ${lastComparison.a} &gt; ${lastComparison.b} → ${lastComparison.condTrue ? "True" : "False"}；请判断当前对</span>`;
+  function makeRandomArray(n) {
+    const pool = Array.from({ length: n }, (_, k) => k + 1);
+    for (let k = pool.length - 1; k > 0; k--) {
+      const r = Math.floor(Math.random() * (k + 1));
+      [pool[k], pool[r]] = [pool[r], pool[k]];
     }
+    return pool;
+  }
 
-    const line1Active = phase !== "done";
-    const line2Active = phase !== "done";
-    const line3Active = lastAction === "swapped";
-    const line4Active = phase === "done";
+  function stopPlay() {
+    if (timerId) {
+      clearTimeout(timerId);
+      timerId = null;
+    }
+    playBtn.textContent = "▶ 开始";
+    stepBtn.disabled = subPhase === "all_done";
+  }
 
-    codePane.innerHTML =
-      `<div class="lab-code-head"><span>实时状态 · a = ${arrStr}</span><span>${phase === "done" ? "第 1 趟完成" : `j = ${activeJ}`}</span></div>` +
-      `<div class="lab-code-lines">` +
-      `<div class="trace-line${line1Active ? " is-ctx" : ""}">for j in range(len(a) - 1):</div>` +
-      `<div class="trace-line${line2Active ? " is-hot" : ""}">${condLine}</div>` +
-      `<div class="trace-line${line3Active ? " is-ok" : ""}">        a[j], a[j + 1] = a[j + 1], a[j]</div>` +
-      `<div class="trace-line${line4Active ? " is-ok" : ""}">${
-        phase === "done"
-          ? `# 第 1 趟结束：最大值 ${items[items.length - 1].val} 已归位末尾 a[${items.length - 1}]`
-          : "# 跑完本趟后，最大值将归位到数组末尾"
-      }</div>` +
-      `</div>`;
-  };
+  function getDelayMs() {
+    const spd = Number(spdSlider.value); // 1 (慢 1100ms) ~ 10 (快 160ms)
+    return Math.round(1200 - spd * 105);
+  }
 
-  const renderBars = (prevRects = null, swappedPairIds = null) => {
+  function resetState(generateNew = false) {
+    stopPlay();
+    const n = Number(lenSlider.value);
+    if (generateNew || initialArr.length !== n) {
+      initialArr = makeRandomArray(n);
+    }
+    arr = [...initialArr];
+    i = 0;
+    j = 0;
+    subPhase = "ready";
+    cmpCount = 0;
+    swpCount = 0;
+    activeLine = 0;
+    message = `准备开始：数组共 ${n} 个元素，将从左到右依次比较相邻元素。`;
+    render();
+  }
+
+  function highlightLine(ln) {
+    codePane.querySelectorAll(".trace-line").forEach((el) => {
+      const num = Number(el.dataset.ln);
+      el.classList.remove("is-hot", "is-ok", "is-ctx");
+      if (num === ln) {
+        el.classList.add(ln === 4 ? "is-ok" : "is-hot");
+      } else if (ln > 0 && num < ln) {
+        el.classList.add("is-ctx");
+      }
+    });
+  }
+
+  function render() {
+    const n = arr.length;
+    const maxV = Math.max(...arr, 1);
     barsRow.innerHTML = "";
-    items.forEach((item, idx) => {
+
+    arr.forEach((val, idx) => {
       const col = document.createElement("div");
-      col.className = "calc-card-slot";
-      col.dataset.itemId = item.id;
-      col.setAttribute("role", "listitem");
+      col.className = "bsv-bar-col";
 
-      const isComparing = phase !== "done" && (idx === j || idx === j + 1);
-      const isSettled = phase === "done" && idx === items.length - 1;
-      const isRemaining = phase === "done" && idx < items.length - 1;
-
-      if (isComparing) col.classList.add("comparing");
-      if (isSettled) col.classList.add("settled");
-      if (isRemaining) col.classList.add("remaining");
-
-      const card = document.createElement("div");
-      card.className = "calc-card";
-      card.textContent = String(item.val);
-
-      if (isSettled) {
-        const stamp = document.createElement("span");
-        stamp.className = "settled-stamp";
-        stamp.textContent = "已归位";
-        card.appendChild(stamp);
+      let stateClass = "unsorted";
+      if (subPhase === "all_done" || idx >= n - i) {
+        stateClass = "sorted";
+      } else if (subPhase === "compare" && (idx === j || idx === j + 1)) {
+        stateClass = "compare";
+      } else if (subPhase === "swap" && (idx === j || idx === j + 1)) {
+        stateClass = "swap";
       }
 
-      const indexTag = document.createElement("span");
-      indexTag.className = "lab-idx";
-      indexTag.textContent = `a[${idx}]`;
+      const bar = document.createElement("div");
+      bar.className = `bsv-bar ${stateClass}`;
+      bar.style.height = `${Math.round(28 + (val / maxV) * 140)}px`;
+      bar.textContent = String(val);
 
-      col.appendChild(card);
-      col.appendChild(indexTag);
+      col.appendChild(bar);
       barsRow.appendChild(col);
     });
 
-    // 渲染底部蓝色工程括号：进行中只圈住正在比较的 2 格；第 1 趟结束时前三格亮出醒目括号 + 末尾标明「可跳过」
-    if (phase === "done") {
-      bracketBar.innerHTML =
-        `<div class="bracket-span span-3">` +
-          `<div class="bracket-line"></div>` +
-          `<span class="bracket-label">下一趟只处理前 3 格</span>` +
-        `</div>` +
-        `<div class="bracket-skip">` +
-          `<div class="bracket-skip-line"></div>` +
-          `<span class="bracket-skip-label">可跳过</span>` +
-        `</div>`;
-    } else {
-      const leftSlots = j;
-      const rightSlots = items.length - 2 - j;
-      bracketBar.innerHTML =
-        `<div class="bracket-spacer" style="grid-column: span ${Math.max(0, leftSlots)};${leftSlots === 0 ? "display:none" : ""}"></div>` +
-        `<div class="bracket-span span-2">` +
-          `<div class="bracket-line"></div>` +
-          `<span class="bracket-label">比较 a[${j}] 与 a[${j + 1}]</span>` +
-        `</div>` +
-        `<div class="bracket-spacer" style="grid-column: span ${Math.max(0, rightSlots)};${rightSlots === 0 ? "display:none" : ""}"></div>`;
+    logBox.textContent = message;
+    statPass.textContent = subPhase === "ready" ? "—" : String(Math.min(i + 1, n - 1));
+    statCmp.textContent = String(cmpCount);
+    statSwp.textContent = String(swpCount);
+    highlightLine(activeLine);
+    stepBtn.disabled = Boolean(timerId) || subPhase === "all_done";
+  }
+
+  function stepOnce() {
+    const n = arr.length;
+    if (subPhase === "all_done") {
+      stopPlay();
+      return false;
     }
 
-    // 弧线物理换位动画（左卡沿上弧线向右、右卡沿下弧线向左，尊重 prefers-reduced-motion）
-    if (prevRects && swappedPairIds && !prefersReducedMotion()) {
-      const [movedRightId, movedLeftId] = swappedPairIds;
-      const cols = barsRow.querySelectorAll(".calc-card-slot");
-      cols.forEach((col) => {
-        const id = col.dataset.itemId;
-        const oldRect = prevRects.get(id);
-        if (!oldRect) return;
-        const newRect = col.getBoundingClientRect();
-        const dx = oldRect.left - newRect.left;
-        if (Math.abs(dx) > 1 && col.animate) {
-          const arcY = id === movedRightId ? -18 : id === movedLeftId ? 14 : 0;
-          col.animate(
-            [
-              { transform: `translate(${dx}px, 0px)` },
-              { transform: `translate(${dx * 0.5}px, ${arcY}px)`, offset: 0.48 },
-              { transform: "translate(0px, 0px)" },
-            ],
-            { duration: 360, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
-          );
-        }
-      });
-    }
-  };
-
-  const render = (prevRects = null, swappedPairIds = null) => {
-    renderBars(prevRects, swappedPairIds);
-    renderCodeTrace();
-
-    statusLine.className = "lab-caption" + (feedbackKind ? ` ${feedbackKind}` : "");
-    if (phase === "done") {
-      const perfect = mistakes === 0 ? "全部一次答对" : `共纠偏 ${mistakes} 次`;
-      statusLine.textContent = `第 1 轮完成（${perfect}）：最大值 8 已归位末尾！想一想：下一轮还要比较这个 8 吗？`;
-      swapBtn.disabled = true;
-      keepBtn.disabled = true;
-      if (coachCtaBtn) coachCtaBtn.hidden = false;
-    } else {
-      const a = items[j].val;
-      const b = items[j + 1].val;
-      statusLine.textContent =
-        feedbackText || `请对比高亮的 a[${j}] = ${a} 和 a[${j + 1}] = ${b}（目标从小到大）：`;
-      swapBtn.disabled = false;
-      keepBtn.disabled = false;
-      if (coachCtaBtn) coachCtaBtn.hidden = true;
-    }
-  };
-
-  const decide = (userWantsSwap) => {
-    if (phase === "done" || isAnimating) return;
-    const a = items[j].val;
-    const b = items[j + 1].val;
-    const shouldSwap = a > b;
-
-    if (userWantsSwap !== shouldSwap) {
-      mistakes += 1;
-      lastAction = "err";
-      feedbackKind = "err";
-      feedbackText = shouldSwap
-        ? `再看一眼：${a} > ${b}（前大后小），不交换的话大数就浮不到右边啦。`
-        : `再看一眼：${a} < ${b} 已经是从小到大，交换反而会打乱顺序哦。`;
-      triggerShake();
+    if (subPhase === "ready" || subPhase === "pass_done") {
+      if (i >= n - 1) {
+        subPhase = "all_done";
+        activeLine = 0;
+        message = `排序完成！共比较 ${cmpCount} 次、交换 ${swpCount} 次，所有元素均已变绿归位。`;
+        stopPlay();
+        render();
+        return false;
+      }
+      j = 0;
+      subPhase = "compare";
+      cmpCount += 1;
+      activeLine = 3;
+      message = `第 ${i + 1} 轮 · 比较 a[${j}] = ${arr[j]} 与 a[${j + 1}] = ${arr[j + 1]}…`;
       render();
+      return true;
+    }
+
+    if (subPhase === "compare") {
+      if (arr[j] > arr[j + 1]) {
+        const a = arr[j];
+        const b = arr[j + 1];
+        [arr[j], arr[j + 1]] = [arr[j + 1], arr[j]];
+        swpCount += 1;
+        subPhase = "swap";
+        activeLine = 4;
+        message = `${a} > ${b}，交换两者位置 → [${b}, ${a}]`;
+        render();
+        return true;
+      }
+      message = `${arr[j]} ≤ ${arr[j + 1]}，顺序正确，保持不变。`;
+      j += 1;
+      if (j >= n - 1 - i) {
+        i += 1;
+        subPhase = i >= n - 1 ? "all_done" : "pass_done";
+        activeLine = 1;
+        message =
+          subPhase === "all_done"
+            ? `排序完成！共比较 ${cmpCount} 次、交换 ${swpCount} 次，所有元素均已变绿归位。`
+            : `第 ${i} 轮结束，元素 ${arr[n - i]} 归位到最终位置（绿柱）。`;
+        if (subPhase === "all_done") stopPlay();
+      } else {
+        subPhase = "compare";
+        cmpCount += 1;
+        activeLine = 3;
+      }
+      render();
+      return subPhase !== "all_done";
+    }
+
+    if (subPhase === "swap") {
+      j += 1;
+      if (j >= n - 1 - i) {
+        i += 1;
+        subPhase = i >= n - 1 ? "all_done" : "pass_done";
+        activeLine = 1;
+        message =
+          subPhase === "all_done"
+            ? `排序完成！共比较 ${cmpCount} 次、交换 ${swpCount} 次，所有元素均已变绿归位。`
+            : `第 ${i} 轮结束，元素 ${arr[n - i]} 归位到最终位置（绿柱）。`;
+        if (subPhase === "all_done") stopPlay();
+      } else {
+        subPhase = "compare";
+        cmpCount += 1;
+        activeLine = 3;
+        message = `第 ${i + 1} 轮 · 比较 a[${j}] = ${arr[j]} 与 a[${j + 1}] = ${arr[j + 1]}…`;
+      }
+      render();
+      return subPhase !== "all_done";
+    }
+    return false;
+  }
+
+  function scheduleNext() {
+    if (!timerId) return;
+    timerId = setTimeout(() => {
+      if (!timerId) return;
+      const keepGoing = stepOnce();
+      if (keepGoing && timerId) scheduleNext();
+    }, getDelayMs());
+  }
+
+  playBtn.addEventListener("click", () => {
+    if (timerId) {
+      stopPlay();
       return;
     }
-
-    const prevRects = new Map();
-    barsRow.querySelectorAll(".calc-card-slot").forEach((col) => {
-      prevRects.set(col.dataset.itemId, col.getBoundingClientRect());
-    });
-
-    // 在交换前记录本次实际执行的比较，确保结束态仍准确显示最后一次 8 > 1 -> True
-    lastComparison = { idx: j, a, b, condTrue: shouldSwap };
-
-    let swappedPairIds = null;
-    if (shouldSwap) {
-      swappedPairIds = [items[j].id, items[j + 1].id];
-      [items[j], items[j + 1]] = [items[j + 1], items[j]];
-      lastAction = "swapped";
-      feedbackText = `已交换：${a} > ${b} → True，执行 a[${j}], a[${j + 1}] = a[${j + 1}], a[${j}]`;
-    } else {
-      lastAction = "kept";
-      feedbackText = `保持原位：${a} > ${b} → False，跳过交换`;
-    }
-    feedbackKind = "ok";
-
-    j += 1;
-    if (j >= items.length - 1) {
-      phase = "done";
-    }
-    isAnimating = true;
-    render(prevRects, swappedPairIds);
-    if (phase !== "done") {
-      // 动画期间明确禁用按钮，防止快速连点被吞掉却看似可点
-      swapBtn.disabled = true;
-      keepBtn.disabled = true;
-    }
-    setTimeout(() => {
-      isAnimating = false;
-      if (phase !== "done") {
-        swapBtn.disabled = false;
-        keepBtn.disabled = false;
-      }
-    }, prefersReducedMotion() ? 0 : 370);
-  };
-
-  const doReset = () => {
-    items = initItems.map((x) => ({ ...x }));
-    j = 0;
-    phase = "compare";
-    mistakes = 0;
-    lastAction = "idle";
-    lastComparison = null;
-    feedbackText = "";
-    feedbackKind = "";
-    render();
-  };
-
-  swapBtn.addEventListener("click", () => decide(true));
-  keepBtn.addEventListener("click", () => decide(false));
-  resetBtn.addEventListener("click", doReset);
-
-  // 键盘无障碍支持：聚焦在实验台内部时可用 S(交换) / K(保持) / R(重置) 走完全程
-  wrap.tabIndex = 0;
-  wrap.addEventListener("keydown", (e) => {
-    if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
-    const key = e.key.toLowerCase();
-    if (key === "s" || e.key === "ArrowLeft") {
-      e.preventDefault();
-      decide(true);
-    } else if (key === "k" || e.key === "ArrowRight") {
-      e.preventDefault();
-      decide(false);
-    } else if (key === "r") {
-      e.preventDefault();
-      doReset();
-    }
+    if (subPhase === "all_done") resetState(false);
+    playBtn.textContent = "⏸ 暂停";
+    stepBtn.disabled = true;
+    timerId = setTimeout(() => {
+      const keepGoing = stepOnce();
+      if (keepGoing && timerId) scheduleNext();
+    }, 60);
   });
 
-  render();
+  stepBtn.addEventListener("click", () => {
+    if (timerId) return;
+    stepOnce();
+  });
+
+  newBtn.addEventListener("click", () => resetState(true));
+  resetBtn.addEventListener("click", () => resetState(false));
+
+  lenSlider.addEventListener("input", () => {
+    lenVal.textContent = lenSlider.value;
+    resetState(true);
+  });
+  spdSlider.addEventListener("input", () => {
+    spdVal.textContent = spdSlider.value;
+  });
+
+  resetState(true);
   return wrap;
 }
 

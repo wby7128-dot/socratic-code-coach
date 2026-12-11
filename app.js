@@ -36,7 +36,11 @@ function mountConceptLab(body, widgetId, flowchartCode = null, bubbleSnapshot = 
     return;
   }
   if (widgetId && ALLOWED_WIDGETS.has(widgetId)) {
-    const widgetEl = createConceptWidget(widgetId);
+    const opts =
+      widgetId === "bubble_sort"
+        ? { onStartCoach: (res) => startCoachFromBubbleLab(res) }
+        : {};
+    const widgetEl = createConceptWidget(widgetId, opts);
     if (widgetEl) body.appendChild(widgetEl);
     return;
   }
@@ -1164,14 +1168,14 @@ document.querySelectorAll(".action-pill").forEach((btn) => {
       localEngine.reset();
       learningSession.reset();
       learningSession.id = `s_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
-      learningSession.title = "冒泡排序 · 互动演算板";
+      learningSession.title = "冒泡排序 · 可视化原理理解";
       learningSession.originalQuestion = STARTER_PROMPTS.topic_bubble;
       learningSession.step = 1;
       els.topbarTitle.textContent = learningSession.title;
-      const { body, bubble } = createAssistantRow("第 1 步 · 先亲手跑完第 1 趟冒泡", false);
+      const { body, bubble } = createAssistantRow("第 1 步 · 先通过可视化动画直观理解原理", false);
       bubble.classList.remove("streaming");
       bubble.innerHTML = renderCoachHtml(
-        "先不写任何代码！请在下方演算板里亲自判断相邻两数该 **交换位置** 还是 **保持原位**，跑完第 1 趟后点击按钮进入考官追问。",
+        "先不直接背代码！点下面 **▶ 开始** 或 **→ 单步**，观察每一轮最大的数是怎么变绿归位的；看懂现象后，点右下角按钮进入 **3 步考官追问与填空**，彻底吃透内层边界和代码写法。",
         false
       );
       const lab = createConceptWidget("bubble_sort", {

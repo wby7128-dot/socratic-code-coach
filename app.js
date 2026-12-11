@@ -57,6 +57,7 @@ const els = {
   sidebarClose: document.getElementById("sidebar-close"),
   historyList: document.getElementById("history-list"),
   topbarTitle: document.getElementById("topbar-title"),
+  heroLabSlot: document.getElementById("hero-lab-slot"),
   welcome: document.getElementById("welcome"),
   conversation: document.getElementById("conversation"),
   form: document.getElementById("chat-form"),
@@ -718,7 +719,17 @@ async function runCloudApiTurn(userText, isSubstantiveAttempt) {
   const myVersion = sessionVersion;
   const model = getEffectiveModel();
   setStreamingUI(true, `百炼 ${model} 思考中…`);
-  const { body, badge, bubble } = createAssistantRow(`✨ 阿里云百炼（${model}）引导中`, false);
+  const { body, badge, bubble } = createAssistantRow(`阿里云百炼（${model}）引导中`, false);
+
+  // 0 毫秒即时弹出概念微实验或代码流程图，不等大模型讲完一整段才看到交互实验！
+  const instantWidget = !isSubstantiveAttempt ? inferWidgetForFirstTurn(userText) : null;
+  const instantFlowchart =
+    !instantWidget && !isSubstantiveAttempt && looksLikeCode(userText) ? userText : null;
+  let labMountedEarly = false;
+  if (instantWidget || instantFlowchart) {
+    mountConceptLab(body, instantWidget, instantFlowchart);
+    labMountedEarly = true;
+  }
 
   const controller = new AbortController();
   activeAbort = () => controller.abort();
@@ -837,7 +848,7 @@ async function runCloudApiTurn(userText, isSubstantiveAttempt) {
     // 引导进行中统一使用底部单排快捷操作条，避免消息内再渲染第二排重复按钮遮挡正文
     const followups = [];
     const resolvedWidget =
-      meta?.widget || (step === 1 && !isSubstantiveAttempt ? inferWidgetForFirstTurn(userText) : null);
+      meta?.widget || instantWidget || (step === 1 && !isSubstantiveAttempt ? inferWidgetForFirstTurn(userText) : null);
     const flowchartCode =
       !resolvedWidget && step === 1 && !isSubstantiveAttempt && looksLikeCode(userText)
         ? userText
@@ -848,7 +859,9 @@ async function runCloudApiTurn(userText, isSubstantiveAttempt) {
     bubble.classList.remove("streaming");
     bubble.classList.toggle("passed-bubble", allowPass);
     bubble.innerHTML = renderCoachHtml(finalText, allowPass);
-    if (resolvedWidget || flowchartCode) mountConceptLab(body, resolvedWidget, flowchartCode);
+    if (!labMountedEarly && (resolvedWidget || flowchartCode)) {
+      mountConceptLab(body, resolvedWidget, flowchartCode);
+    }
     attachToolsAndFollowups(body, finalText, followups);
     if (allowPass) {
       els.quickActions.hidden = true;
@@ -1114,6 +1127,17 @@ els.conversation.addEventListener("click", async (e) => {
   }
 });
 
-// 初始化边栏学习记录 & 探测服务端状态
+// 初始化首屏主角实验台、边栏学习记录 & 探测服务端状态
+function initHeroLab() {
+  if (!els.heroLabSlot) return;
+  els.heroLabSlot.innerHTML = "";
+  const heroWidget = createConceptWidget("bubble_sort", {
+    isHero: true,
+    onStartCoach: (promptText) => sendMessage(promptText),
+  });
+  if (heroWidget) els.heroLabSlot.appendChild(heroWidget);
+}
+
+initHeroLab();
 renderHistorySidebar();
 probeServerStatus();

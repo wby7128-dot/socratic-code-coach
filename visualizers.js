@@ -13,11 +13,11 @@ export const ALLOWED_WIDGETS = new Set([
   "sql_injection",
 ]);
 
-export function createConceptWidget(widgetId) {
+export function createConceptWidget(widgetId, options = {}) {
   if (!ALLOWED_WIDGETS.has(widgetId)) return null;
   switch (widgetId) {
     case "bubble_sort":
-      return buildBubbleSortLab();
+      return buildBubbleSortLab(options);
     case "binary_search":
       return buildBinarySearchLab();
     case "palindrome":
@@ -72,137 +72,271 @@ function makeShell(tag, title, subtitle) {
   return { wrap, stage, foot };
 }
 
-/* ==================== 1. 冒泡排序「你来当 CPU」交互决策微实验 ==================== */
-function buildBubbleSortLab() {
+/* ==================== 1. 冒泡排序「你来当 CPU」物理换位 + 实时代码同步实验台 ==================== */
+function buildBubbleSortLab(options = {}) {
+  const { isHero = false, onStartCoach = null } = options;
   const { wrap, stage, foot } = makeShell(
-    "互动实验 · 你来当 CPU",
+    isHero ? "首屏互动实验台 · 零等待直接上手" : "互动实验 · 你来当 CPU",
     "冒泡排序 · 第 1 轮两两决策",
-    "亲自判断相邻两数该「交换」还是「保持不动」，跑完第 1 轮"
+    "亲自选「交换」或「保持原位」，观察右侧代码如何与你的操作逐行对应"
   );
+  if (isHero) wrap.classList.add("hero-lab");
 
-  const initArr = [5, 2, 8, 1];
-  let arr = [...initArr];
+  const initItems = [
+    { id: "n5", val: 5 },
+    { id: "n2", val: 2 },
+    { id: "n8", val: 8 },
+    { id: "n1", val: 1 },
+  ];
+  let items = initItems.map((x) => ({ ...x }));
   let j = 0;
   let phase = "compare"; // 'compare' | 'done'
   let mistakes = 0;
+  let isAnimating = false;
+  let lastAction = "idle"; // 'idle' | 'swapped' | 'kept' | 'err'
   let feedbackText = "";
-  let feedbackKind = ""; // '' | 'ok' | 'err'
+  let feedbackKind = "";
+
+  // 双栏实验台：左（柱状图 + 决策状态）| 右（深色实时代码同步栏）
+  const split = document.createElement("div");
+  split.className = "lab-split";
+
+  const visualPane = document.createElement("div");
+  visualPane.className = "lab-visual-pane";
 
   const barsRow = document.createElement("div");
   barsRow.className = "lab-bars";
+  barsRow.setAttribute("role", "list");
+  barsRow.setAttribute("aria-label", "待排序数组元素");
+
   const statusLine = document.createElement("div");
   statusLine.className = "lab-caption";
-  stage.appendChild(barsRow);
-  stage.appendChild(statusLine);
+  statusLine.setAttribute("aria-live", "polite");
+
+  visualPane.appendChild(barsRow);
+  visualPane.appendChild(statusLine);
+
+  const codePane = document.createElement("div");
+  codePane.className = "lab-code-pane";
+  codePane.setAttribute("aria-label", "实时对应代码追踪");
+
+  split.appendChild(visualPane);
+  split.appendChild(codePane);
+  stage.appendChild(split);
 
   const swapBtn = document.createElement("button");
   swapBtn.type = "button";
-  swapBtn.className = "lab-btn primary";
-  swapBtn.textContent = "交换位置";
+  swapBtn.className = "lab-btn primary touch-target";
+  swapBtn.innerHTML = `交换位置 <kbd>S</kbd>`;
 
   const keepBtn = document.createElement("button");
   keepBtn.type = "button";
-  keepBtn.className = "lab-btn";
-  keepBtn.textContent = "保持不动";
+  keepBtn.className = "lab-btn touch-target";
+  keepBtn.innerHTML = `保持原位 <kbd>K</kbd>`;
 
   const resetBtn = document.createElement("button");
   resetBtn.type = "button";
-  resetBtn.className = "lab-btn";
-  resetBtn.textContent = "重置";
+  resetBtn.className = "lab-btn touch-target";
+  resetBtn.innerHTML = `重置 <kbd>R</kbd>`;
 
   foot.appendChild(swapBtn);
   foot.appendChild(keepBtn);
   foot.appendChild(resetBtn);
 
+  let coachCtaBtn = null;
+  if (typeof onStartCoach === "function") {
+    coachCtaBtn = document.createElement("button");
+    coachCtaBtn.type = "button";
+    coachCtaBtn.className = "lab-btn accent touch-target";
+    coachCtaBtn.hidden = true;
+    coachCtaBtn.textContent = "带着结论进入考官追问 →";
+    coachCtaBtn.addEventListener("click", () => {
+      onStartCoach(
+        "我刚在互动实验台跑完了 [5, 2, 8, 1] 的第 1 轮冒泡，发现最大的 8 已经归位到最右边。请考考我：下一轮还要比较这个 8 吗？为什么？"
+      );
+    });
+    foot.appendChild(coachCtaBtn);
+  }
+
+  const prefersReducedMotion = () =>
+    typeof window !== "undefined" &&
+    window.matchMedia &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
   const triggerShake = () => {
+    if (prefersReducedMotion()) return;
     barsRow.classList.remove("lab-shake");
     void barsRow.offsetWidth;
     barsRow.classList.add("lab-shake");
   };
 
-  const render = () => {
+  const renderCodeTrace = () => {
+    const arrStr = `[${items.map((x) => x.val).join(", ")}]`;
+    const activeJ = Math.min(j, items.length - 2);
+    const a = items[activeJ].val;
+    const b = items[activeJ + 1].val;
+    const condTrue = a > b;
+
+    const line1Active = phase !== "done";
+    const line2Active = phase !== "done" && (lastAction === "idle" || lastAction === "err");
+    const line3Active = phase !== "done" && lastAction === "swapped";
+    const line4Active = phase === "done";
+
+    codePane.innerHTML =
+      `<div class="lab-code-head"><span>实时状态 · a = ${arrStr}</span><span>j = ${activeJ}</span></div>` +
+      `<div class="lab-code-lines">` +
+      `<div class="trace-line${line1Active ? " is-ctx" : ""}">for j in range(len(a) - 1):</div>` +
+      `<div class="trace-line${line2Active ? " is-hot" : ""}">    if a[${activeJ}] &gt; a[${activeJ + 1}]:  <span class="trace-cmt"># ${a} &gt; ${b} → ${condTrue ? "True" : "False"}</span></div>` +
+      `<div class="trace-line${line3Active ? " is-ok" : ""}">        a[j], a[j + 1] = a[j + 1], a[j]</div>` +
+      `<div class="trace-line${line4Active ? " is-ok" : ""}"># 第 1 轮结束：最大值 ${items[items.length - 1].val} 已归位末尾</div>` +
+      `</div>`;
+  };
+
+  const renderBars = (prevRects = null) => {
     barsRow.innerHTML = "";
-    arr.forEach((val, idx) => {
+    items.forEach((item, idx) => {
       const col = document.createElement("div");
       col.className = "lab-bar-col";
+      col.dataset.itemId = item.id;
+      col.setAttribute("role", "listitem");
+
       if (phase !== "done" && (idx === j || idx === j + 1)) {
         col.classList.add("comparing");
       }
-      if (phase === "done" && idx === arr.length - 1) {
+      if (phase === "done" && idx === items.length - 1) {
         col.classList.add("settled");
       }
 
       const bar = document.createElement("div");
       bar.className = "lab-bar";
-      bar.style.height = `${24 + val * 11}px`;
-      bar.textContent = String(val);
+      bar.style.height = `${28 + item.val * 12}px`;
+      bar.textContent = String(item.val);
 
       const indexTag = document.createElement("span");
       indexTag.className = "lab-idx";
-      indexTag.textContent = `[${idx}]`;
+      indexTag.textContent = phase === "done" && idx === items.length - 1 ? "已归位" : `a[${idx}]`;
 
       col.appendChild(bar);
       col.appendChild(indexTag);
       barsRow.appendChild(col);
     });
 
+    // FLIP 短路径物理换位动画（Emil Kowalski 物理动效原则 + 无障碍降级）
+    if (prevRects && !prefersReducedMotion()) {
+      const cols = barsRow.querySelectorAll(".lab-bar-col");
+      cols.forEach((col) => {
+        const oldRect = prevRects.get(col.dataset.itemId);
+        if (!oldRect) return;
+        const newRect = col.getBoundingClientRect();
+        const dx = oldRect.left - newRect.left;
+        if (Math.abs(dx) > 1) {
+          col.style.transition = "none";
+          col.style.transform = `translateX(${dx}px)`;
+          requestAnimationFrame(() => {
+            col.style.transition = "transform 280ms cubic-bezier(0.22, 1, 0.36, 1)";
+            col.style.transform = "translateX(0)";
+          });
+        }
+      });
+    }
+  };
+
+  const render = (prevRects = null) => {
+    renderBars(prevRects);
+    renderCodeTrace();
+
     statusLine.className = "lab-caption" + (feedbackKind ? ` ${feedbackKind}` : "");
     if (phase === "done") {
-      const perfect = mistakes === 0 ? "（全部一次判断正确！）" : `（共纠偏 ${mistakes} 次）`;
-      statusLine.textContent = `第 1 轮跑通${perfect}看看最右端下标 [${arr.length - 1}] 落定了谁？`;
+      const perfect = mistakes === 0 ? "全部一次答对" : `共纠偏 ${mistakes} 次`;
+      statusLine.textContent = `第 1 轮完成（${perfect}）：最大值 8 已归位末尾！想一想：下一轮还要比较这个 8 吗？`;
       swapBtn.disabled = true;
       keepBtn.disabled = true;
+      if (coachCtaBtn) coachCtaBtn.hidden = false;
     } else {
-      const a = arr[j];
-      const b = arr[j + 1];
+      const a = items[j].val;
+      const b = items[j + 1].val;
       statusLine.textContent =
-        feedbackText || `正在比较 arr[${j}] = ${a} 与 arr[${j + 1}] = ${b}（目标从小到大）：该怎么操作？`;
+        feedbackText || `请对比高亮的 a[${j}] = ${a} 和 a[${j + 1}] = ${b}（目标从小到大）：`;
       swapBtn.disabled = false;
       keepBtn.disabled = false;
+      if (coachCtaBtn) coachCtaBtn.hidden = true;
     }
   };
 
   const decide = (userWantsSwap) => {
-    if (phase === "done") return;
-    const a = arr[j];
-    const b = arr[j + 1];
+    if (phase === "done" || isAnimating) return;
+    const a = items[j].val;
+    const b = items[j + 1].val;
     const shouldSwap = a > b;
 
     if (userWantsSwap !== shouldSwap) {
       mistakes += 1;
+      lastAction = "err";
       feedbackKind = "err";
       feedbackText = shouldSwap
-        ? `再看一眼：${a} > ${b}（前大后小），如果保持不动，大数就浮不到右边去啦！`
-        : `再看一眼：${a} < ${b} 已经是从小到大，交换反而会打乱顺序哦！`;
+        ? `再看一眼：${a} > ${b}（前大后小），不交换的话大数就浮不到右边啦。`
+        : `再看一眼：${a} < ${b} 已经是从小到大，交换反而会打乱顺序哦。`;
       triggerShake();
       render();
       return;
     }
 
+    const prevRects = new Map();
+    barsRow.querySelectorAll(".lab-bar-col").forEach((col) => {
+      prevRects.set(col.dataset.itemId, col.getBoundingClientRect());
+    });
+
     if (shouldSwap) {
-      [arr[j], arr[j + 1]] = [arr[j + 1], arr[j]];
+      [items[j], items[j + 1]] = [items[j + 1], items[j]];
+      lastAction = "swapped";
+      feedbackText = `已交换：${a} > ${b}，执行 a[${j}], a[${j + 1}] = a[${j + 1}], a[${j}]`;
+    } else {
+      lastAction = "kept";
+      feedbackText = `保持原位：${a} <= ${b}，条件为 False，跳过交换`;
     }
     feedbackKind = "ok";
-    feedbackText = shouldSwap
-      ? `判断正确：${a} > ${b}，已交换并向右推进一步！`
-      : `判断正确：${a} <= ${b}，保持不动并继续向右！`;
+
     j += 1;
-    if (j >= arr.length - 1) {
+    if (j >= items.length - 1) {
       phase = "done";
     }
+    isAnimating = true;
+    render(prevRects);
+    setTimeout(() => {
+      isAnimating = false;
+    }, prefersReducedMotion() ? 0 : 290);
+  };
+
+  const doReset = () => {
+    items = initItems.map((x) => ({ ...x }));
+    j = 0;
+    phase = "compare";
+    mistakes = 0;
+    lastAction = "idle";
+    feedbackText = "";
+    feedbackKind = "";
     render();
   };
 
   swapBtn.addEventListener("click", () => decide(true));
   keepBtn.addEventListener("click", () => decide(false));
-  resetBtn.addEventListener("click", () => {
-    arr = [...initArr];
-    j = 0;
-    phase = "compare";
-    mistakes = 0;
-    feedbackText = "";
-    feedbackKind = "";
-    render();
+  resetBtn.addEventListener("click", doReset);
+
+  // 键盘无障碍支持：聚焦在实验台内部时可用 S(交换) / K(保持) / R(重置) 走完全程
+  wrap.tabIndex = 0;
+  wrap.addEventListener("keydown", (e) => {
+    if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
+    const key = e.key.toLowerCase();
+    if (key === "s" || e.key === "ArrowLeft") {
+      e.preventDefault();
+      decide(true);
+    } else if (key === "k" || e.key === "ArrowRight") {
+      e.preventDefault();
+      decide(false);
+    } else if (key === "r") {
+      e.preventDefault();
+      doReset();
+    }
   });
 
   render();

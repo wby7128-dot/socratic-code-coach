@@ -145,32 +145,20 @@
             先别急着看答案。<br>
             <span class="hero-highlight">亲手推演，把代码想明白。</span>
           </h1>
-          <p class="hero-sub">粘贴报错代码或编程题目 · 内置概念交互微实验 · 独立通过 3 步验证才亮绿灯</p>
+          <p class="hero-sub">先在下方实验台亲手跑完一轮算法，再由苏格拉底考官逐层追问——绝不替你直接写完作业</p>
 
-          <div class="intro-card">
-            <p>
-              我是<strong>启思小答</strong>。我不会直接把完整答案甩给你抄，也不允许靠乱答蒙混过关——遇到核心算法或代码隐患时，先给你弹出可动手的<strong>可视化微实验</strong>看清底层过程，再通过 3 步聚焦追问陪你自己推导出答案。
-            </p>
-          </div>
+          <!-- 首屏唯一主角：暖白算法实验台 + 深色实时代码同步栏（访客 0 秒直接动手） -->
+          <div id="hero-lab-slot" class="hero-lab-slot" aria-label="首屏互动算法实验台"></div>
 
-          <div class="section-label">选择一组实验开始</div>
-          <div class="prompt-grid">
-            <button type="button" class="prompt-card" data-prompt-id="topic_bubble">
-              <span class="prompt-tag">
-                <svg class="ic sm" aria-hidden="true"><use href="#ic-flask"/></svg>
-                <span>算法微实验 · 冒泡排序</span>
-              </span>
-              <span class="prompt-title">教我一步步理解并写出冒泡排序</span>
-              <span class="prompt-desc">第 1 步直接弹出可手动比较交换的柱状图动画，再引导写出循环边界</span>
-            </button>
-
+          <div class="section-label">或选择其他实战场景</div>
+          <div class="prompt-grid secondary-grid">
             <button type="button" class="prompt-card" data-prompt-id="bug_avg">
               <span class="prompt-tag">
                 <svg class="ic sm" aria-hidden="true"><use href="#ic-bug"/></svg>
                 <span>代码体检 · 边界沙盒</span>
               </span>
-              <span class="prompt-title">帮我看看这段求平均分的代码哪里有问题？</span>
-              <span class="prompt-desc">填入含除零与累加清零隐患的 Python 代码，配空列表压力测试沙盒</span>
+              <span class="prompt-title">求平均分代码哪里有问题？</span>
+              <span class="prompt-desc">含除零与累加清零隐患，配空列表压力测试沙盒</span>
             </button>
 
             <button type="button" class="prompt-card" data-prompt-id="security_login">
@@ -178,8 +166,8 @@
                 <svg class="ic sm" aria-hidden="true"><use href="#ic-shield"/></svg>
                 <span>安全排查 · 注入透视</span>
               </span>
-              <span class="prompt-title">这段登录校验代码能直接交作业吗？</span>
-              <span class="prompt-desc">填入含硬编码密码与 SQL 拼接代码，交互对比正常与注入输入</span>
+              <span class="prompt-title">登录校验代码能直接交作业吗？</span>
+              <span class="prompt-desc">含硬编码密码与 SQL 拼接，交互对比注入输入</span>
             </button>
 
             <button type="button" class="prompt-card" data-prompt-id="topic_palindrome">
@@ -187,8 +175,8 @@
                 <svg class="ic sm" aria-hidden="true"><use href="#ic-puzzle"/></svg>
                 <span>双指针实验 · 回文判断</span>
               </span>
-              <span class="prompt-title">怎么用 Python 判断一个字符串是不是回文？</span>
-              <span class="prompt-desc">先在首尾指针字母卡片上动手对比，再 3 步独立推导出代码逻辑</span>
+              <span class="prompt-title">怎么判断字符串是不是回文？</span>
+              <span class="prompt-desc">先在首尾指针字母卡片动手对比，再推导代码</span>
             </button>
           </div>
 

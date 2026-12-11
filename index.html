@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
   <title>启思小答｜苏格拉底式编程教练</title>
-  <link rel="icon" type="image/svg+xml" href="logo.svg?v=8.2">
-  <link rel="apple-touch-icon" href="logo.svg?v=8.2">
-  <link rel="stylesheet" href="style.css?v=8.2">
+  <link rel="icon" type="image/svg+xml" href="logo.svg?v=8.3">
+  <link rel="apple-touch-icon" href="logo.svg?v=8.3">
+  <link rel="stylesheet" href="style.css?v=8.3">
 </head>
 <body class="is-home">
   <!-- 统一 24x24 / 1.6px 线性 SVG 图标库 -->
@@ -235,9 +235,9 @@
             <svg class="ic sm" aria-hidden="true"><use href="#ic-plus"/></svg>
             <span>新对话</span>
           </button>
-          <button id="theme-toggle" class="theme-pill-btn" type="button" title="切换深色/浅色主题（仅对当前设备生效）" aria-label="切换深色或浅色主题">
+          <button id="theme-toggle" class="theme-pill-btn" type="button" title="点击自由切换深色/浅色主题（仅对当前设备生效）" aria-label="黑白主题互换">
             <svg class="ic xs" aria-hidden="true"><use href="#ic-sun-moon"/></svg>
-            <span id="theme-toggle-label">切深色</span>
+            <span id="theme-toggle-label">黑白主题互换</span>
           </button>
           <button id="hero-start-top" class="spline-top-cta home-only" type="button">开始提问</button>
         </div>
@@ -424,31 +424,26 @@
               </form>
             </div>
 
-            <!-- 右栏：v7.0 多算法可切换 3D 实时演练视口（冒泡 / 选择 / 3D 二分查找，支持 360° 拖拽旋转） -->
-            <div class="wb-right home-only" title="按住拖拽可 360° 旋转 3D 算法动画">
+            <!-- 右栏：清爽高对比 2D 实时算法柱形图演示（冒泡 / 选择 / 二分查找一键切换） -->
+            <div class="wb-right home-only">
               <div class="wb-vp-hud-tl">
-                <div class="vp-mode-tabs" role="tablist" aria-label="切换 3D 演示算法">
-                  <button type="button" class="vp-mtab active" data-vpmode="bubble">3D 冒泡</button>
-                  <button type="button" class="vp-mtab" data-vpmode="select">3D 选择</button>
-                  <button type="button" class="vp-mtab" data-vpmode="binary">3D 二分</button>
+                <div class="vp-mode-tabs" role="tablist" aria-label="切换演示算法">
+                  <button type="button" class="vp-mtab active" data-vpmode="bubble">冒泡排序</button>
+                  <button type="button" class="vp-mtab" data-vpmode="select">选择排序</button>
+                  <button type="button" class="vp-mtab" data-vpmode="binary">二分查找</button>
                 </div>
                 <span id="vp-sort-meta" class="vp-dim">第 1 趟 · 比较中</span>
               </div>
               <div class="wb-vp-hud-tr">
                 <span class="live-dot" aria-hidden="true"></span>
-                <span>拖拽旋转 360°</span>
+                <span>2D 实时演练</span>
               </div>
-              <canvas id="hero-3d-canvas" aria-label="可拖拽旋转 3D 算法实时动画视口"></canvas>
+              <canvas id="hero-3d-canvas" aria-label="2D 算法实时柱形图动画"></canvas>
               <div class="wb-vp-legend" aria-hidden="true">
                 <span><i class="lg-dot lg-blue"></i>未排序</span>
                 <span><i class="lg-dot lg-gold"></i>比较 / 探测</span>
                 <span><i class="lg-dot lg-rose"></i>交换 / 极值</span>
                 <span><i class="lg-dot lg-green"></i>已归位 / 命中</span>
-              </div>
-              <div class="hero-3d-gizmo" aria-hidden="true">
-                <span class="gz-x">X</span>
-                <span class="gz-y">Y</span>
-                <span class="gz-z">Z</span>
               </div>
             </div>
           </div>
@@ -607,6 +602,6 @@
     </div>
   </div>
 
-  <script type="module" src="app.js?v=8.2"></script>
+  <script type="module" src="app.js?v=8.3"></script>
 </body>
 </html>

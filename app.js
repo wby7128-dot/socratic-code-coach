@@ -448,7 +448,7 @@ async function probeServerStatus() {
 const themeToggleLabel = document.getElementById("theme-toggle-label");
 function syncThemeLabel(theme) {
   if (themeToggleLabel) {
-    themeToggleLabel.textContent = theme === "dark" ? "切浅色" : "切深色";
+    themeToggleLabel.textContent = theme === "dark" ? "切换浅色模式" : "切换深色模式";
   }
 }
 const savedTheme = localStorage.getItem(STORAGE_KEYS.theme) || "light";
@@ -1816,64 +1816,69 @@ function initHero3DOrb() {
     return { x: width / 2 + x * scale, y: height * 0.56 + y * scale, z, scale };
   };
 
-  const PALETTES = {
-    unsorted: { top: "#60a5fa", front: "rgba(37, 99, 235, 0.84)", side: "rgba(29, 78, 216, 0.72)", edge: "rgba(147, 197, 253, 0.72)" },
-    compare:  { top: "#fde047", front: "rgba(245, 158, 11, 0.90)", side: "rgba(217, 119, 6, 0.78)", edge: "rgba(254, 240, 138, 0.92)" },
-    swap:     { top: "#fda4af", front: "rgba(244, 63, 94, 0.92)",  side: "rgba(190, 18, 60, 0.80)", edge: "rgba(255, 228, 230, 0.95)" },
-    sorted:   { top: "#6ee7b7", front: "rgba(16, 185, 129, 0.86)", side: "rgba(5, 150, 105, 0.74)", edge: "rgba(167, 243, 208, 0.82)" },
-    dim:      { top: "#475569", front: "rgba(51, 65, 85, 0.34)",   side: "rgba(30, 41, 59, 0.28)",  edge: "rgba(100, 116, 139, 0.28)" },
+  const PALETTES_2D = {
+    unsorted: { top: "#60a5fa", bot: "#2563eb", glow: "rgba(37, 99, 235, 0.28)" },
+    compare:  { top: "#fde047", bot: "#f59e0b", glow: "rgba(245, 158, 11, 0.36)" },
+    swap:     { top: "#fb7185", bot: "#e11d48", glow: "rgba(244, 63, 94, 0.38)" },
+    sorted:   { top: "#34d399", bot: "#059669", glow: "rgba(16, 185, 129, 0.30)" },
+    dim:      { top: "#cbd5e1", bot: "#94a3b8", glow: "rgba(148, 163, 184, 0.12)" },
   };
 
-  const drawFace = (pts, fill, stroke) => {
+  const drawRoundedBar = (x, y, w, h, r) => {
+    const rad = Math.min(r, w / 2, h / 2);
     ctx.beginPath();
-    ctx.moveTo(pts[0].x, pts[0].y);
-    for (let k = 1; k < pts.length; k++) ctx.lineTo(pts[k].x, pts[k].y);
+    ctx.moveTo(x + rad, y);
+    ctx.lineTo(x + w - rad, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + rad);
+    ctx.lineTo(x + w, y + h - 3);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - 3, y + h);
+    ctx.lineTo(x + 3, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - 3);
+    ctx.lineTo(x, y + rad);
+    ctx.quadraticCurveTo(x, y, x + rad, y);
     ctx.closePath();
-    ctx.fillStyle = fill;
-    ctx.fill();
-    if (stroke) {
-      ctx.strokeStyle = stroke;
-      ctx.lineWidth = 0.85;
-      ctx.stroke();
-    }
   };
 
   const renderFrame = () => {
     ctx.clearRect(0, 0, width, height);
     const isLight = document.documentElement.dataset.theme === "light";
 
-    // 柔和中心光晕
-    const bgGlow = ctx.createRadialGradient(width * 0.5, height * 0.54, 12, width * 0.5, height * 0.54, Math.min(width, height) * 0.64);
-    bgGlow.addColorStop(0, isLight ? "rgba(59, 130, 246, 0.14)" : "rgba(56, 189, 248, 0.16)");
-    bgGlow.addColorStop(1, "rgba(0, 0, 0, 0)");
-    ctx.fillStyle = bgGlow;
-    ctx.fillRect(0, 0, width, height);
+    const padX = Math.max(20, width * 0.07);
+    const topSafe = 58;
+    const botSafe = 46;
+    const chartW = width - padX * 2;
+    const chartH = Math.max(110, height - topSafe - botSafe);
+    const baseY = topSafe + chartH;
 
-    // 透视地面网格
+    // 2D 柔和水平参考线与底部基准轴
     ctx.lineWidth = 1;
-    for (const [a, b] of gridLines) {
-      const p1 = project(a), p2 = project(b);
-      const alpha = Math.max(0.04, Math.min(0.2, 0.1 + (p1.z + p2.z) * 0.025));
-      ctx.strokeStyle = isLight ? `rgba(15, 23, 42, ${alpha})` : `rgba(255, 255, 255, ${alpha})`;
+    for (let k = 0; k <= 3; k++) {
+      const ly = topSafe + (chartH / 3) * k;
+      ctx.strokeStyle = isLight ? "rgba(15, 23, 42, 0.06)" : "rgba(255, 255, 255, 0.06)";
       ctx.beginPath();
-      ctx.moveTo(p1.x, p1.y);
-      ctx.lineTo(p2.x, p2.y);
+      ctx.moveTo(padX - 6, ly);
+      ctx.lineTo(width - padX + 6, ly);
       ctx.stroke();
     }
+    ctx.strokeStyle = isLight ? "rgba(15, 23, 42, 0.16)" : "rgba(255, 255, 255, 0.16)";
+    ctx.beginPath();
+    ctx.moveTo(padX - 8, baseY);
+    ctx.lineTo(width - padX + 8, baseY);
+    ctx.stroke();
 
-    // 计算每根 3D 排序柱的位置（交换时沿前后 3D 弧线平滑错身换位！）
-    const spacing = 0.52;
-    const startX = -((N - 1) * spacing) / 2;
-    const hw = 0.17;
-    const hd = 0.17;
-    const baseY = 0.85;
+    const gap = Math.max(8, Math.min(16, chartW * 0.022));
+    const barW = Math.min(44, (chartW - gap * (N - 1)) / N);
+    const totalW = barW * N + gap * (N - 1);
+    const startX = (width - totalW) / 2;
+
     const swapT = phase === "swap" ? Math.min(1, phaseTick / SWAP_FRAMES) : 0;
     const ease = swapT < 0.5 ? 2 * swapT * swapT : 1 - Math.pow(-2 * swapT + 2, 2) / 2;
 
-    const bars = arr.map((val, i) => {
-      let cx = startX + i * spacing;
-      let cz = 0;
+    arr.forEach((val, i) => {
+      let x = startX + i * (barW + gap);
+      let liftY = 0;
       let state = "unsorted";
+
       if (vpMode === "binary") {
         if (i === binMid) state = phase === "done" ? "sorted" : "compare";
         else if (i < binL || i > binR) state = "dim";
@@ -1885,70 +1890,55 @@ function initHero3DOrb() {
           else if (i === compJ) state = "compare";
         } else if (phase === "swap" && i === passI) {
           state = "swap";
-          cx += (minIdx - passI) * spacing * ease;
-          cz += Math.sin(ease * Math.PI) * 0.45;
+          x += (minIdx - passI) * (barW + gap) * ease;
+          liftY = Math.sin(ease * Math.PI) * 14;
         } else if (phase === "swap" && i === minIdx) {
           state = "swap";
-          cx -= (minIdx - passI) * spacing * ease;
-          cz -= Math.sin(ease * Math.PI) * 0.45;
+          x -= (minIdx - passI) * (barW + gap) * ease;
+          liftY = -Math.sin(ease * Math.PI) * 8;
         }
       } else {
         state = i >= sortedFrom ? "sorted" : "unsorted";
         if (phase === "compare" && (i === compJ || i === compJ + 1)) {
           state = "compare";
+          liftY = 5;
         } else if (phase === "swap" && i === compJ) {
           state = "swap";
-          cx += spacing * ease;
-          cz += Math.sin(ease * Math.PI) * 0.42;
+          x += (barW + gap) * ease;
+          liftY = Math.sin(ease * Math.PI) * 14;
         } else if (phase === "swap" && i === compJ + 1) {
           state = "swap";
-          cx -= spacing * ease;
-          cz -= Math.sin(ease * Math.PI) * 0.42;
+          x -= (barW + gap) * ease;
+          liftY = -Math.sin(ease * Math.PI) * 8;
         }
       }
-      const barH = 0.28 + (val / 11) * 1.55;
-      const center = project([cx, baseY - barH * 0.5, cz]);
-      return { val, i, cx, cz, barH, state, depth: center.z };
-    });
 
-    // 画家算法：由远及近绘制 3D 柱体
-    bars.sort((a, b) => a.depth - b.depth);
+      const barH = Math.max(24, (val / 11) * (chartH - 22));
+      const y = baseY - barH - liftY;
+      const pal = PALETTES_2D[state];
 
-    for (const b of bars) {
-      const pal = PALETTES[b.state];
-      const topY = baseY - b.barH;
-      const c = [
-        project([b.cx - hw, baseY, b.cz - hd]), // 0 back-left-bottom
-        project([b.cx + hw, baseY, b.cz - hd]), // 1 back-right-bottom
-        project([b.cx + hw, baseY, b.cz + hd]), // 2 front-right-bottom
-        project([b.cx - hw, baseY, b.cz + hd]), // 3 front-left-bottom
-        project([b.cx - hw, topY,  b.cz - hd]), // 4 back-left-top
-        project([b.cx + hw, topY,  b.cz - hd]), // 5 back-right-top
-        project([b.cx + hw, topY,  b.cz + hd]), // 6 front-right-top
-        project([b.cx - hw, topY,  b.cz + hd]), // 7 front-left-top
-      ];
+      ctx.save();
+      ctx.globalAlpha = state === "dim" ? 0.35 : 1;
+      ctx.shadowColor = pal.glow;
+      ctx.shadowBlur = state === "compare" || state === "swap" ? 18 : 10;
+      ctx.shadowOffsetY = 6;
+      const grad = ctx.createLinearGradient(x, y, x, y + barH);
+      grad.addColorStop(0, pal.top);
+      grad.addColorStop(1, pal.bot);
+      ctx.fillStyle = grad;
+      drawRoundedBar(x, y, barW, barH, 8);
+      ctx.fill();
+      ctx.restore();
 
-      // 绘制可见的侧面 + 顶面
-      const faces = [
-        { pts: [c[3], c[2], c[6], c[7]], fill: pal.front }, // front
-        { pts: [c[0], c[1], c[5], c[4]], fill: pal.front }, // back
-        { pts: [c[2], c[1], c[5], c[6]], fill: pal.side },  // right
-        { pts: [c[0], c[3], c[7], c[4]], fill: pal.side },  // left
-        { pts: [c[4], c[5], c[6], c[7]], fill: pal.top },   // top
-      ];
-      faces
-        .map((f) => ({ ...f, z: f.pts.reduce((s, p) => s + p.z, 0) / 4 }))
-        .sort((f1, f2) => f1.z - f2.z)
-        .slice(2) // 只画朝向镜头的 3 个面
-        .forEach((f) => drawFace(f.pts, f.fill, pal.edge));
-
-      // 柱体顶部悬浮数字标签
-      const lbl = project([b.cx, topY - 0.14, b.cz]);
-      ctx.font = "600 11px ui-monospace, SFMono-Regular, Menlo, monospace";
+      // 柱顶清晰数字
+      ctx.font = "700 12px ui-monospace, SFMono-Regular, Menlo, monospace";
       ctx.textAlign = "center";
-      ctx.fillStyle = b.state === "compare" || b.state === "swap" ? "#ffffff" : isLight ? "#1e293b" : "rgba(226, 232, 240, 0.85)";
-      ctx.fillText(String(b.val), lbl.x, lbl.y);
-    }
+      ctx.fillStyle =
+        state === "dim"
+          ? isLight ? "#94a3b8" : "#475569"
+          : isLight ? "#0f172a" : "#f8fafc";
+      ctx.fillText(String(val), x + barW / 2, y - 7);
+    });
   };
 
   const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;

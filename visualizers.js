@@ -166,16 +166,22 @@ function buildBubbleSortLab(options = {}) {
     cta.textContent = "初步看懂过程了，进入 3 步考官追问与填空 →";
     cta.addEventListener("click", () => {
       stopPlay();
-      const sortedCount = Math.max(1, i);
-      const maxVal = Math.max(...initialArr);
+      // 若学生提前点进入追问，先基于当前初始数组算出真实的第 1 趟归位结果，保证考官承接的数组与末尾最大值 100% 准确
+      const round1 = [...initialArr];
+      for (let k = 0; k < round1.length - 1; k++) {
+        if (round1[k] > round1[k + 1]) {
+          [round1[k], round1[k + 1]] = [round1[k + 1], round1[k]];
+        }
+      }
+      const settledArr = i >= 1 ? [...arr] : round1;
       onStartCoach({
         topicId: "bubble_sort",
         initialArray: [...initialArr],
-        finalArray: [...arr],
-        settledIndex: arr.length - 1,
-        settledValue: maxVal,
+        finalArray: settledArr,
+        settledIndex: settledArr.length - 1,
+        settledValue: settledArr[settledArr.length - 1],
         mistakes: 0,
-        passesObserved: sortedCount,
+        passesObserved: Math.max(1, i),
         comparisons: cmpCount,
         swaps: swpCount,
       });
@@ -932,11 +938,13 @@ export function createCodeFlowchartWidget(rawCode, suspectLineNo = null) {
 
 /* ==================== 8. 实验完成态快照卡片（考官接手时保留学生做出的结果，不再重出初始实验） ==================== */
 export function createBubbleResultSnapshot(snapshot) {
-  const { finalArray = [2, 5, 1, 8], settledIndex = 3, settledValue = 8, mistakes = 0 } = snapshot || {};
+  const { finalArray = [2, 5, 1, 8], settledIndex = 3, settledValue = 8 } = snapshot || {};
+  const n = finalArray.length;
+  const remainCount = Math.max(1, n - 1);
   const { wrap, stage, foot } = makeShell(
-    "纸质演算板 · 完成态快照",
-    `第 1 趟结果：a = [${finalArray.join(", ")}]`,
-    `最大值 ${settledValue} 已盖章归位末尾（${mistakes === 0 ? "全部一次答对" : `纠偏 ${mistakes} 次`}）`
+    "可视化完成态快照",
+    `当前数组：a = [${finalArray.join(", ")}]`,
+    `第 1 轮最大元素 ${settledValue} 已归位末尾 a[${settledIndex}]`
   );
 
   const boardWrap = document.createElement("div");
@@ -944,6 +952,7 @@ export function createBubbleResultSnapshot(snapshot) {
 
   const cardsRow = document.createElement("div");
   cardsRow.className = "calc-cards";
+  cardsRow.style.gridTemplateColumns = `repeat(${n}, minmax(0, 1fr))`;
   finalArray.forEach((val, idx) => {
     const col = document.createElement("div");
     col.className =
@@ -951,6 +960,10 @@ export function createBubbleResultSnapshot(snapshot) {
 
     const card = document.createElement("div");
     card.className = "calc-card";
+    if (n > 6) {
+      card.style.fontSize = "18px";
+      card.style.height = "52px";
+    }
     card.textContent = String(val);
 
     if (idx === settledIndex) {
@@ -971,10 +984,11 @@ export function createBubbleResultSnapshot(snapshot) {
 
   const bracketBar = document.createElement("div");
   bracketBar.className = "calc-brackets";
+  bracketBar.style.gridTemplateColumns = `repeat(${n}, minmax(0, 1fr))`;
   bracketBar.innerHTML =
-    `<div class="bracket-span span-3">` +
+    `<div class="bracket-span" style="grid-column: span ${remainCount}">` +
       `<div class="bracket-line"></div>` +
-      `<span class="bracket-label">下一趟只处理前 3 格</span>` +
+      `<span class="bracket-label">下一趟只处理前 ${remainCount} 格</span>` +
     `</div>` +
     `<div class="bracket-skip">` +
       `<div class="bracket-skip-line"></div>` +

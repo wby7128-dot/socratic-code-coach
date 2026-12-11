@@ -58,6 +58,13 @@ function isGibberishOrFiller(text) {
   return false;
 }
 
+// 识别「否认存在 Bug / 声称一切正常」的误判回答（防止「不会报错，程序一切正常」命中「报错」被判对）
+function claimsNoBug(text) {
+  return /(不会|没|没有|不|并非).{0,4}(报错|崩溃|异常|出错|越界|泄露|注入|死循环|清零|归零|问题|风险|隐患|故障)|一切正常|挺正常的?|很正常|没啥问题|没什么问题|正常返回|正常运行/.test(
+    text
+  );
+}
+
 // 通用矛盾/反事实否定短语检测（当步骤未指定专属 rejectPatterns 时辅助拦截明显错误主张）
 function hasContradictoryClaim(text) {
   return /(完全没有必要|根本不需要|随便返回\s*(true|false|0|1)|直接认为都对|不用管它|没必要处理)/i.test(
@@ -206,9 +213,13 @@ export class SocraticEngine {
         passed: false,
         evidenceAccepted: false,
         widget: p.widget || null,
-        stageLabel: `第 1 步 · 体检定位（${p.severity}）`,
+        findingProgress: { current: 1, total: report.findings.length },
+        stageLabel:
+          report.findings.length > 1
+            ? `第 1/${report.findings.length} 项 · 第 1 步 · 体检定位（${p.severity}）`
+            : `第 1 步 · 体检定位（${p.severity}）`,
         content: `收到你的代码！我已经用本地规则库逐行扫完了——**我不会直接替你把代码改好**，咱们一起把隐患揪出来。${report.extraNote}\n\n${p.step1Question}`,
-        followups: SAFE_ACTION_CHIPS,
+        followups: [],
       };
     }
 
@@ -233,18 +244,24 @@ export class SocraticEngine {
     const idx = this.codeReport.findingIndex || 0;
     const p = this.codeReport.findings[idx];
     const totalFindings = this.codeReport.findings.length;
+    const fp = { current: idx + 1, total: totalFindings };
+    const itemPrefix = totalFindings > 1 ? `第 ${idx + 1}/${totalFindings} 项 · ` : "";
 
     if (this.step === 1) {
-      const hit = !hasContradictoryClaim(text) && this.matchesAny(text, p.step1Keywords);
+      const deniedBug = claimsNoBug(text);
+      const hit = !deniedBug && !hasContradictoryClaim(text) && this.matchesAnyUnnegated(text, p.step1Keywords);
       if (!hit) {
         this.hintCount += 1;
         return {
           step: 1,
           passed: false,
           evidenceAccepted: false,
-          stageLabel: "🔍 第 1 步 · 证据还不够，再盯紧这一行",
-          content: `还没有踩中 **第 ${p.lineNo} 行** 真正的隐患点哦！再看一眼提示：\n\n> 💡 提示：${p.step1Hint}\n\n请明确告诉我：运行到这一行时，具体会发生什么错误或后果？`,
-          followups: SAFE_ACTION_CHIPS,
+          findingProgress: fp,
+          stageLabel: `${itemPrefix}第 1 步 · ${deniedBug ? "再代入极端输入测一次" : "证据还不够，再盯紧这一行"}`,
+          content: deniedBug
+            ? `先别急着下结论「一切正常」哦！很多作业代码用普通数据都能跑通，但一遇到极端输入就会翻车。\n\n> 💡 提示：${p.step1Hint}\n\n请重新把极端情况代入 **第 ${p.lineNo} 行** 算一遍：具体会发生什么后果？`
+            : `还没有踩中 **第 ${p.lineNo} 行** 真正的隐患点哦！再看一眼提示：\n\n> 💡 提示：${p.step1Hint}\n\n请明确告诉我：运行到这一行时，具体会发生什么错误或后果？`,
+          followups: [],
         };
       }
       this.codeReport.findingStates[idx].status = "explained";
@@ -255,23 +272,25 @@ export class SocraticEngine {
         step: 2,
         passed: false,
         evidenceAccepted: true,
-        stageLabel: "💡 第 2 步 · 自己想出修复方案",
+        findingProgress: fp,
+        stageLabel: `${itemPrefix}第 2 步 · 自己想出修复方案`,
         content: p.step2Question,
-        followups: SAFE_ACTION_CHIPS,
+        followups: [],
       };
     }
 
     if (this.step === 2) {
-      const hit = !hasContradictoryClaim(text) && this.matchesAny(text, p.step2Keywords);
+      const hit = !hasContradictoryClaim(text) && this.matchesAnyUnnegated(text, p.step2Keywords);
       if (!hit) {
         this.hintCount += 1;
         return {
           step: 2,
           passed: false,
           evidenceAccepted: false,
-          stageLabel: "💡 第 2 步 · 试着补全修复逻辑",
+          findingProgress: fp,
+          stageLabel: `${itemPrefix}第 2 步 · 试着补全修复逻辑`,
           content: `你的回答里还没有出现可落地的修复方式（还不能直接跳到下一步哦）。我把外面的架子搭好，请你写出最核心的空白处或修复思路：\n\n${p.step2Scaffold}`,
-          followups: SAFE_ACTION_CHIPS,
+          followups: [],
         };
       }
 
@@ -285,9 +304,10 @@ export class SocraticEngine {
         step: 3,
         passed: false,
         evidenceAccepted: true,
-        stageLabel: "🧪 第 3 步 · 设计测试用例验证当前修复",
+        findingProgress: fp,
+        stageLabel: `${itemPrefix}第 3 步 · 设计测试用例验证当前修复`,
         content: `${p.step3Question}\n\n---\n\n最后一步核验：假设你已经按刚才的思路修好了 **第 ${idx + 1} 处隐患**，答辩老师问你**「你会拿哪 2 组测试输入（1 组正常输入 + 1 组触发该隐患的极端/边界输入）来证明它真的修好了？」** 请写出具体输入和预期输出！`,
-        followups: ["💡 给一点设计测试用例的提示", "🧱 给我测试用例格式参考"],
+        followups: [],
       };
     }
 
@@ -302,9 +322,10 @@ export class SocraticEngine {
         step: 3,
         passed: false,
         evidenceAccepted: false,
-        stageLabel: "🧪 第 3 步 · 请写出具体测试输入与预期结果",
+        findingProgress: fp,
+        stageLabel: `${itemPrefix}第 3 步 · 请写出具体测试输入与预期结果`,
         content: `测试用例要包含**具体输入和预期输出**哦！例如：\n- 正常输入：传一组普通数据，预期返回什么？\n- 边界/极端输入：传刚才会触发问题的输入（如空列表 \`[]\`、\`0\` 或非法值），修好后预期返回什么？`,
-        followups: ["💡 给一点设计测试用例的提示"],
+        followups: [],
       };
     }
 
@@ -322,9 +343,11 @@ export class SocraticEngine {
         step: 1,
         passed: false,
         evidenceAccepted: true,
-        stageLabel: `✅ 第 ${idx + 1}/${totalFindings} 项已核验 · 继续排查第 ${idx + 2} 项`,
-        content: `第 ${idx + 1} 项隐患（${p.title}）已完成定位、修复推导与用例核验！\n\n当前代码中**仍有 ${remaining} 项待处理隐患**（全部核验后才亮 🟢 绿灯），我们继续第 ${idx + 2} 项：\n\n${nextFinding.step1Question}`,
-        followups: SAFE_ACTION_CHIPS,
+        widget: nextFinding.widget || null,
+        findingProgress: { current: idx + 2, total: totalFindings },
+        stageLabel: `第 ${idx + 2}/${totalFindings} 项 · 第 1 步 · 排查下一处隐患`,
+        content: `第 ${idx + 1} 项隐患（${p.title}）已完成定位、修复推导与用例核验！\n\n当前代码中**仍有 ${remaining} 项待处理隐患**（全部核验后才亮绿灯），我们继续第 ${idx + 2} 项：\n\n${nextFinding.step1Question}`,
+        followups: [],
       };
     }
 
@@ -333,8 +356,9 @@ export class SocraticEngine {
       step: 4,
       passed: true,
       evidenceAccepted: true,
-      stageLabel: `🟢 通关绿灯 · 全部 ${totalFindings} 项规则检测隐患已核验`,
-      content: `测试方案非常扎实！这份代码里由本地规则库检出的 **全部 ${totalFindings} 项隐患**，均已由你独立走完「定位 → 修复推导 → 用例验证」闭环。\n\n🟢 **恭喜完成本次代码体检闯关！** 建议立刻回到编辑器改完代码并实际跑通你刚才设计的测试用例。`,
+      findingProgress: { current: totalFindings, total: totalFindings },
+      stageLabel: `通关绿灯 · 全部 ${totalFindings} 项规则检测隐患已核验`,
+      content: `测试方案非常扎实！这份代码里由本地规则库检出的 **全部 ${totalFindings} 项隐患**，均已由你独立走完「定位 → 修复推导 → 用例验证」闭环。\n\n**恭喜完成本次代码体检闯关！** 建议立刻回到编辑器改完代码并实际跑通你刚才设计的测试用例。`,
       followups: ["继续粘贴下一段代码体检", "挑战一道经典题：两数之和"],
     };
   }
@@ -764,6 +788,24 @@ export class SocraticEngine {
   matchesAny(text, keywords = []) {
     const lower = text.toLowerCase();
     return keywords.some((kw) => lower.includes(String(kw).toLowerCase()));
+  }
+
+  /**
+   * 否定敏感匹配：若命中关键词紧跟在「不会/没/没有/不/并非」之后（如「不会报错」），则视为否定而非命中
+   */
+  matchesAnyUnnegated(text, keywords = []) {
+    const lower = text.toLowerCase();
+    const negPrefixRe = /(不会|没有|没|并非|不会出现|不会发生|不)\s*$/;
+    return keywords.some((kw) => {
+      const needle = String(kw).toLowerCase();
+      let pos = lower.indexOf(needle);
+      while (pos !== -1) {
+        const before = lower.slice(Math.max(0, pos - 6), pos);
+        if (!negPrefixRe.test(before)) return true;
+        pos = lower.indexOf(needle, pos + needle.length);
+      }
+      return false;
+    });
   }
 
   clip(str, max) {

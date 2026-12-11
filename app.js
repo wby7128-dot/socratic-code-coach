@@ -384,7 +384,7 @@ els.settingsForm.addEventListener("submit", (e) => {
 });
 
 /* ==================== 3 步闯关进度灯 ==================== */
-function updateProgress(step, passed) {
+function updateProgress(step, passed, findingProgress = null) {
   if (!step || step <= 0) {
     els.progressPill.hidden = true;
     return;
@@ -405,7 +405,13 @@ function updateProgress(step, passed) {
       dot.textContent = String(n);
     }
   });
-  els.progressText.textContent = passed === true ? "已通关" : `第 ${step}/3 步`;
+  if (passed === true) {
+    els.progressText.textContent = "已通关";
+  } else if (findingProgress && findingProgress.total > 1) {
+    els.progressText.textContent = `第 ${findingProgress.current}/${findingProgress.total} 项 · 第 ${step}/3 步`;
+  } else {
+    els.progressText.textContent = `第 ${step}/3 步`;
+  }
 }
 
 /* ==================== 输入框自适应 ==================== */
@@ -814,9 +820,8 @@ async function runCloudApiTurn(userText, isSubstantiveAttempt) {
     const stageLabel = allowPass
       ? meta?.stageLabel || "通关绿灯 · 独立推导完成"
       : meta?.stageLabel || `阿里云百炼（${model}）第 ${step} 步`;
-    const followups = allowPass
-      ? []
-      : ["给我一点提示", "换一个更小的例子带我推", "给我带空白的填空框架"];
+    // 引导进行中统一使用底部单排快捷操作条，避免消息内再渲染第二排重复按钮遮挡正文
+    const followups = [];
     const resolvedWidget =
       meta?.widget || (step === 1 && !isSubstantiveAttempt ? inferWidgetForFirstTurn(userText) : null);
 
@@ -930,12 +935,14 @@ function runLocalTurn(userText) {
     bubble.classList.remove("streaming");
     bubble.innerHTML = renderCoachHtml(shown, result.passed === true);
     if (result.widget) mountConceptLab(body, result.widget);
-    attachToolsAndFollowups(body, fullText, result.passed === true ? [] : result.followups);
+    // 引导进行中只保留底部单排动作条，不重复渲染消息内快捷按钮
+    const chips = result.step === 0 ? result.followups : [];
+    attachToolsAndFollowups(body, fullText, chips);
     if (result.passed === true) {
       els.quickActions.hidden = true;
       appendReflectionCard(body);
     }
-    updateProgress(result.step, result.passed === true);
+    updateProgress(result.step, result.passed === true, result.findingProgress || null);
 
     learningSession.messages.push({
       role: "assistant",
@@ -943,7 +950,7 @@ function runLocalTurn(userText) {
       stageLabel: result.stageLabel,
       passed: result.passed === true,
       widget: result.widget || null,
-      followups: result.passed === true ? [] : result.followups,
+      followups: chips,
     });
     persistCurrentSession();
 

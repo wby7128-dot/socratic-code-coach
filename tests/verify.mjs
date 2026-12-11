@@ -102,4 +102,26 @@ import { ALLOWED_MODEL_IDS } from "../socratic-prompt.js";
   assert.equal(ALLOWED_MODEL_IDS.has("expensive-random-model"), false);
 }
 
-console.log("✅ 全部 7 项回归测试通过！");
+// 8. 否定句假阳性拦截（"不会报错吧，看着挺正常的" 绝不能推进！）
+{
+  const e = new SocraticEngine();
+  const twoBugCode = `def calc_average(scores):\n    for s in scores:\n        total = 0\n        total += s\n    return total / len(scores)`;
+  const r0 = e.reply(twoBugCode);
+  assert.equal(r0.step, 1);
+  assert.deepEqual(r0.findingProgress, { current: 1, total: 2 }, "多 Bug 首轮应带第 1/2 项进度");
+  const fakeOk = e.reply("不会报错吧，看着挺正常的");
+  assert.equal(fakeOk.step, 1, "声称不会报错绝不能推进");
+  assert.equal(fakeOk.evidenceAccepted, false);
+  const fakeOk2 = e.reply("程序一切正常，没有问题");
+  assert.equal(fakeOk2.step, 1, "声称一切正常绝不能推进");
+}
+
+// 9. Markdown 表格渲染（不变成一串竖线纯文本）
+{
+  const html = renderMarkdown("| 输入 | 预期 |\n| --- | --- |\n| [] | 0 |");
+  assert.ok(html.includes('<table class="md-table">'), "应渲染为 HTML table");
+  assert.ok(html.includes("<th>输入</th>"), "应包含表头单元格");
+  assert.ok(html.includes("<td>[]</td>"), "应包含数据单元格");
+}
+
+console.log("✅ 全部 9 项回归测试通过！");

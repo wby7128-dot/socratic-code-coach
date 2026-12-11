@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>启思小答 · 下滑掉落编程名词加载动画预览</title>
+  <title>启思小答 · 黑白反差物理堆叠加载动画预览</title>
   <link rel="icon" type="image/svg+xml" href="logo.svg">
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -15,7 +15,6 @@
       overflow: hidden;
     }
 
-    /* 底层模拟真实启思小答明亮首页（用来观察加载页退场时的自然衔接） */
     .home-preview {
       min-height: 100vh;
       display: flex;
@@ -81,30 +80,29 @@
     .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(37, 99, 235, 0.14); }
     .btn.primary { background: #0f172a; border-color: #0f172a; color: #ffffff; }
 
-    /* ==================== 加载页面主层（从上往下滑落 + 专业名词自然掉落） ==================== */
+    /* ==================== 加载页面主层（纯白底 + 高反差纯黑特大/大/中/小物理堆叠词块） ==================== */
     .loader-screen {
       position: fixed;
       inset: 0;
       z-index: 100;
-      background: linear-gradient(180deg, #ffffff 0%, #f5f7fb 100%);
+      background: #f8fafc;
       overflow: hidden;
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
-      transition: transform 0.65s cubic-bezier(0.76, 0, 0.24, 1), opacity 0.45s ease;
+      justify-content: flex-start;
+      padding-top: clamp(92px, 16vh, 150px);
+      transition: transform 0.68s cubic-bezier(0.76, 0, 0.24, 1), opacity 0.45s ease;
     }
 
     .loader-screen.slide-out {
       transform: translateY(-100%);
-      opacity: 0.92;
       pointer-events: none;
     }
 
-    /* 顶部灵动岛胶囊（还原参考视频顶栏从上往下滑入） */
     .dynamic-island {
       position: absolute;
-      top: 22px;
+      top: 20px;
       left: 50%;
       transform: translate(-50%, -90px) scale(0.86);
       z-index: 10;
@@ -113,13 +111,13 @@
       gap: 10px;
       padding: 8px 18px;
       border-radius: 999px;
-      background: #111318;
-      color: #f8fafc;
+      background: #0b0d12;
+      color: #ffffff;
       font-size: 13px;
       font-weight: 600;
-      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.18);
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.22);
       opacity: 0;
-      transition: transform 0.68s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.45s ease;
+      transition: transform 0.65s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.4s ease;
     }
 
     .loader-screen.play .dynamic-island {
@@ -145,7 +143,6 @@
       border-left: 1px solid rgba(255, 255, 255, 0.14);
     }
 
-    /* 物理重力自然掉落的编程专业名词 Canvas 层 */
     #fall-canvas {
       position: absolute;
       inset: 0;
@@ -155,26 +152,25 @@
       pointer-events: none;
     }
 
-    /* 居中大标题卡片（复刻视频：先白底清字下滑出现，随后深色大胶囊平滑展开） */
     .center-pill {
       position: relative;
       z-index: 6;
-      padding: 36px 56px;
+      padding: 28px 48px;
       border-radius: 999px;
       text-align: center;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       transform: translateY(-48px);
       opacity: 0;
       background: transparent;
       transition:
-        transform 0.72s cubic-bezier(0.16, 1, 0.3, 1),
-        opacity 0.55s ease,
-        background 0.52s cubic-bezier(0.16, 1, 0.3, 1),
-        box-shadow 0.52s ease,
-        padding 0.52s cubic-bezier(0.16, 1, 0.3, 1);
+        transform 0.68s cubic-bezier(0.16, 1, 0.3, 1),
+        opacity 0.5s ease,
+        background 0.48s cubic-bezier(0.16, 1, 0.3, 1),
+        box-shadow 0.48s ease,
+        padding 0.48s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
     .loader-screen.play .center-pill {
@@ -183,9 +179,9 @@
     }
 
     .loader-screen.morph .center-pill {
-      background: #13151a;
-      padding: 40px 72px;
-      box-shadow: 0 28px 72px rgba(15, 23, 42, 0.28);
+      background: #0d0f14;
+      padding: 32px 64px;
+      box-shadow: 0 24px 64px rgba(15, 23, 42, 0.28);
     }
 
     .center-kicker {
@@ -193,27 +189,25 @@
       font-size: 11px;
       letter-spacing: 0.24em;
       color: #64748b;
-      transition: color 0.45s ease;
+      transition: color 0.4s ease;
     }
-
     .loader-screen.morph .center-kicker { color: #94a3b8; }
 
     .center-title {
       display: inline-flex;
       align-items: center;
       gap: 12px;
-      font-size: clamp(32px, 5.5vw, 54px);
-      font-weight: 800;
+      font-size: clamp(30px, 5.2vw, 52px);
+      font-weight: 850;
       letter-spacing: -0.03em;
-      color: #0f172a;
-      transition: color 0.45s ease;
+      color: #0b0d12;
+      transition: color 0.4s ease;
     }
-
     .loader-screen.morph .center-title { color: #ffffff; }
 
     .center-title img {
-      width: 46px;
-      height: 46px;
+      width: 44px;
+      height: 44px;
       border-radius: 13px;
       box-shadow: 0 8px 24px rgba(37, 99, 235, 0.26);
     }
@@ -221,54 +215,58 @@
     .center-sub {
       font-size: 14px;
       color: #475569;
-      transition: color 0.45s ease;
+      transition: color 0.4s ease;
     }
-
     .loader-screen.morph .center-sub { color: #cbd5e1; }
 
-    .skip-btn {
+    .loader-actions {
       position: fixed;
       right: 20px;
       bottom: 20px;
       z-index: 12;
-      padding: 6px 14px;
+      display: flex;
+      gap: 8px;
+    }
+
+    .skip-btn {
+      padding: 7px 14px;
       border-radius: 999px;
-      border: 1px solid rgba(15, 23, 42, 0.14);
-      background: rgba(255, 255, 255, 0.86);
-      color: #475569;
+      border: 1px solid rgba(15, 23, 42, 0.18);
+      background: rgba(255, 255, 255, 0.92);
+      color: #0f172a;
       font-size: 12px;
+      font-weight: 600;
       cursor: pointer;
       backdrop-filter: blur(8px);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.1);
     }
-    .skip-btn:hover { color: #0f172a; border-color: rgba(15, 23, 42, 0.3); }
+    .skip-btn:hover { background: #0f172a; color: #ffffff; }
 
     @media (max-width: 600px) {
       .island-nav { display: none; }
-      .center-pill { padding: 26px 28px; }
-      .loader-screen.morph .center-pill { padding: 30px 36px; }
+      .center-pill { padding: 20px 24px; }
+      .loader-screen.morph .center-pill { padding: 24px 32px; }
     }
   </style>
 </head>
 <body>
-  <!-- 底层预览区 -->
   <main class="home-preview">
     <img src="logo.svg" width="52" height="52" style="border-radius:14px;" alt="启思小答">
-    <h2>加载动画播放完成！</h2>
-    <p>刚刚看到的是「顶部灵动岛下滑 + 大小不一编程专业名词自然重力掉落 + 居中大胶囊变形揭幕」效果。</p>
+    <h2>黑白反差物理堆叠加载页预览完成！</h2>
+    <p>特大号 / 大号 / 中号 / 小号纯黑编程名词掉下来后带真实重力弹跳并停在屏幕底部堆叠，绝不掉出画面。</p>
     <div class="ctrl-row">
-      <button type="button" class="btn primary" onclick="startDemo(1)">↻ 再看一遍（标准 2.1秒）</button>
-      <button type="button" class="btn" onclick="startDemo(0.65)">慢放看细节</button>
+      <button type="button" class="btn primary" onclick="startDemo(false)">↻ 再看一遍（2.8秒自动进首页）</button>
+      <button type="button" class="btn" onclick="startDemo(true)">停在堆叠画面慢慢看</button>
       <a class="btn" href="./">← 返回启思小答首页</a>
     </div>
   </main>
 
-  <!-- 加载动画层 -->
   <div id="loader" class="loader-screen">
     <div class="dynamic-island">
       <img src="logo.svg" width="18" height="18" style="border-radius:5px;" alt="">
       <span>启思小答</span>
       <span class="island-dot"></span>
-      <span class="island-nav">Python · C++ · 算法 · 实战</span>
+      <span class="island-nav">Python · C++ · Java · 算法</span>
     </div>
 
     <canvas id="fall-canvas"></canvas>
@@ -282,7 +280,10 @@
       <div class="center-sub">不替你写作业 · 一步步把代码想明白</div>
     </div>
 
-    <button id="skip-btn" class="skip-btn" type="button">跳过</button>
+    <div class="loader-actions">
+      <button id="replay-inline" class="skip-btn" type="button">↻ 重掉一次</button>
+      <button id="skip-btn" class="skip-btn" type="button">进入首页 →</button>
+    </div>
   </div>
 
   <script>
@@ -290,31 +291,34 @@
     const canvas = document.getElementById("fall-canvas");
     const ctx = canvas.getContext("2d");
     const skipBtn = document.getElementById("skip-btn");
+    const replayInline = document.getElementById("replay-inline");
 
-    // 大小不一的计算机与编程专业名词池
+    // 纯白底上的高反差纯黑/深墨胶囊 + 特大号 / 大号 / 中号 / 小号明显层级！
     const TERMS = [
-      { text: "Python",      size: 22, bg: "rgba(37, 99, 235, 0.12)",  fg: "#1d4ed8", bd: "rgba(37, 99, 235, 0.28)" },
-      { text: "C++",         size: 24, bg: "rgba(99, 102, 241, 0.12)", fg: "#4338ca", bd: "rgba(99, 102, 241, 0.28)" },
-      { text: "Java",        size: 19, bg: "rgba(245, 158, 11, 0.13)", fg: "#b45309", bd: "rgba(245, 158, 11, 0.30)" },
-      { text: "Algorithm",   size: 16, bg: "rgba(16, 185, 129, 0.12)", fg: "#047857", bd: "rgba(16, 185, 129, 0.28)" },
-      { text: "O(log n)",    size: 15, bg: "rgba(236, 72, 153, 0.11)", fg: "#be185d", bd: "rgba(236, 72, 153, 0.26)" },
-      { text: "Rust",        size: 18, bg: "rgba(234, 88, 12, 0.12)",  fg: "#c2410c", bd: "rgba(234, 88, 12, 0.28)" },
-      { text: "JavaScript",  size: 15, bg: "rgba(234, 179, 8, 0.14)",  fg: "#a16207", bd: "rgba(234, 179, 8, 0.32)" },
-      { text: "Go",          size: 21, bg: "rgba(6, 182, 212, 0.12)",  fg: "#0e7490", bd: "rgba(6, 182, 212, 0.28)" },
-      { text: "SQL",         size: 17, bg: "rgba(15, 23, 42, 0.08)",   fg: "#334155", bd: "rgba(15, 23, 42, 0.16)" },
-      { text: "Binary Search", size: 13, bg: "rgba(59, 130, 246, 0.10)", fg: "#2563eb", bd: "rgba(59, 130, 246, 0.22)" },
-      { text: "Bubble Sort", size: 14, bg: "rgba(16, 185, 129, 0.10)", fg: "#059669", bd: "rgba(16, 185, 129, 0.22)" },
-      { text: "Recursion",   size: 12, bg: "rgba(139, 92, 246, 0.10)", fg: "#6d28d9", bd: "rgba(139, 92, 246, 0.22)" },
-      { text: "Pointer *",   size: 14, bg: "rgba(244, 63, 94, 0.10)",  fg: "#e11d48", bd: "rgba(244, 63, 94, 0.24)" },
-      { text: "HashMap",     size: 13, bg: "rgba(15, 23, 42, 0.07)",   fg: "#475569", bd: "rgba(15, 23, 42, 0.15)" },
-      { text: "DP",          size: 20, bg: "rgba(99, 102, 241, 0.12)", fg: "#4f46e5", bd: "rgba(99, 102, 241, 0.26)" },
-      { text: "DFS / BFS",   size: 12, bg: "rgba(6, 182, 212, 0.10)",  fg: "#0891b2", bd: "rgba(6, 182, 212, 0.22)" },
-      { text: "TypeScript",  size: 13, bg: "rgba(37, 99, 235, 0.10)",  fg: "#1d4ed8", bd: "rgba(37, 99, 235, 0.22)" },
-      { text: "Stack",       size: 15, bg: "rgba(15, 23, 42, 0.06)",   fg: "#334155", bd: "rgba(15, 23, 42, 0.14)" },
-      { text: "Linux",       size: 12, bg: "rgba(245, 158, 11, 0.10)", fg: "#b45309", bd: "rgba(245, 158, 11, 0.22)" },
-      { text: "Git",         size: 16, bg: "rgba(239, 68, 68, 0.10)",  fg: "#dc2626", bd: "rgba(239, 68, 68, 0.24)" },
-      { text: "Tree",        size: 11, bg: "rgba(16, 185, 129, 0.10)", fg: "#059669", bd: "rgba(16, 185, 129, 0.20)" },
-      { text: "Compiler",    size: 12, bg: "rgba(100, 116, 139, 0.10)", fg: "#475569", bd: "rgba(100, 116, 139, 0.22)" },
+      // 特大号 (XL)
+      { text: "Python",        size: 38, bg: "#0b0d12", fg: "#ffffff" },
+      { text: "C++",           size: 42, bg: "#111827", fg: "#ffffff" },
+      { text: "Algorithm",     size: 34, bg: "#0f172a", fg: "#ffffff" },
+      // 大号 (L)
+      { text: "Java",          size: 28, bg: "#18181b", fg: "#ffffff" },
+      { text: "O(log n)",      size: 26, bg: "#1e293b", fg: "#ffffff" },
+      { text: "Rust",          size: 28, bg: "#0b0d12", fg: "#ffffff" },
+      { text: "Go",            size: 30, bg: "#111318", fg: "#ffffff" },
+      { text: "DP",            size: 27, bg: "#0f172a", fg: "#ffffff" },
+      // 中号 (M)
+      { text: "JavaScript",    size: 20, bg: "#18181b", fg: "#f8fafc" },
+      { text: "Binary Search", size: 19, bg: "#0f172a", fg: "#f8fafc" },
+      { text: "Bubble Sort",   size: 20, bg: "#111827", fg: "#f8fafc" },
+      { text: "SQL",           size: 22, bg: "#0b0d12", fg: "#ffffff" },
+      { text: "Pointer *",     size: 19, bg: "#1e293b", fg: "#f8fafc" },
+      { text: "Recursion",     size: 18, bg: "#18181b", fg: "#f8fafc" },
+      // 小号 (S)
+      { text: "HashMap",       size: 14, bg: "#27272a", fg: "#f1f5f9" },
+      { text: "DFS / BFS",     size: 14, bg: "#1f2937", fg: "#f1f5f9" },
+      { text: "Linux",         size: 15, bg: "#111827", fg: "#f1f5f9" },
+      { text: "Git",           size: 16, bg: "#0b0d12", fg: "#ffffff" },
+      { text: "Stack",         size: 14, bg: "#1e293b", fg: "#f1f5f9" },
+      { text: "Tree",          size: 14, bg: "#27272a", fg: "#f1f5f9" },
     ];
 
     let rafId = null;
@@ -334,6 +338,7 @@
     }
 
     skipBtn.onclick = finishDemo;
+    replayInline.onclick = () => startDemo(true);
 
     function roundRect(x, y, w, h, r) {
       ctx.beginPath();
@@ -349,7 +354,7 @@
       ctx.closePath();
     }
 
-    function startDemo(speed = 1) {
+    function startDemo(stayOnPile = false) {
       clearAll();
       document.body.classList.remove("revealed");
       loader.classList.remove("slide-out", "play", "morph");
@@ -362,71 +367,145 @@
       canvas.height = h * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      // 生成大小不一、带物理重力、初始错落高度与微旋转的专业名词胶囊
-      const items = TERMS.map((t, idx) => {
-        ctx.font = `650 ${t.size}px ui-monospace, SFMono-Regular, Menlo, monospace`;
+      // 根据屏幕宽度自适应缩放字号（手机上不溢出）
+      const scale = w < 520 ? 0.62 : w < 900 ? 0.82 : 1;
+
+      // 生成物理胶囊实体：按错落高度依次从顶部掉下，在底部弹跳并相互碰撞堆叠停住！
+      const bodies = TERMS.map((t, idx) => {
+        const fs = Math.round(t.size * scale);
+        ctx.font = `800 ${fs}px -apple-system, BlinkMacSystemFont, "Segoe UI", ui-monospace, sans-serif`;
         const tw = ctx.measureText(t.text).width;
-        const padX = t.size * 0.72;
-        const padY = t.size * 0.42;
-        const boxW = tw + padX * 2;
-        const boxH = t.size + padY * 2;
-        // 尽量分布在左右两侧与全屏，避免全部死挡中间标题
-        const lane = (idx + 0.5) / TERMS.length;
-        const jitter = (Math.random() - 0.5) * (w * 0.14);
-        const x = Math.max(boxW / 2 + 16, Math.min(w - boxW / 2 - 16, lane * w + jitter));
-        const depth = t.size >= 18 ? 1 : t.size >= 14 ? 0.78 : 0.56;
+        const padX = fs * 0.62;
+        const padY = fs * 0.34;
+        const bw = tw + padX * 2;
+        const bh = fs + padY * 2;
+        const margin = 16;
+        const colX = margin + bw / 2 + Math.random() * Math.max(20, w - bw - margin * 2);
         return {
           ...t,
-          boxW,
-          boxH,
-          x,
-          y: -40 - Math.random() * 260 - idx * 14,
-          vx: (Math.random() - 0.5) * 0.8,
-          vy: (2.2 + Math.random() * 2.6) * depth * speed,
-          gravity: (0.22 + depth * 0.16) * speed * speed,
-          rot: (Math.random() - 0.5) * 0.32,
-          vrot: (Math.random() - 0.5) * 0.014 * speed,
-          alpha: depth === 1 ? 0.96 : depth === 0.78 ? 0.76 : 0.52,
+          fs,
+          bw,
+          bh,
+          x: colX,
+          y: -bh - 20 - idx * 42 - Math.random() * 55,
+          vx: (Math.random() - 0.5) * 2.2,
+          vy: 1.5 + Math.random() * 2,
+          rot: (Math.random() - 0.5) * 0.24,
+          targetRot: (Math.random() - 0.5) * 0.16,
+          mass: (bw * bh) / 4000,
         };
       });
 
       requestAnimationFrame(() => loader.classList.add("play"));
-      timers.push(setTimeout(() => loader.classList.add("morph"), Math.round(1050 / speed)));
-      timers.push(setTimeout(finishDemo, Math.round(2150 / speed)));
+      timers.push(setTimeout(() => loader.classList.add("morph"), 1250));
+      if (!stayOnPile) {
+        timers.push(setTimeout(finishDemo, 2850));
+      }
 
-      const tick = () => {
+      const floorY = h - 18;
+      const gravity = 0.68;
+
+      const stepPhysics = () => {
+        // 1) 重力与墙面/地面碰撞
+        for (const b of bodies) {
+          b.vy += gravity;
+          b.x += b.vx;
+          b.y += b.vy;
+          b.vx *= 0.985;
+          b.rot += (b.targetRot - b.rot) * 0.06;
+
+          const halfW = b.bw / 2;
+          const halfH = b.bh / 2;
+
+          if (b.x - halfW < 10) {
+            b.x = 10 + halfW;
+            b.vx = Math.abs(b.vx) * 0.45;
+          } else if (b.x + halfW > w - 10) {
+            b.x = w - 10 - halfW;
+            b.vx = -Math.abs(b.vx) * 0.45;
+          }
+
+          if (b.y + halfH > floorY) {
+            b.y = floorY - halfH;
+            if (Math.abs(b.vy) > 1.4) {
+              b.vy = -b.vy * 0.26;
+              b.vx *= 0.82;
+            } else {
+              b.vy = 0;
+              b.vx *= 0.72;
+            }
+          }
+        }
+
+        // 2) 胶囊之间简易刚体分离迭代，让词块自然堆叠停在画面底部！
+        for (let iter = 0; iter < 3; iter++) {
+          for (let i = 0; i < bodies.length; i++) {
+            for (let j = i + 1; j < bodies.length; j++) {
+              const a = bodies[i];
+              const b = bodies[j];
+              const dx = b.x - a.x;
+              const dy = b.y - a.y;
+              const overlapX = (a.bw + b.bw) / 2 - Math.abs(dx);
+              const overlapY = (a.bh + b.bh) / 2 - Math.abs(dy);
+              if (overlapX > 0 && overlapY > 0) {
+                if (overlapY < overlapX) {
+                  const sign = dy >= 0 ? 1 : -1;
+                  const push = overlapY * 0.5;
+                  a.y -= sign * push;
+                  b.y += sign * push;
+                  if (sign > 0 && a.vy > 0) a.vy *= 0.22;
+                  if (sign < 0 && b.vy > 0) b.vy *= 0.22;
+                } else {
+                  const sign = dx >= 0 ? 1 : -1;
+                  const push = overlapX * 0.45;
+                  a.x -= sign * push;
+                  b.x += sign * push;
+                  a.vx -= sign * 0.18;
+                  b.vx += sign * 0.18;
+                }
+              }
+            }
+          }
+        }
+      };
+
+      const render = () => {
+        stepPhysics();
         ctx.clearRect(0, 0, w, h);
-        for (const it of items) {
-          it.vy += it.gravity;
-          it.y += it.vy;
-          it.x += it.vx;
-          it.rot += it.vrot;
 
+        for (const b of bodies) {
           ctx.save();
-          ctx.globalAlpha = it.alpha;
-          ctx.translate(it.x, it.y);
-          ctx.rotate(it.rot);
+          ctx.translate(b.x, b.y);
+          ctx.rotate(b.rot);
 
-          ctx.fillStyle = it.bg;
-          ctx.strokeStyle = it.bd;
-          ctx.lineWidth = 1.2;
-          roundRect(-it.boxW / 2, -it.boxH / 2, it.boxW, it.boxH, it.boxH / 2);
+          ctx.shadowColor = "rgba(15, 23, 42, 0.18)";
+          ctx.shadowBlur = 14;
+          ctx.shadowOffsetY = 6;
+          ctx.fillStyle = b.bg;
+          roundRect(-b.bw / 2, -b.bh / 2, b.bw, b.bh, b.bh / 2);
           ctx.fill();
+
+          ctx.shadowColor = "transparent";
+          ctx.strokeStyle = "rgba(255, 255, 255, 0.12)";
+          ctx.lineWidth = 1;
           ctx.stroke();
 
-          ctx.font = `650 ${it.size}px ui-monospace, SFMono-Regular, Menlo, monospace`;
-          ctx.fillStyle = it.fg;
+          ctx.font = `800 ${b.fs}px -apple-system, BlinkMacSystemFont, "Segoe UI", ui-monospace, sans-serif`;
+          ctx.fillStyle = b.fg;
           ctx.textAlign = "center";
           ctx.textBaseline = "middle";
-          ctx.fillText(it.text, 0, 1);
+          ctx.fillText(b.text, 0, 1);
           ctx.restore();
         }
-        rafId = requestAnimationFrame(tick);
+
+        rafId = requestAnimationFrame(render);
       };
-      rafId = requestAnimationFrame(tick);
+
+      rafId = requestAnimationFrame(render);
     }
 
-    startDemo(1);
+    // 默认停在堆叠画面让你仔细看效果，点右下角「进入首页 →」或重掉一次随时测试
+    startDemo(true);
   </script>
 </body>
 </html>

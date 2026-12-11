@@ -95,6 +95,7 @@ export function analyzeCodeForSocratic(rawText) {
     if (isSqlConcat) {
       findings.push({
         id: "sql_injection",
+        widget: "sql_injection",
         severity: "高危安全隐患",
         lineNo: idx + 1,
         lineText: line.trim(),
@@ -143,6 +144,7 @@ export function analyzeCodeForSocratic(rawText) {
       if (!hasTerminatingGuard) {
         findings.push({
           id: "zero_division",
+          widget: "zero_division",
           severity: "运行时崩溃 Bug",
           lineNo: idx + 1,
           lineText: line.trim(),

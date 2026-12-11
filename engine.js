@@ -205,7 +205,8 @@ export class SocraticEngine {
         step: 1,
         passed: false,
         evidenceAccepted: false,
-        stageLabel: `🔍 第 1 步 · 体检定位（${p.severity}）`,
+        widget: p.widget || null,
+        stageLabel: `第 1 步 · 体检定位（${p.severity}）`,
         content: `收到你的代码！我已经用本地规则库逐行扫完了——**我不会直接替你把代码改好**，咱们一起把隐患揪出来。${report.extraNote}\n\n${p.step1Question}`,
         followups: SAFE_ACTION_CHIPS,
       };
@@ -447,6 +448,7 @@ export class SocraticEngine {
       step: 1,
       passed: false,
       evidenceAccepted: false,
+      widget: s1.widget || null,
       stageLabel: s1.stageLabel,
       content: `好题！我们来攻克 **「${topic.title}」**——老规矩，**我不直接丢给你完整代码**，分 3 小步带你亲自推导出来。\n\n${s1.prompt}`,
       followups: s1.followups,

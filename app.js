@@ -1,15 +1,33 @@
 import { SocraticEngine } from "./engine.js";
 import { looksLikeCode } from "./analyzer.js";
 import { renderMarkdown } from "./markdown.js";
+import { ALLOWED_WIDGETS, createConceptWidget } from "./visualizers.js";
 
 const localEngine = new SocraticEngine();
 
 const STARTER_PROMPTS = {
+  topic_bubble: "教我一步步理解并写出冒泡排序",
   bug_avg: `帮我看看这段求平均分的 Python 代码哪里有问题？\n\n\`\`\`python\ndef calc_average(scores):\n    for s in scores:\n        total = 0\n        total += s\n    return total / len(scores)\n\`\`\``,
   security_login: `这段登录校验代码能直接交作业吗？有什么隐患？\n\n\`\`\`python\nADMIN_PASSWORD = "admin123456"\n\ndef login(cursor, username, password):\n    sql = "SELECT * FROM users WHERE username = '" + username + "' AND password = '" + password + "'"\n    cursor.execute(sql)\n    return cursor.fetchone()\n\`\`\``,
   topic_palindrome: "怎么用 Python 判断一个字符串是不是回文？不知道从哪下手，一步步引导我吧。",
   topic_fib: "AI 帮我生成了斐波那契递归代码，但我怕答辩一问三不知，你能像老师一样一步步考考我吗？",
 };
+
+function inferWidgetForFirstTurn(text) {
+  if (/冒泡|bubble\s*sort/i.test(text)) return "bubble_sort";
+  if (/二分|折半|binary\s*search/i.test(text)) return "binary_search";
+  if (/回文|palindrome/i.test(text)) return "palindrome";
+  if (/斐波那契|fibonacci|递归/i.test(text)) return "fibonacci";
+  if (/SELECT\b[\s\S]*(\+|f["'])|SQL\s*注入/i.test(text)) return "sql_injection";
+  if (/\/\s*len\(|除零|ZeroDivision/i.test(text)) return "zero_division";
+  return null;
+}
+
+function mountConceptLab(body, widgetId) {
+  if (!widgetId || !ALLOWED_WIDGETS.has(widgetId)) return;
+  const widgetEl = createConceptWidget(widgetId);
+  if (widgetEl) body.appendChild(widgetEl);
+}
 
 // 安全原则：localStorage 仅存主题、偏好与学习记录，绝不保存任何 API Key 或口令！
 const STORAGE_KEYS = {
@@ -166,8 +184,8 @@ function renderHistorySidebar() {
     meta.className = "history-meta" + (item.passed ? " passed" : "");
     meta.textContent = item.passed
       ? item.reflection
-        ? "🟢 已通关 · 已写复盘"
-        : "🟢 已独立通关"
+        ? "已通关 · 已写复盘"
+        : "已独立通关"
       : `已探索 ${Math.max(1, item.step || 1)} / 3 步`;
 
     const delBtn = document.createElement("button");
@@ -238,6 +256,7 @@ function openSavedSession(item) {
       const { body, bubble } = createAssistantRow(m.stageLabel, m.passed === true);
       bubble.classList.remove("streaming");
       bubble.innerHTML = renderCoachHtml(m.content, m.passed === true);
+      if (m.widget) mountConceptLab(body, m.widget);
       attachToolsAndFollowups(body, m.content, isLast ? m.followups || [] : []);
       if (isLast && m.passed === true) {
         appendReflectionCard(body);
@@ -429,7 +448,7 @@ function renderCoachHtml(markdownText, passed) {
       return (
         renderMarkdown(lead) +
         `<div class="question-callout">` +
-          `<div class="question-callout-label">📌 这一步请你思考</div>` +
+          `<div class="question-callout-label">这一步请你思考</div>` +
           `<div class="question-callout-body">${renderMarkdown(last)}</div>` +
         `</div>`
       );
@@ -472,17 +491,26 @@ export function parseSocraticPayload(rawText) {
       return { visible, meta: null };
     }
 
+    const validWidget =
+      typeof rawMeta.widget === "string" &&
+      ["bubble_sort", "binary_search", "palindrome", "fibonacci", "zero_division", "sql_injection"].includes(
+        rawMeta.widget
+      )
+        ? rawMeta.widget
+        : null;
+
     return {
       visible,
       meta: {
         step: rawMeta.step,
         passed: rawMeta.passed,
+        widget: validWidget,
         stageLabel: typeof rawMeta.stageLabel === "string" ? rawMeta.stageLabel : "",
         // 由程序统一提供安全动作按钮，绝不信任模型自由文本 followups 以防剧透
         followups:
           rawMeta.passed === true
             ? []
-            : ["💡 给我一点提示", "🧪 换一个更小的例子", "🧱 给我带空白的填空框架"],
+            : ["给我一点提示", "换一个更小的例子带我推", "给我带空白的填空框架"],
       },
     };
   } catch {
@@ -546,7 +574,7 @@ function appendReflectionCard(body) {
 
   const title = document.createElement("div");
   title.className = "reflection-title";
-  title.textContent = "🟢 这一次，是你自己想明白的。";
+  title.textContent = "这一次，是你自己想明白的。";
 
   const sub = document.createElement("p");
   sub.className = "reflection-sub";
@@ -559,7 +587,7 @@ function appendReflectionCard(body) {
   const renderSavedNote = (note) => {
     const saved = document.createElement("div");
     saved.className = "reflection-saved";
-    saved.textContent = `📝 我的复盘收获：${note}`;
+    saved.textContent = `我的复盘收获：${note}`;
     card.appendChild(saved);
   };
 
@@ -784,17 +812,20 @@ async function runCloudApiTurn(userText, isSubstantiveAttempt) {
     learningSession.passed = allowPass;
 
     const stageLabel = allowPass
-      ? meta?.stageLabel || "🟢 通关绿灯 · 独立推导完成"
-      : meta?.stageLabel || `✨ 阿里云百炼（${model}）第 ${step} 步`;
+      ? meta?.stageLabel || "通关绿灯 · 独立推导完成"
+      : meta?.stageLabel || `阿里云百炼（${model}）第 ${step} 步`;
     const followups = allowPass
       ? []
-      : ["💡 给我一点提示", "🧪 换一个更小的例子", "🧱 给我带空白的填空框架"];
+      : ["给我一点提示", "换一个更小的例子带我推", "给我带空白的填空框架"];
+    const resolvedWidget =
+      meta?.widget || (step === 1 && !isSubstantiveAttempt ? inferWidgetForFirstTurn(userText) : null);
 
     badge.textContent = stageLabel;
     badge.classList.toggle("passed", allowPass);
     bubble.classList.remove("streaming");
     bubble.classList.toggle("passed-bubble", allowPass);
     bubble.innerHTML = renderCoachHtml(finalText, allowPass);
+    if (resolvedWidget) mountConceptLab(body, resolvedWidget);
     attachToolsAndFollowups(body, finalText, followups);
     if (allowPass) {
       els.quickActions.hidden = true;
@@ -807,6 +838,7 @@ async function runCloudApiTurn(userText, isSubstantiveAttempt) {
       content: finalText,
       stageLabel,
       passed: allowPass,
+      widget: resolvedWidget,
       followups,
     });
     persistCurrentSession();
@@ -897,6 +929,7 @@ function runLocalTurn(userText) {
     const shown = aborted ? fullText.slice(0, Math.max(cursor, 20)) : fullText;
     bubble.classList.remove("streaming");
     bubble.innerHTML = renderCoachHtml(shown, result.passed === true);
+    if (result.widget) mountConceptLab(body, result.widget);
     attachToolsAndFollowups(body, fullText, result.passed === true ? [] : result.followups);
     if (result.passed === true) {
       els.quickActions.hidden = true;
@@ -909,6 +942,7 @@ function runLocalTurn(userText) {
       content: shown,
       stageLabel: result.stageLabel,
       passed: result.passed === true,
+      widget: result.widget || null,
       followups: result.passed === true ? [] : result.followups,
     });
     persistCurrentSession();

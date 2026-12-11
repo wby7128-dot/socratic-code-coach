@@ -4279,3 +4279,177 @@ body.is-home .composer-box {
 @media (max-width: 600px) {
   .v9-nav { display: none; }
 }
+
+
+/* ==========================================================================
+   v9.1 空间关系与背景重构：安静连续底层 / 清除干扰网格 / 局部柔光聚焦 Studio
+   ========================================================================== */
+
+/* 1) 彻底清除横穿标题与正文的网格、漂浮极光团、鼠标光束与多余 Hero 光斑 */
+.v7-grid,
+.v7-aurora,
+.v7-cursor-glow,
+body.is-home .welcome-hero::before {
+  display: none !important;
+}
+
+/* 2) 安静、连续、非纯白的底层画布（浅色：温润浅灰蓝；深色：沉稳深石板） */
+:root[data-theme="light"] body,
+:root[data-theme="light"] .v7-ambient {
+  background: linear-gradient(180deg, #f4f7fb 0%, #eef2f7 52%, #ebeef5 100%) !important;
+  background-attachment: fixed;
+}
+
+:root[data-theme="dark"] body,
+:root[data-theme="dark"] .v7-ambient {
+  background: linear-gradient(180deg, #0d111a 0%, #0b0f17 55%, #090c13 100%) !important;
+  background-attachment: fixed;
+}
+
+/* 3) 顶栏与侧边栏自然融入底层，不抢戏 */
+:root[data-theme="light"] .topbar {
+  background: rgba(244, 247, 251, 0.86);
+  border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+}
+
+:root[data-theme="dark"] .topbar {
+  background: rgba(13, 17, 26, 0.84);
+  border-bottom: 1px solid rgba(148, 163, 184, 0.10);
+}
+
+:root[data-theme="light"] .sidebar {
+  background: #f8fafd;
+  border-right: 1px solid rgba(15, 23, 42, 0.07);
+  box-shadow: none;
+}
+
+:root[data-theme="dark"] .sidebar {
+  background: #0f1420;
+  border-right: 1px solid rgba(148, 163, 184, 0.10);
+  box-shadow: none;
+}
+
+/* 4) 收敛 Hero 次级元素视觉噪音，保留品牌蓝与清晰对比度 */
+:root[data-theme="light"] .v7-eyebrow {
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(37, 99, 235, 0.16);
+  box-shadow: none;
+}
+
+:root[data-theme="dark"] .v7-eyebrow {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  color: #cbd5e1;
+  box-shadow: none;
+}
+
+:root[data-theme="light"] .v7-gradient-text {
+  background: linear-gradient(95deg, #2563eb 0%, #3b82f6 55%, #1d4ed8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: none;
+}
+
+:root[data-theme="dark"] .v7-gradient-text {
+  background: linear-gradient(95deg, #60a5fa 0%, #38bdf8 55%, #818cf8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: none;
+}
+
+:root[data-theme="light"] .v7-fbadge {
+  background: rgba(255, 255, 255, 0.68);
+  border-color: rgba(15, 23, 42, 0.07);
+  box-shadow: none;
+}
+
+:root[data-theme="dark"] .v7-fbadge {
+  background: rgba(255, 255, 255, 0.03);
+  border-color: rgba(148, 163, 184, 0.12);
+}
+
+:root[data-theme="dark"] .v7-btn-glow {
+  background: #f8fafc !important;
+  color: #0f172a !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.28) !important;
+}
+
+:root[data-theme="light"] .v7-btn-glow {
+  background: #2563eb !important;
+  color: #ffffff !important;
+  box-shadow: 0 6px 18px rgba(37, 99, 235, 0.22) !important;
+}
+
+/* 5) Studio 演示窗自然嵌入底层 + 仅在演示窗周围保留极柔和的局部氛围光 */
+body.is-home .wb-shell {
+  position: relative;
+  isolation: isolate;
+}
+
+/* 去掉刺眼顶部霓虹线 */
+body.is-home .wb-shell::before {
+  display: none;
+}
+
+/* 仅在 Studio 演示窗背后保留非常柔和的局部氛围光 */
+body.is-home .wb-shell::after {
+  content: "";
+  position: absolute;
+  inset: -28px -32px -34px;
+  border-radius: 36px;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(ellipse 72% 62% at 50% 42%, rgba(37, 99, 235, 0.10), transparent 72%);
+  filter: blur(22px);
+}
+
+:root[data-theme="dark"] body.is-home .wb-shell::after {
+  background: radial-gradient(ellipse 72% 62% at 50% 42%, rgba(59, 130, 246, 0.16), transparent 72%);
+}
+
+:root[data-theme="light"] body.is-home .wb-shell,
+:root[data-theme="light"] .wb-shell {
+  background: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.09);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 14px 36px rgba(15, 23, 42, 0.06);
+}
+
+:root[data-theme="dark"] body.is-home .wb-shell,
+:root[data-theme="dark"] .wb-shell {
+  background: #121722;
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 16px 42px rgba(0, 0, 0, 0.42);
+}
+
+:root[data-theme="dark"] .wb-topbar {
+  background: #161c2a;
+  border-bottom-color: rgba(148, 163, 184, 0.10);
+}
+
+:root[data-theme="light"] .wb-right {
+  background: linear-gradient(180deg, #f8fafd 0%, #f1f5fb 100%);
+}
+
+:root[data-theme="dark"] .wb-right {
+  background: linear-gradient(180deg, #101521 0%, #0d121c 100%);
+}
+
+/* 6) 下方 Bento 卡片与整体底层保持一致的克制嵌入式层次 */
+:root[data-theme="light"] .bento-card {
+  background: rgba(255, 255, 255, 0.86);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.03);
+}
+
+:root[data-theme="dark"] .bento-card {
+  background: rgba(18, 23, 34, 0.88);
+  border: 1px solid rgba(148, 163, 184, 0.12);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+}
+
+:root[data-theme="dark"] .bento-accent {
+  background: rgba(18, 25, 34, 0.92);
+  border-color: rgba(52, 211, 153, 0.22);
+}

@@ -62,6 +62,14 @@ const STORAGE_KEYS = {
 localStorage.removeItem("socratic-coach-dashscope-key");
 
 const els = {
+  sidebar: document.getElementById("sidebar"),
+  sidebarBackdrop: document.getElementById("sidebar-backdrop"),
+  sidebarToggle: document.getElementById("sidebar-toggle"),
+  sidebarClose: document.getElementById("sidebar-close"),
+  sidebarNewChat: document.getElementById("sidebar-new-chat"),
+  sidebarHistoryList: document.getElementById("sidebar-history-list"),
+  sidebarClearBtn: document.getElementById("sidebar-clear-btn"),
+  sidebarSettingsBtn: document.getElementById("sidebar-settings-btn"),
   historyList: document.getElementById("history-list"),
   topbarTitle: document.getElementById("topbar-title"),
   welcome: document.getElementById("welcome"),
@@ -192,75 +200,94 @@ function formatRelativeTime(ts) {
   return `${Math.floor(hours / 24)}天前`;
 }
 
+function setSidebarOpen(open) {
+  document.body.classList.toggle("sidebar-open", open);
+  if (els.sidebarToggle) els.sidebarToggle.setAttribute("aria-expanded", String(open));
+  if (els.sidebar) els.sidebar.setAttribute("aria-hidden", String(!open));
+}
+
+function buildHistoryItemNode(item, { closeDrawerOnOpen = false } = {}) {
+  const row = document.createElement("div");
+  row.className = "recent-item" + (learningSession.id === item.id ? " is-active" : "");
+  row.setAttribute("role", "button");
+  row.tabIndex = 0;
+
+  const left = document.createElement("div");
+  left.className = "recent-left";
+  left.innerHTML = `<svg class="ic sm muted-ic" aria-hidden="true"><use href="#ic-doc"/></svg>`;
+
+  const title = document.createElement("span");
+  title.className = "recent-title";
+  title.textContent = item.title || "未命名探索";
+  left.appendChild(title);
+
+  const right = document.createElement("div");
+  right.className = "recent-right";
+
+  const badge = document.createElement("span");
+  badge.className = "recent-badge" + (item.passed ? " passed" : "");
+  badge.textContent = item.passed ? "已通关" : formatRelativeTime(item.updatedAt);
+
+  const delBtn = document.createElement("button");
+  delBtn.type = "button";
+  delBtn.className = "recent-del";
+  delBtn.title = "删除这条记录";
+  delBtn.setAttribute("aria-label", "删除这条会话");
+  delBtn.textContent = "✕";
+  delBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const next = loadSavedSessions().filter((s) => s.id !== item.id);
+    saveSessionsList(next);
+    if (learningSession.id === item.id) {
+      resetChat();
+    } else {
+      renderHistorySidebar();
+    }
+  });
+
+  right.appendChild(badge);
+  right.appendChild(delBtn);
+  row.appendChild(left);
+  row.appendChild(right);
+
+  const openItem = () => {
+    if (isStreaming) return;
+    if (closeDrawerOnOpen) setSidebarOpen(false);
+    openSavedSession(item);
+  };
+  row.addEventListener("click", openItem);
+  row.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      openItem();
+    }
+  });
+  return row;
+}
+
 function renderHistorySidebar() {
   const list = loadSavedSessions();
-  els.historyList.innerHTML = "";
   if (els.clearHistoryBtn) els.clearHistoryBtn.hidden = list.length === 0;
-  if (list.length === 0) {
-    const empty = document.createElement("div");
-    empty.className = "recent-empty";
-    empty.textContent = "还没有探索记录，点上方胶囊或粘贴代码开始吧";
-    els.historyList.appendChild(empty);
-    return;
-  }
+  if (els.sidebarClearBtn) els.sidebarClearBtn.hidden = list.length === 0;
 
-  for (const item of list.slice(0, 8)) {
-    const row = document.createElement("div");
-    row.className = "recent-item";
-    row.setAttribute("role", "button");
-    row.tabIndex = 0;
+  const targets = [
+    { el: els.historyList, limit: 8, closeDrawerOnOpen: false },
+    { el: els.sidebarHistoryList, limit: 15, closeDrawerOnOpen: true },
+  ];
 
-    const left = document.createElement("div");
-    left.className = "recent-left";
-    left.innerHTML = `<svg class="ic sm muted-ic" aria-hidden="true"><use href="#ic-doc"/></svg>`;
-
-    const title = document.createElement("span");
-    title.className = "recent-title";
-    title.textContent = item.title || "未命名探索";
-    left.appendChild(title);
-
-    const right = document.createElement("div");
-    right.className = "recent-right";
-
-    const badge = document.createElement("span");
-    badge.className = "recent-badge" + (item.passed ? " passed" : "");
-    badge.textContent = item.passed ? "已通关" : formatRelativeTime(item.updatedAt);
-
-    const delBtn = document.createElement("button");
-    delBtn.type = "button";
-    delBtn.className = "recent-del";
-    delBtn.title = "删除这条记录";
-    delBtn.setAttribute("aria-label", "删除这条会话");
-    delBtn.textContent = "✕";
-    delBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      const next = loadSavedSessions().filter((s) => s.id !== item.id);
-      saveSessionsList(next);
-      if (learningSession.id === item.id) {
-        resetChat();
-      } else {
-        renderHistorySidebar();
-      }
-    });
-
-    right.appendChild(badge);
-    right.appendChild(delBtn);
-    row.appendChild(left);
-    row.appendChild(right);
-
-    const openItem = () => {
-      if (isStreaming) return;
-      openSavedSession(item);
-    };
-    row.addEventListener("click", openItem);
-    row.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        openItem();
-      }
-    });
-
-    els.historyList.appendChild(row);
+  for (const { el, limit, closeDrawerOnOpen } of targets) {
+    if (!el) continue;
+    el.innerHTML = "";
+    if (list.length === 0) {
+      const empty = document.createElement("div");
+      empty.className = "recent-empty";
+      empty.textContent = "还没有探索记录，点上方胶囊或粘贴代码开始吧";
+      el.appendChild(empty);
+      continue;
+    }
+    for (const item of list.slice(0, limit)) {
+      el.appendChild(buildHistoryItemNode(item, { closeDrawerOnOpen }));
+    }
   }
 }
 
@@ -434,6 +461,42 @@ if (els.clearHistoryBtn) {
     renderHistorySidebar();
   });
 }
+
+if (els.sidebarClearBtn) {
+  els.sidebarClearBtn.addEventListener("click", () => {
+    saveSessionsList([]);
+    renderHistorySidebar();
+  });
+}
+
+if (els.sidebarToggle) {
+  els.sidebarToggle.addEventListener("click", () => {
+    setSidebarOpen(!document.body.classList.contains("sidebar-open"));
+  });
+}
+if (els.sidebarClose) {
+  els.sidebarClose.addEventListener("click", () => setSidebarOpen(false));
+}
+if (els.sidebarBackdrop) {
+  els.sidebarBackdrop.addEventListener("click", () => setSidebarOpen(false));
+}
+if (els.sidebarNewChat) {
+  els.sidebarNewChat.addEventListener("click", () => {
+    setSidebarOpen(false);
+    resetChat();
+  });
+}
+if (els.sidebarSettingsBtn) {
+  els.sidebarSettingsBtn.addEventListener("click", () => {
+    setSidebarOpen(false);
+    openSettings();
+  });
+}
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && document.body.classList.contains("sidebar-open")) {
+    setSidebarOpen(false);
+  }
+});
 
 els.settingsClose.addEventListener("click", closeSettings);
 els.settingsModal.addEventListener("click", (e) => {
@@ -1226,34 +1289,42 @@ els.brandHome.addEventListener("click", (e) => {
   resetChat();
 });
 
+function launchStarterPrompt(id) {
+  if (id === "topic_bubble") {
+    // 点击冒泡排序胶囊，0 毫秒直接进入互动演算板并绑定完成态考官接手！
+    enterConversationView();
+    els.conversation.innerHTML = "";
+    localEngine.reset();
+    learningSession.reset();
+    learningSession.id = `s_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+    learningSession.title = "冒泡排序 · 可视化原理理解";
+    learningSession.originalQuestion = STARTER_PROMPTS.topic_bubble;
+    learningSession.step = 1;
+    els.topbarTitle.textContent = learningSession.title;
+    const { body, bubble } = createAssistantRow("第 1 步 · 先通过可视化动画直观理解原理", false);
+    bubble.classList.remove("streaming");
+    bubble.innerHTML = renderCoachHtml(
+      "先不直接背代码！点下面 **▶ 开始** 或 **→ 单步**，观察每一轮最大的数是怎么变绿归位的；看懂现象后，点右下角按钮进入 **3 步考官追问与填空**，彻底吃透内层边界和代码写法。",
+      false
+    );
+    const lab = createConceptWidget("bubble_sort", {
+      onStartCoach: (res) => startCoachFromBubbleLab(res),
+    });
+    if (lab) body.appendChild(lab);
+    updateProgress(1, false);
+    return;
+  }
+  if (STARTER_PROMPTS[id]) sendMessage(STARTER_PROMPTS[id]);
+}
+
 document.querySelectorAll(".action-pill").forEach((btn) => {
+  btn.addEventListener("click", () => launchStarterPrompt(btn.dataset.promptId));
+});
+
+document.querySelectorAll(".sidebar-quick-btn").forEach((btn) => {
   btn.addEventListener("click", () => {
-    const id = btn.dataset.promptId;
-    if (id === "topic_bubble") {
-      // 点击冒泡排序胶囊，0 毫秒直接进入互动演算板并绑定完成态考官接手！
-      enterConversationView();
-      els.conversation.innerHTML = "";
-      localEngine.reset();
-      learningSession.reset();
-      learningSession.id = `s_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
-      learningSession.title = "冒泡排序 · 可视化原理理解";
-      learningSession.originalQuestion = STARTER_PROMPTS.topic_bubble;
-      learningSession.step = 1;
-      els.topbarTitle.textContent = learningSession.title;
-      const { body, bubble } = createAssistantRow("第 1 步 · 先通过可视化动画直观理解原理", false);
-      bubble.classList.remove("streaming");
-      bubble.innerHTML = renderCoachHtml(
-        "先不直接背代码！点下面 **▶ 开始** 或 **→ 单步**，观察每一轮最大的数是怎么变绿归位的；看懂现象后，点右下角按钮进入 **3 步考官追问与填空**，彻底吃透内层边界和代码写法。",
-        false
-      );
-      const lab = createConceptWidget("bubble_sort", {
-        onStartCoach: (res) => startCoachFromBubbleLab(res),
-      });
-      if (lab) body.appendChild(lab);
-      updateProgress(1, false);
-      return;
-    }
-    if (STARTER_PROMPTS[id]) sendMessage(STARTER_PROMPTS[id]);
+    setSidebarOpen(false);
+    launchStarterPrompt(btn.dataset.promptId);
   });
 });
 

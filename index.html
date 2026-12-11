@@ -64,6 +64,13 @@
       <symbol id="ic-stop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
         <rect x="6" y="6" width="12" height="12" rx="2"/>
       </symbol>
+      <symbol id="ic-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/>
+      </symbol>
+      <symbol id="ic-sliders" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 21v-7"/><path d="M4 10V3"/><path d="M12 21v-9"/><path d="M12 8V3"/><path d="M20 21v-5"/><path d="M20 12V3"/>
+        <path d="M2 14h4"/><path d="M10 8h4"/><path d="M18 16h4"/>
+      </symbol>
     </defs>
   </svg>
 
@@ -75,10 +82,75 @@
       <div class="ambient-grid"></div>
     </div>
 
-    <!-- 极简顶栏（首页静默克制，进入对话后展示返回、当前标题与 3 步进度） -->
+    <!-- 左侧可收起毛玻璃侧边栏抽屉 -->
+    <div id="sidebar-backdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+    <aside id="sidebar" class="sidebar" aria-label="侧边栏导航" aria-hidden="true">
+      <div class="sidebar-head">
+        <div class="sidebar-brand">
+          <span class="sidebar-brand-mark" aria-hidden="true">启</span>
+          <div class="sidebar-brand-text">
+            <strong>启思小答</strong>
+            <small>苏格拉底式编程教练</small>
+          </div>
+        </div>
+        <button id="sidebar-close" class="icon-btn" type="button" title="收起侧边栏" aria-label="收起侧边栏">
+          <svg class="ic sm" aria-hidden="true"><use href="#ic-x"/></svg>
+        </button>
+      </div>
+
+      <button id="sidebar-new-chat" class="sidebar-new-btn" type="button">
+        <svg class="ic sm" aria-hidden="true"><use href="#ic-plus"/></svg>
+        <span>开启新探索</span>
+      </button>
+
+      <div class="sidebar-section">
+        <div class="sidebar-section-head">
+          <span>快捷实验台</span>
+        </div>
+        <div class="sidebar-quick-list">
+          <button type="button" class="sidebar-quick-btn" data-prompt-id="topic_bubble">
+            <span class="pill-ic-wrap pill-cobalt"><svg class="ic xs" aria-hidden="true"><use href="#ic-flask"/></svg></span>
+            <span>冒泡排序可视化演示</span>
+          </button>
+          <button type="button" class="sidebar-quick-btn" data-prompt-id="topic_binary">
+            <span class="pill-ic-wrap pill-cyan"><svg class="ic xs" aria-hidden="true"><use href="#ic-search-code"/></svg></span>
+            <span>二分查找缩区间实验</span>
+          </button>
+          <button type="button" class="sidebar-quick-btn" data-prompt-id="bug_avg">
+            <span class="pill-ic-wrap pill-amber"><svg class="ic xs" aria-hidden="true"><use href="#ic-bug"/></svg></span>
+            <span>体检平均分代码隐患</span>
+          </button>
+          <button type="button" class="sidebar-quick-btn" data-prompt-id="security_login">
+            <span class="pill-ic-wrap pill-emerald"><svg class="ic xs" aria-hidden="true"><use href="#ic-shield"/></svg></span>
+            <span>排查登录 SQL 注入</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="sidebar-section sidebar-history-wrap">
+        <div class="sidebar-section-head">
+          <span>学习记录</span>
+          <button id="sidebar-clear-btn" class="recent-clear" type="button" hidden>清空</button>
+        </div>
+        <div id="sidebar-history-list" class="sidebar-history"></div>
+      </div>
+
+      <div class="sidebar-foot">
+        <button id="sidebar-settings-btn" class="sidebar-foot-btn" type="button">
+          <svg class="ic sm" aria-hidden="true"><use href="#ic-sliders"/></svg>
+          <span>模型与百炼设置</span>
+        </button>
+        <div class="sidebar-foot-note">所有对话与复盘记录仅保存在本机浏览器</div>
+      </div>
+    </aside>
+
+    <!-- 极简顶栏（左上角常驻侧边栏按钮，进入对话后展示返回、当前标题与 3 步进度） -->
     <header class="topbar">
       <div class="topbar-inner">
         <div class="topbar-left">
+          <button id="sidebar-toggle" class="sidebar-toggle-btn" type="button" title="打开学习记录与侧边栏" aria-label="打开侧边栏" aria-expanded="false" aria-controls="sidebar">
+            <svg class="ic sm" aria-hidden="true"><use href="#ic-menu"/></svg>
+          </button>
           <button id="brand-home" class="ghost-btn chat-only" type="button" title="返回首页">
             <svg class="ic" aria-hidden="true"><use href="#ic-back"/></svg>
             <span>首页</span>

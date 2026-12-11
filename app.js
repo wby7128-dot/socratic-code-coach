@@ -1561,12 +1561,13 @@ function startCoachFromBubbleLab(result) {
   scrollToBottom();
 }
 
-/* ==================== Spline 1:1 同款 3D 点云城市 + 透视网格 + 立体多面体视口 ==================== */
+/* ==================== 首页右侧视口：可 360° 拖拽旋转的实时 3D 冒泡排序动画 ==================== */
 function initHero3DOrb() {
   const canvas = document.getElementById("hero-3d-canvas");
   if (!canvas) return;
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
+  const metaEl = document.getElementById("vp-sort-meta");
 
   let width = 560;
   let height = 380;
@@ -1589,62 +1590,102 @@ function initHero3DOrb() {
     window.addEventListener("resize", resize);
   }
 
-  // 1) Spline 同款 3D 透视地面网格线
+  // 3D 透视地面网格
   const gridLines = [];
-  const gridHalf = 2.6;
-  const gridSteps = 8;
-  for (let i = -gridSteps; i <= gridSteps; i++) {
-    const p = (i / gridSteps) * gridHalf;
-    gridLines.push([[p, 0.72, -gridHalf], [p, 0.72, gridHalf]]);
-    gridLines.push([[-gridHalf, 0.72, p], [gridHalf, 0.72, p]]);
+  const gridX = 3.1;
+  const gridZ = 1.9;
+  for (let i = -8; i <= 8; i++) {
+    const px = (i / 8) * gridX;
+    gridLines.push([[px, 0.85, -gridZ], [px, 0.85, gridZ]]);
+  }
+  for (let k = -5; k <= 5; k++) {
+    const pz = (k / 5) * gridZ;
+    gridLines.push([[-gridX, 0.85, pz], [gridX, 0.85, pz]]);
   }
 
-  // 2) Spline launch-hero 同款 3D 点云建筑群（5x5 发光立体柱塔，像数据与算法城市）
-  const towers = [];
-  const heights = [
-    0.38, 0.65, 0.92, 0.58, 0.34,
-    0.52, 1.05, 1.48, 0.88, 0.48,
-    0.76, 1.32, 1.72, 1.18, 0.64,
-    0.45, 0.96, 1.24, 0.82, 0.42,
-    0.30, 0.54, 0.74, 0.48, 0.28,
-  ];
-  let idx = 0;
-  for (let gx = -2; gx <= 2; gx++) {
-    for (let gz = -2; gz <= 2; gz++) {
-      const h = heights[idx++];
-      const cx = gx * 0.54;
-      const cz = gz * 0.54;
-      const hw = 0.17;
-      const phase = (gx * 1.3 + gz * 0.9) * 0.7;
-      const isHeroTower = gx === 0 && gz === 0;
-      const isGoldTower = (gx === 1 && gz === 0) || (gx === -1 && gz === 1);
-      towers.push({ cx, cz, hw, h, phase, isHeroTower, isGoldTower });
+  // 3D 冒泡排序状态机（10 根发光立体柱体循环演练）
+  const N = 10;
+  const makeShuffled = () => {
+    const arr = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+    for (let k = arr.length - 1; k > 0; k--) {
+      const r = Math.floor(Math.random() * (k + 1));
+      [arr[k], arr[r]] = [arr[r], arr[k]];
     }
-  }
+    return arr;
+  };
 
-  // 3) 上方悬浮正八面体棱镜（算法核心）
-  const prismVerts = [
-    [0, -1.28, 0], [0, -0.76, 0],
-    [0.24, -1.02, 0], [-0.24, -1.02, 0],
-    [0, -1.02, 0.24], [0, -1.02, -0.24],
-  ];
-  const prismEdges = [
-    [0, 2], [0, 3], [0, 4], [0, 5],
-    [1, 2], [1, 3], [1, 4], [1, 5],
-    [2, 4], [4, 3], [3, 5], [5, 2],
-  ];
+  let arr = [8, 4, 10, 3, 9, 5, 11, 2, 7, 6];
+  let passI = 0;
+  let compJ = 0;
+  let phase = "compare"; // compare | swap | done
+  let phaseTick = 0;
+  const COMPARE_FRAMES = 22;
+  const SWAP_FRAMES = 26;
+  const DONE_FRAMES = 95;
+  let sortedFrom = N; // >= sortedFrom 均已归位变绿
 
-  // 4) 环绕星点粒子
-  const stars = Array.from({ length: 42 }, (_, i) => {
-    const a = (i / 42) * Math.PI * 2;
-    const r = 1.65 + (i % 5) * 0.22;
-    return { a, r, y: -0.9 + ((i * 37) % 100) / 100 * 1.4 };
-  });
+  const updateMeta = () => {
+    if (!metaEl) return;
+    if (phase === "done") {
+      metaEl.textContent = "全部归位 · 即将洗牌";
+    } else if (phase === "swap") {
+      metaEl.textContent = `第 ${passI + 1} 趟 · 交换 ${arr[compJ]} ↔ ${arr[compJ + 1]}`;
+    } else {
+      metaEl.textContent = `第 ${passI + 1} 趟 · 比较 ${arr[compJ]} 与 ${arr[compJ + 1]}`;
+    }
+  };
+  updateMeta();
 
-  let rotX = 0.42;
-  let rotY = 0.62;
-  let velX = 0;
-  let velY = 0.0042;
+  const advanceSort = () => {
+    phaseTick += 1;
+    if (phase === "compare") {
+      if (phaseTick >= COMPARE_FRAMES) {
+        phaseTick = 0;
+        if (arr[compJ] > arr[compJ + 1]) {
+          phase = "swap";
+        } else {
+          stepNextPair();
+        }
+        updateMeta();
+      }
+    } else if (phase === "swap") {
+      if (phaseTick >= SWAP_FRAMES) {
+        [arr[compJ], arr[compJ + 1]] = [arr[compJ + 1], arr[compJ]];
+        phaseTick = 0;
+        stepNextPair();
+        updateMeta();
+      }
+    } else if (phase === "done") {
+      if (phaseTick >= DONE_FRAMES) {
+        arr = makeShuffled();
+        passI = 0;
+        compJ = 0;
+        sortedFrom = N;
+        phase = "compare";
+        phaseTick = 0;
+        updateMeta();
+      }
+    }
+  };
+
+  const stepNextPair = () => {
+    compJ += 1;
+    if (compJ >= N - 1 - passI) {
+      sortedFrom = N - 1 - passI;
+      passI += 1;
+      compJ = 0;
+      if (passI >= N - 1) {
+        sortedFrom = 0;
+        phase = "done";
+        return;
+      }
+    }
+    phase = "compare";
+  };
+
+  let rotX = 0.34;
+  let rotY = -0.32;
+  let velY = 0;
   let dragging = false;
   let lastX = 0;
   let lastY = 0;
@@ -1662,10 +1703,9 @@ function initHero3DOrb() {
     const dy = e.clientY - lastY;
     lastX = e.clientX;
     lastY = e.clientY;
-    velY = dx * 0.009;
-    velX = dy * 0.006;
+    velY = dx * 0.008;
     rotY += velY;
-    rotX = Math.max(0.14, Math.min(1.05, rotX + velX));
+    rotX = Math.max(0.12, Math.min(0.95, rotX + dy * 0.005));
   });
   const endDrag = () => { dragging = false; };
   canvas.addEventListener("pointerup", endDrag);
@@ -1683,31 +1723,49 @@ function initHero3DOrb() {
 
   const project = (pt) => {
     const [x, y, z] = rotatePt(pt, rotX, rotY);
-    const fov = Math.min(width, height) * 0.96;
-    const dist = 5.1;
+    const fov = Math.min(width, height) * 0.98;
+    const dist = 5.4;
     const scale = fov / (dist - z);
     return { x: width / 2 + x * scale, y: height * 0.56 + y * scale, z, scale };
+  };
+
+  const PALETTES = {
+    unsorted: { top: "#60a5fa", front: "rgba(37, 99, 235, 0.84)", side: "rgba(29, 78, 216, 0.72)", edge: "rgba(147, 197, 253, 0.72)" },
+    compare:  { top: "#fde047", front: "rgba(245, 158, 11, 0.90)", side: "rgba(217, 119, 6, 0.78)", edge: "rgba(254, 240, 138, 0.92)" },
+    swap:     { top: "#fda4af", front: "rgba(244, 63, 94, 0.92)",  side: "rgba(190, 18, 60, 0.80)", edge: "rgba(255, 228, 230, 0.95)" },
+    sorted:   { top: "#6ee7b7", front: "rgba(16, 185, 129, 0.86)", side: "rgba(5, 150, 105, 0.74)", edge: "rgba(167, 243, 208, 0.82)" },
+  };
+
+  const drawFace = (pts, fill, stroke) => {
+    ctx.beginPath();
+    ctx.moveTo(pts[0].x, pts[0].y);
+    for (let k = 1; k < pts.length; k++) ctx.lineTo(pts[k].x, pts[k].y);
+    ctx.closePath();
+    ctx.fillStyle = fill;
+    ctx.fill();
+    if (stroke) {
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = 0.85;
+      ctx.stroke();
+    }
   };
 
   const renderFrame = () => {
     ctx.clearRect(0, 0, width, height);
     const isLight = document.documentElement.dataset.theme === "light";
 
-    // 背景径向冷蓝柔光
-    const bgGlow = ctx.createRadialGradient(width * 0.5, height * 0.52, 10, width * 0.5, height * 0.52, Math.min(width, height) * 0.62);
-    bgGlow.addColorStop(0, isLight ? "rgba(74, 136, 255, 0.14)" : "rgba(74, 136, 255, 0.16)");
-    bgGlow.addColorStop(0.55, isLight ? "rgba(6, 182, 212, 0.05)" : "rgba(56, 189, 248, 0.06)");
+    // 柔和中心光晕
+    const bgGlow = ctx.createRadialGradient(width * 0.5, height * 0.54, 12, width * 0.5, height * 0.54, Math.min(width, height) * 0.64);
+    bgGlow.addColorStop(0, isLight ? "rgba(59, 130, 246, 0.14)" : "rgba(56, 189, 248, 0.16)");
     bgGlow.addColorStop(1, "rgba(0, 0, 0, 0)");
     ctx.fillStyle = bgGlow;
     ctx.fillRect(0, 0, width, height);
 
-    // 1) 透视网格地板
+    // 透视地面网格
     ctx.lineWidth = 1;
     for (const [a, b] of gridLines) {
-      const p1 = project(a);
-      const p2 = project(b);
-      const avgZ = (p1.z + p2.z) * 0.5;
-      const alpha = Math.max(0.04, Math.min(0.22, 0.11 + avgZ * 0.04));
+      const p1 = project(a), p2 = project(b);
+      const alpha = Math.max(0.04, Math.min(0.2, 0.1 + (p1.z + p2.z) * 0.025));
       ctx.strokeStyle = isLight ? `rgba(15, 23, 42, ${alpha})` : `rgba(255, 255, 255, ${alpha})`;
       ctx.beginPath();
       ctx.moveTo(p1.x, p1.y);
@@ -1715,101 +1773,72 @@ function initHero3DOrb() {
       ctx.stroke();
     }
 
-    // 2) 3D 点云建筑群（按深度排序）
-    const base = 0.72;
-    const sortedTowers = towers
-      .map((tw) => {
-        const pulse = 0.92 + Math.sin(t * 0.028 + tw.phase) * 0.08;
-        const curH = tw.h * pulse;
-        const center = project([tw.cx, base - curH * 0.5, tw.cz]);
-        return { tw, curH, depth: center.z };
-      })
-      .sort((a, b) => a.depth - b.depth);
+    // 计算每根 3D 排序柱的位置（交换时沿前后 3D 弧线平滑错身换位！）
+    const spacing = 0.52;
+    const startX = -((N - 1) * spacing) / 2;
+    const hw = 0.17;
+    const hd = 0.17;
+    const baseY = 0.85;
+    const swapT = phase === "swap" ? Math.min(1, phaseTick / SWAP_FRAMES) : 0;
+    const ease = swapT < 0.5 ? 2 * swapT * swapT : 1 - Math.pow(-2 * swapT + 2, 2) / 2;
 
-    for (const { tw, curH } of sortedTowers) {
-      const { cx, cz, hw, isHeroTower, isGoldTower } = tw;
-      const topY = base - curH;
-      const bPts = [
-        project([cx - hw, base, cz - hw]),
-        project([cx + hw, base, cz - hw]),
-        project([cx + hw, base, cz + hw]),
-        project([cx - hw, base, cz + hw]),
-      ];
-      const tPts = [
-        project([cx - hw, topY, cz - hw]),
-        project([cx + hw, topY, cz - hw]),
-        project([cx + hw, topY, cz + hw]),
-        project([cx - hw, topY, cz + hw]),
-      ];
-
-      // 柔和半透明体块填充
-      ctx.fillStyle = isHeroTower
-        ? "rgba(74, 136, 255, 0.24)"
-        : isGoldTower
-          ? "rgba(229, 192, 123, 0.16)"
-          : isLight
-            ? "rgba(59, 130, 246, 0.10)"
-            : "rgba(148, 163, 184, 0.08)";
-      ctx.beginPath();
-      ctx.moveTo(tPts[0].x, tPts[0].y);
-      ctx.lineTo(tPts[1].x, tPts[1].y);
-      ctx.lineTo(tPts[2].x, tPts[2].y);
-      ctx.lineTo(tPts[3].x, tPts[3].y);
-      ctx.closePath();
-      ctx.fill();
-
-      // 立体线框
-      ctx.strokeStyle = isHeroTower
-        ? "rgba(96, 165, 250, 0.88)"
-        : isGoldTower
-          ? "rgba(229, 192, 123, 0.72)"
-          : isLight
-            ? "rgba(37, 99, 235, 0.32)"
-            : "rgba(148, 163, 184, 0.34)";
-      ctx.lineWidth = isHeroTower ? 1.4 : 0.9;
-      ctx.beginPath();
-      for (let k = 0; k < 4; k++) {
-        const nk = (k + 1) % 4;
-        ctx.moveTo(tPts[k].x, tPts[k].y);
-        ctx.lineTo(tPts[nk].x, tPts[nk].y);
-        ctx.moveTo(bPts[k].x, bPts[k].y);
-        ctx.lineTo(tPts[k].x, tPts[k].y);
+    const bars = arr.map((val, i) => {
+      let cx = startX + i * spacing;
+      let cz = 0;
+      let state = i >= sortedFrom ? "sorted" : "unsorted";
+      if (phase === "compare" && (i === compJ || i === compJ + 1)) {
+        state = "compare";
+      } else if (phase === "swap" && i === compJ) {
+        state = "swap";
+        cx += spacing * ease;
+        cz += Math.sin(ease * Math.PI) * 0.42;
+      } else if (phase === "swap" && i === compJ + 1) {
+        state = "swap";
+        cx -= spacing * ease;
+        cz -= Math.sin(ease * Math.PI) * 0.42;
       }
-      ctx.stroke();
-
-      // 顶角发光点云节点
-      ctx.fillStyle = isHeroTower ? "#60a5fa" : isGoldTower ? "#facc15" : isLight ? "#2563eb" : "#e2e8f0";
-      for (const p of tPts) {
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, isHeroTower ? 2.1 : 1.35, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    }
-
-    // 3) 悬浮棱镜核心
-    const pFloat = Math.sin(t * 0.04) * 0.08;
-    const prPts = prismVerts.map(([x, y, z]) => {
-      const [rx, ry, rz] = rotatePt([x, y + 1.02, z], 0, t * 0.025);
-      return project([rx, ry - 1.02 + pFloat, rz]);
+      const barH = 0.28 + (val / 11) * 1.55;
+      const center = project([cx, baseY - barH * 0.5, cz]);
+      return { val, i, cx, cz, barH, state, depth: center.z };
     });
-    ctx.strokeStyle = isLight ? "rgba(37, 99, 235, 0.85)" : "rgba(56, 189, 248, 0.9)";
-    ctx.lineWidth = 1.35;
-    ctx.beginPath();
-    for (const [a, b] of prismEdges) {
-      ctx.moveTo(prPts[a].x, prPts[a].y);
-      ctx.lineTo(prPts[b].x, prPts[b].y);
-    }
-    ctx.stroke();
 
-    // 4) 环绕粒子
-    for (const st of stars) {
-      const a = st.a + t * 0.005;
-      const p = project([Math.cos(a) * st.r, st.y, Math.sin(a) * st.r]);
-      const alpha = Math.max(0.12, Math.min(0.75, 0.42 + p.z * 0.14));
-      ctx.fillStyle = isLight ? `rgba(59, 130, 246, ${alpha})` : `rgba(186, 230, 253, ${alpha})`;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, p.z > 0 ? 1.5 : 1, 0, Math.PI * 2);
-      ctx.fill();
+    // 画家算法：由远及近绘制 3D 柱体
+    bars.sort((a, b) => a.depth - b.depth);
+
+    for (const b of bars) {
+      const pal = PALETTES[b.state];
+      const topY = baseY - b.barH;
+      const c = [
+        project([b.cx - hw, baseY, b.cz - hd]), // 0 back-left-bottom
+        project([b.cx + hw, baseY, b.cz - hd]), // 1 back-right-bottom
+        project([b.cx + hw, baseY, b.cz + hd]), // 2 front-right-bottom
+        project([b.cx - hw, baseY, b.cz + hd]), // 3 front-left-bottom
+        project([b.cx - hw, topY,  b.cz - hd]), // 4 back-left-top
+        project([b.cx + hw, topY,  b.cz - hd]), // 5 back-right-top
+        project([b.cx + hw, topY,  b.cz + hd]), // 6 front-right-top
+        project([b.cx - hw, topY,  b.cz + hd]), // 7 front-left-top
+      ];
+
+      // 绘制可见的侧面 + 顶面
+      const faces = [
+        { pts: [c[3], c[2], c[6], c[7]], fill: pal.front }, // front
+        { pts: [c[0], c[1], c[5], c[4]], fill: pal.front }, // back
+        { pts: [c[2], c[1], c[5], c[6]], fill: pal.side },  // right
+        { pts: [c[0], c[3], c[7], c[4]], fill: pal.side },  // left
+        { pts: [c[4], c[5], c[6], c[7]], fill: pal.top },   // top
+      ];
+      faces
+        .map((f) => ({ ...f, z: f.pts.reduce((s, p) => s + p.z, 0) / 4 }))
+        .sort((f1, f2) => f1.z - f2.z)
+        .slice(2) // 只画朝向镜头的 3 个面
+        .forEach((f) => drawFace(f.pts, f.fill, pal.edge));
+
+      // 柱体顶部悬浮数字标签
+      const lbl = project([b.cx, topY - 0.14, b.cz]);
+      ctx.font = "600 11px ui-monospace, SFMono-Regular, Menlo, monospace";
+      ctx.textAlign = "center";
+      ctx.fillStyle = b.state === "compare" || b.state === "swap" ? "#ffffff" : isLight ? "#1e293b" : "rgba(226, 232, 240, 0.85)";
+      ctx.fillText(String(b.val), lbl.x, lbl.y);
     }
   };
 
@@ -1821,9 +1850,12 @@ function initHero3DOrb() {
     if (!document.hidden && !document.body.classList.contains("is-chat")) {
       t += 1;
       if (!dragging) {
+        // 轻微呼吸摇摆视角，让 3D 立体感更灵动
         rotY += velY;
-        velY = velY * 0.96 + 0.0038 * 0.04;
+        velY *= 0.92;
+        rotY += Math.sin(t * 0.008) * 0.00055;
       }
+      advanceSort();
       renderFrame();
     }
     requestAnimationFrame(loop);

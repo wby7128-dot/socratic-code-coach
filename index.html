@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="dark light">
   <title>启思小答｜苏格拉底式编程教练</title>
-  <link rel="icon" type="image/svg+xml" href="logo.svg?v=5.3">
-  <link rel="apple-touch-icon" href="logo.svg?v=5.3">
-  <link rel="stylesheet" href="style.css?v=5.3">
+  <link rel="icon" type="image/svg+xml" href="logo.svg?v=5.4">
+  <link rel="apple-touch-icon" href="logo.svg?v=5.4">
+  <link rel="stylesheet" href="style.css?v=5.4">
 </head>
 <body class="is-home">
   <!-- 统一 24x24 / 1.6px 线性 SVG 图标库 -->
@@ -429,17 +429,17 @@
               </form>
             </div>
 
-            <!-- 右栏：Spline 标志性 3D 透视网格 + 立体点云矩阵视口（支持 360° 拖拽旋转） -->
-            <div class="wb-right home-only" title="按住拖拽可 360° 旋转 3D 算法矩阵">
+            <!-- 右栏：Spline 标志性 3D 透视网格 + 实时 3D 冒泡排序动画视口（支持 360° 拖拽旋转） -->
+            <div class="wb-right home-only" title="按住拖拽可 360° 旋转 3D 冒泡排序动画">
               <div class="wb-vp-hud-tl">
-                <span class="vp-pill">Algorithm City · 3D</span>
-                <span class="vp-dim">640 × 380</span>
+                <span class="vp-pill">3D 冒泡排序 · 实时演示</span>
+                <span id="vp-sort-meta" class="vp-dim">第 1 趟 · 比较中</span>
               </div>
               <div class="wb-vp-hud-tr">
                 <span class="live-dot" aria-hidden="true"></span>
                 <span>拖拽旋转 3D 视角</span>
               </div>
-              <canvas id="hero-3d-canvas" aria-label="可拖拽旋转 3D 算法点云城市视口"></canvas>
+              <canvas id="hero-3d-canvas" aria-label="可拖拽旋转 3D 冒泡排序实时动画视口"></canvas>
               <div class="hero-3d-gizmo" aria-hidden="true">
                 <span class="gz-x">X</span>
                 <span class="gz-y">Y</span>
@@ -565,6 +565,6 @@
     </div>
   </div>
 
-  <script type="module" src="app.js?v=5.3"></script>
+  <script type="module" src="app.js?v=5.4"></script>
 </body>
 </html>

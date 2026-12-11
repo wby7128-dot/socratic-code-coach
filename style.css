@@ -4029,3 +4029,14 @@ body.is-home .composer-box:focus-within {
   bottom: 20px;
   margin-top: 0;
 }
+
+/* 修复手机端 3D 视口顶部标签单行不折行 */
+.vp-mtab {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+@media (max-width: 560px) {
+  .wb-vp-hud-tr { display: none; }
+  .wb-vp-hud-tl { right: 12px; justify-content: space-between; }
+}

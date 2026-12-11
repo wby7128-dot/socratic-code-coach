@@ -3,6 +3,7 @@ import { analyzeCodeForSocratic, looksLikeCode } from "./analyzer.js";
 import { renderMarkdown } from "./markdown.js";
 import {
   ALLOWED_WIDGETS,
+  createBubbleResultSnapshot,
   createCodeFlowchartWidget,
   createConceptWidget,
 } from "./visualizers.js";
@@ -27,7 +28,12 @@ function inferWidgetForFirstTurn(text) {
   return null;
 }
 
-function mountConceptLab(body, widgetId, flowchartCode = null) {
+function mountConceptLab(body, widgetId, flowchartCode = null, bubbleSnapshot = null) {
+  if (bubbleSnapshot) {
+    const snapEl = createBubbleResultSnapshot(bubbleSnapshot);
+    if (snapEl) body.appendChild(snapEl);
+    return;
+  }
   if (widgetId && ALLOWED_WIDGETS.has(widgetId)) {
     const widgetEl = createConceptWidget(widgetId);
     if (widgetEl) body.appendChild(widgetEl);
@@ -269,7 +275,9 @@ function openSavedSession(item) {
       const { body, bubble } = createAssistantRow(m.stageLabel, m.passed === true);
       bubble.classList.remove("streaming");
       bubble.innerHTML = renderCoachHtml(m.content, m.passed === true);
-      if (m.widget || m.flowchartCode) mountConceptLab(body, m.widget, m.flowchartCode);
+      if (m.widget || m.flowchartCode || m.bubbleSnapshot) {
+        mountConceptLab(body, m.widget, m.flowchartCode, m.bubbleSnapshot);
+      }
       attachToolsAndFollowups(body, m.content, isLast ? m.followups || [] : []);
       if (isLast && m.passed === true) {
         appendReflectionCard(body);
@@ -1127,13 +1135,70 @@ els.conversation.addEventListener("click", async (e) => {
   }
 });
 
+// 从首屏冒泡实验完成态无缝交接给考官：保留 [2, 5, 1, 8] 结果，不重出初始实验，直接抛出精准第 2 步追问
+function startCoachFromBubbleLab(result) {
+  if (isStreaming) return;
+  const initStr = `[${result.initialArray.join(", ")}]`;
+  const finalStr = `[${result.finalArray.join(", ")}]`;
+  const val = result.settledValue;
+  const idx = result.settledIndex;
+
+  enterConversationView();
+  els.conversation.innerHTML = "";
+  localEngine.reset();
+  learningSession.reset();
+
+  learningSession.id = `s_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+  learningSession.title = "冒泡排序 · 实验后追问";
+  learningSession.originalQuestion = "教我一步步理解并写出冒泡排序";
+  learningSession.step = 2;
+  learningSession.acceptedEvidenceCount = 1; // 实验台亲自跑通第 1 趟记为第 1 步有效证据
+  els.topbarTitle.textContent = learningSession.title;
+
+  // 同步本地引擎到冒泡排序第 2 步
+  localEngine.restoreContextIfIdle({
+    originalQuestion: learningSession.originalQuestion,
+    step: 2,
+  });
+
+  const userSummary = `我已完成第 1 趟冒泡实验：初始数组 ${initStr} → 当前结果 ${finalStr}，最大值 ${val} 已归位到末尾 a[${idx}]。`;
+  appendUserMessage(userSummary);
+
+  const stageLabel = "第 2 步 · 考官追问（已承接你的实验结果）";
+  const examinerPrompt =
+    `你刚亲手把 \`${initStr}\` 跑完第 1 趟，得到了 **\`${finalStr}\`**，最大值 **\`${val}\`** 已经稳稳归位到末尾 \`a[${idx}]\`。\n\n` +
+    `下一趟（第 2 趟）再从头两两比较时，**还需要比较末尾这个 \`${val}\` 吗？为什么？**`;
+
+  const { body, bubble } = createAssistantRow(stageLabel, false);
+  bubble.classList.remove("streaming");
+  bubble.innerHTML = renderCoachHtml(examinerPrompt, false);
+  mountConceptLab(body, null, null, result);
+  attachToolsAndFollowups(body, examinerPrompt, []);
+  updateProgress(2, false);
+
+  learningSession.messages.push(
+    { role: "user", content: userSummary },
+    {
+      role: "assistant",
+      content: examinerPrompt,
+      stageLabel,
+      passed: false,
+      bubbleSnapshot: result,
+      followups: [],
+    }
+  );
+  persistCurrentSession();
+  els.input.focus();
+  scrollToBottom();
+}
+
 // 初始化首屏主角实验台、边栏学习记录 & 探测服务端状态
 function initHeroLab() {
   if (!els.heroLabSlot) return;
   els.heroLabSlot.innerHTML = "";
   const heroWidget = createConceptWidget("bubble_sort", {
     isHero: true,
-    onStartCoach: (promptText) => sendMessage(promptText),
+    onStartCoach: (result) => startCoachFromBubbleLab(result),
   });
   if (heroWidget) els.heroLabSlot.appendChild(heroWidget);
 }

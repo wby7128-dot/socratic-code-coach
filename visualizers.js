@@ -94,6 +94,7 @@ function buildBubbleSortLab(options = {}) {
   let mistakes = 0;
   let isAnimating = false;
   let lastAction = "idle"; // 'idle' | 'swapped' | 'kept' | 'err'
+  let lastComparison = null; // { idx, a, b, condTrue } 仅在选择后揭晓，且结束时保留最后一次实际比较
   let feedbackText = "";
   let feedbackKind = "";
 
@@ -149,11 +150,16 @@ function buildBubbleSortLab(options = {}) {
     coachCtaBtn.type = "button";
     coachCtaBtn.className = "lab-btn accent touch-target";
     coachCtaBtn.hidden = true;
-    coachCtaBtn.textContent = "带着结论进入考官追问 →";
+    coachCtaBtn.textContent = "带着结果进入考官追问 →";
     coachCtaBtn.addEventListener("click", () => {
-      onStartCoach(
-        "我刚在互动实验台跑完了 [5, 2, 8, 1] 的第 1 轮冒泡，发现最大的 8 已经归位到最右边。请考考我：下一轮还要比较这个 8 吗？为什么？"
-      );
+      onStartCoach({
+        topicId: "bubble_sort",
+        initialArray: initItems.map((x) => x.val),
+        finalArray: items.map((x) => x.val),
+        settledIndex: items.length - 1,
+        settledValue: items[items.length - 1].val,
+        mistakes,
+      });
     });
     foot.appendChild(coachCtaBtn);
   }
@@ -173,25 +179,30 @@ function buildBubbleSortLab(options = {}) {
   const renderCodeTrace = () => {
     const arrStr = `[${items.map((x) => x.val).join(", ")}]`;
     const activeJ = Math.min(j, items.length - 2);
-    const a = items[activeJ].val;
-    const b = items[activeJ + 1].val;
-    const condTrue = a > b;
+
+    // 选择前绝不提前剧透 True/False；选择后揭晓，结束时保留最后一次实际执行的比较（8 > 1 -> True）
+    let condLine = `    if a[${activeJ}] &gt; a[${activeJ + 1}]:  <span class="trace-cmt"># 待你判断：是否满足？</span>`;
+    if (phase === "done" && lastComparison) {
+      condLine = `    if a[${lastComparison.idx}] &gt; a[${lastComparison.idx + 1}]:  <span class="trace-cmt"># 最后一步：${lastComparison.a} &gt; ${lastComparison.b} → ${lastComparison.condTrue ? "True" : "False"}</span>`;
+    } else if ((lastAction === "swapped" || lastAction === "kept") && lastComparison) {
+      condLine = `    if a[${activeJ}] &gt; a[${activeJ + 1}]:  <span class="trace-cmt"># 上一步 ${lastComparison.a} &gt; ${lastComparison.b} → ${lastComparison.condTrue ? "True" : "False"}；请判断当前对</span>`;
+    }
 
     const line1Active = phase !== "done";
-    const line2Active = phase !== "done" && (lastAction === "idle" || lastAction === "err");
-    const line3Active = phase !== "done" && lastAction === "swapped";
+    const line2Active = phase !== "done";
+    const line3Active = lastAction === "swapped";
     const line4Active = phase === "done";
 
     codePane.innerHTML =
-      `<div class="lab-code-head"><span>实时状态 · a = ${arrStr}</span><span>j = ${activeJ}</span></div>` +
+      `<div class="lab-code-head"><span>实时状态 · a = ${arrStr}</span><span>${phase === "done" ? "第 1 趟完成" : `j = ${activeJ}`}</span></div>` +
       `<div class="lab-code-lines">` +
       `<div class="trace-line${line1Active ? " is-ctx" : ""}">for j in range(len(a) - 1):</div>` +
-      `<div class="trace-line${line2Active ? " is-hot" : ""}">    if a[${activeJ}] &gt; a[${activeJ + 1}]:  <span class="trace-cmt"># ${a} &gt; ${b} → ${condTrue ? "True" : "False"}</span></div>` +
+      `<div class="trace-line${line2Active ? " is-hot" : ""}">${condLine}</div>` +
       `<div class="trace-line${line3Active ? " is-ok" : ""}">        a[j], a[j + 1] = a[j + 1], a[j]</div>` +
       `<div class="trace-line${line4Active ? " is-ok" : ""}">${
         phase === "done"
-          ? `# 第 1 轮结束：最大值 ${items[items.length - 1].val} 已归位末尾`
-          : "# 跑完本轮后，最大值将归位到数组末尾"
+          ? `# 第 1 趟结束：最大值 ${items[items.length - 1].val} 已归位末尾 a[${items.length - 1}]`
+          : "# 跑完本趟后，最大值将归位到数组末尾"
       }</div>` +
       `</div>`;
   };
@@ -290,13 +301,16 @@ function buildBubbleSortLab(options = {}) {
       prevRects.set(col.dataset.itemId, col.getBoundingClientRect());
     });
 
+    // 在交换前记录本次实际执行的比较，确保结束态仍准确显示最后一次 8 > 1 -> True
+    lastComparison = { idx: j, a, b, condTrue: shouldSwap };
+
     if (shouldSwap) {
       [items[j], items[j + 1]] = [items[j + 1], items[j]];
       lastAction = "swapped";
-      feedbackText = `已交换：${a} > ${b}，执行 a[${j}], a[${j + 1}] = a[${j + 1}], a[${j}]`;
+      feedbackText = `已交换：${a} > ${b} → True，执行 a[${j}], a[${j + 1}] = a[${j + 1}], a[${j}]`;
     } else {
       lastAction = "kept";
-      feedbackText = `保持原位：${a} <= ${b}，条件为 False，跳过交换`;
+      feedbackText = `保持原位：${a} > ${b} → False，跳过交换`;
     }
     feedbackKind = "ok";
 
@@ -317,6 +331,7 @@ function buildBubbleSortLab(options = {}) {
     phase = "compare";
     mistakes = 0;
     lastAction = "idle";
+    lastComparison = null;
     feedbackText = "";
     feedbackKind = "";
     render();
@@ -765,6 +780,40 @@ export function createCodeFlowchartWidget(rawCode, suspectLineNo = null) {
 
   stage.appendChild(flowList);
   stage.appendChild(caption);
+  foot.remove();
+  return wrap;
+}
+
+/* ==================== 8. 实验完成态快照卡片（考官接手时保留学生做出的结果，不再重出初始实验） ==================== */
+export function createBubbleResultSnapshot(snapshot) {
+  const { finalArray = [2, 5, 1, 8], settledIndex = 3, settledValue = 8, mistakes = 0 } = snapshot || {};
+  const { wrap, stage, foot } = makeShell(
+    "实验完成态 · 已保留你的结果",
+    `第 1 趟结果：a = [${finalArray.join(", ")}]`,
+    `最大值 ${settledValue} 已归位末尾 a[${settledIndex}]（${mistakes === 0 ? "全部一次答对" : `纠偏 ${mistakes} 次`}）`
+  );
+
+  const barsRow = document.createElement("div");
+  barsRow.className = "lab-bars";
+  finalArray.forEach((val, idx) => {
+    const col = document.createElement("div");
+    col.className = "lab-bar-col" + (idx === settledIndex ? " settled" : "");
+
+    const bar = document.createElement("div");
+    bar.className = "lab-bar";
+    bar.style.height = `${24 + val * 11}px`;
+    bar.textContent = String(val);
+
+    const indexTag = document.createElement("span");
+    indexTag.className = "lab-idx";
+    indexTag.textContent = idx === settledIndex ? "已归位" : `a[${idx}]`;
+
+    col.appendChild(bar);
+    col.appendChild(indexTag);
+    barsRow.appendChild(col);
+  });
+
+  stage.appendChild(barsRow);
   foot.remove();
   return wrap;
 }

@@ -1864,7 +1864,7 @@ function initHero3DOrb() {
 }
 
 // 初始化最近会话列表、3D 立体算法球 & 探测服务端状态
-/* ==================== 方案 3：60fps 黑洞奇点坍缩 → 宇宙大爆炸开场动画（1.45s 丝滑退场） ==================== */
+/* ==================== 方案 3：60fps 黑洞奇点坍缩 → 宇宙大爆炸开场动画（1.4s 丝滑退场） ==================== */
 function initBootSplash() {
   if (!els.bootSplash) return;
   const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -2255,7 +2255,6 @@ els.sidebarPracticeBtn?.addEventListener("click", () => {
   practiceCtrl?.openModal();
 });
 els.navPracticeBtn?.addEventListener("click", () => practiceCtrl?.openModal());
-document.getElementById("meta-practice-btn")?.addEventListener("click", () => practiceCtrl?.openModal());
 els.practiceClose?.addEventListener("click", () => practiceCtrl?.closeModal());
 els.practiceModal?.addEventListener("click", (e) => {
   if (e.target === els.practiceModal) practiceCtrl?.closeModal();

@@ -320,12 +320,15 @@ function refreshEngineIndicator() {
   if (useCloud) {
     els.modeDot.className = "mode-dot cloud";
     els.modeLabel.textContent = `百炼 · ${modelName}`;
-    els.welcomeEngineBadge.textContent = `已通过服务端安全接入阿里云百炼（${modelName}）· 你的思考，始终在场`;
+    if (els.welcomeEngineBadge) {
+      els.welcomeEngineBadge.textContent = `已通过服务端安全接入阿里云百炼（${modelName}）`;
+    }
   } else {
     els.modeDot.className = "mode-dot local";
     els.modeLabel.textContent = "本地引擎";
-    els.welcomeEngineBadge.textContent =
-      "当前使用本地离线引擎 · 服务端配置百炼 Secret 后自动升级真大模型";
+    if (els.welcomeEngineBadge) {
+      els.welcomeEngineBadge.textContent = "本地离线引擎";
+    }
   }
 
   els.accessTokenField.hidden = !serverStatus.requiresAccessToken;
@@ -728,10 +731,14 @@ async function runCloudApiTurn(userText, isSubstantiveAttempt) {
   setStreamingUI(true, `百炼 ${model} 思考中…`);
   const { body, badge, bubble } = createAssistantRow(`阿里云百炼（${model}）引导中`, false);
 
-  // 0 毫秒即时弹出概念微实验或代码流程图，不等大模型讲完一整段才看到交互实验！
-  const instantWidget = !isSubstantiveAttempt ? inferWidgetForFirstTurn(userText) : null;
+  // 0 毫秒即时弹出概念微实验或代码流程图（同一会话若已展示过实验或完成态快照，后续追问绝不重复插入初始实验）
+  const alreadyHasLab = learningSession.messages.some((m) => m.widget || m.bubbleSnapshot);
+  const instantWidget =
+    !alreadyHasLab && !isSubstantiveAttempt ? inferWidgetForFirstTurn(userText) : null;
   const instantFlowchart =
-    !instantWidget && !isSubstantiveAttempt && looksLikeCode(userText) ? userText : null;
+    !alreadyHasLab && !instantWidget && !isSubstantiveAttempt && looksLikeCode(userText)
+      ? userText
+      : null;
   let labMountedEarly = false;
   if (instantWidget || instantFlowchart) {
     mountConceptLab(body, instantWidget, instantFlowchart);
@@ -854,10 +861,13 @@ async function runCloudApiTurn(userText, isSubstantiveAttempt) {
       : meta?.stageLabel || `阿里云百炼（${model}）第 ${step} 步`;
     // 引导进行中统一使用底部单排快捷操作条，避免消息内再渲染第二排重复按钮遮挡正文
     const followups = [];
-    const resolvedWidget =
-      meta?.widget || instantWidget || (step === 1 && !isSubstantiveAttempt ? inferWidgetForFirstTurn(userText) : null);
+    const resolvedWidget = alreadyHasLab
+      ? null
+      : meta?.widget ||
+        instantWidget ||
+        (step === 1 && !isSubstantiveAttempt ? inferWidgetForFirstTurn(userText) : null);
     const flowchartCode =
-      !resolvedWidget && step === 1 && !isSubstantiveAttempt && looksLikeCode(userText)
+      !alreadyHasLab && !resolvedWidget && step === 1 && !isSubstantiveAttempt && looksLikeCode(userText)
         ? userText
         : null;
 

@@ -621,7 +621,7 @@ body {
 
 /* Phase 2 排版重做：800 字重 + 紧行高 1.12 + 笔刷高亮底线替代俗套全蓝字 */
 .hero-title {
-  margin: var(--space-5) 0 var(--space-3);
+  margin: 0 0 var(--space-3);
   font-size: clamp(28px, 4vw, 40px);
   font-weight: 800;
   line-height: 1.12;

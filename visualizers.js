@@ -367,8 +367,17 @@ function buildBubbleSortLab(options = {}) {
     }
     isAnimating = true;
     render(prevRects, swappedPairIds);
+    if (phase !== "done") {
+      // 动画期间明确禁用按钮，防止快速连点被吞掉却看似可点
+      swapBtn.disabled = true;
+      keepBtn.disabled = true;
+    }
     setTimeout(() => {
       isAnimating = false;
+      if (phase !== "done") {
+        swapBtn.disabled = false;
+        keepBtn.disabled = false;
+      }
     }, prefersReducedMotion() ? 0 : 370);
   };
 

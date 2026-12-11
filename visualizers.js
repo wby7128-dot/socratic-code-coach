@@ -188,7 +188,11 @@ function buildBubbleSortLab(options = {}) {
       `<div class="trace-line${line1Active ? " is-ctx" : ""}">for j in range(len(a) - 1):</div>` +
       `<div class="trace-line${line2Active ? " is-hot" : ""}">    if a[${activeJ}] &gt; a[${activeJ + 1}]:  <span class="trace-cmt"># ${a} &gt; ${b} → ${condTrue ? "True" : "False"}</span></div>` +
       `<div class="trace-line${line3Active ? " is-ok" : ""}">        a[j], a[j + 1] = a[j + 1], a[j]</div>` +
-      `<div class="trace-line${line4Active ? " is-ok" : ""}"># 第 1 轮结束：最大值 ${items[items.length - 1].val} 已归位末尾</div>` +
+      `<div class="trace-line${line4Active ? " is-ok" : ""}">${
+        phase === "done"
+          ? `# 第 1 轮结束：最大值 ${items[items.length - 1].val} 已归位末尾`
+          : "# 跑完本轮后，最大值将归位到数组末尾"
+      }</div>` +
       `</div>`;
   };
 

@@ -3196,3 +3196,191 @@ body.is-chat .composer-box {
   font-size: 12px;
   color: var(--text-3);
 }
+
+
+/* ==========================================================================
+   v6.0 1:1 像素级复刻参考图（哑光炭黑居中极简工作台 + 宇宙大爆炸开场）
+   ========================================================================== */
+:root {
+  --bg: #181818;
+  --surface-1: #1e1e1e;
+  --surface-2: #212121;
+  --surface-3: #2a2a2a;
+  --text-1: #ececec;
+  --text-2: #9b9b9b;
+  --text-3: #6e6e6e;
+  --border-1: #2a2a2a;
+  --border-2: #343434;
+}
+
+/* 还原参考图纯哑光深灰背景，关闭多余极光与网格干扰 */
+.ambient-bg {
+  display: none !important;
+}
+
+body.is-home .main-stage {
+  width: min(760px, 100%);
+  padding-top: clamp(56px, 12vh, 118px);
+  padding-bottom: 48px;
+}
+
+body.is-home .welcome-hero {
+  margin-bottom: 26px;
+}
+
+body.is-home .hero-emblem {
+  margin-bottom: 16px;
+  animation: none;
+  filter: none;
+}
+
+.minimal-hero-title {
+  margin: 0 0 10px;
+  font-size: clamp(24px, 3.2vw, 30px);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--text-1);
+  line-height: 1.3;
+}
+
+.minimal-hero-sub {
+  margin: 0;
+  font-size: 14px;
+  color: var(--text-2);
+  line-height: 1.5;
+}
+
+/* 1:1 复刻参考图大圆角居中输入框 */
+body.is-home .composer-box {
+  background: var(--surface-2);
+  border: 1px solid var(--border-2);
+  border-radius: 16px;
+  padding: 16px 16px 12px;
+  min-height: 122px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.28);
+}
+
+body.is-home .composer-box::before {
+  display: none;
+}
+
+/* 输入框下方元信息行（精确还原 📁 FadeMemo-web / ⎇ main ▾） */
+.workspace-meta {
+  margin-top: 12px;
+  padding: 0 4px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--text-3);
+}
+
+.meta-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--text-2);
+}
+
+.meta-link {
+  border: 0;
+  background: transparent;
+  padding: 2px 6px;
+  border-radius: 6px;
+  font: inherit;
+  cursor: pointer;
+  transition: background 0.14s, color 0.14s;
+}
+
+.meta-link:hover {
+  background: var(--surface-3);
+  color: var(--text-1);
+}
+
+/* 1:1 复刻参考图居中单排 4 枚单色极简暗黑胶囊 */
+.minimal-pills {
+  margin-top: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.minimal-pill {
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border-1);
+  background: #1f1f1f;
+  color: #b4b4b4;
+  font-size: 13px;
+  font-weight: 450;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.minimal-pill:hover {
+  background: #272727;
+  border-color: #3a3a3a;
+  color: #f0f0f0;
+}
+
+:root[data-theme="light"] .minimal-pill {
+  background: var(--surface-1);
+  color: var(--text-2);
+}
+
+/* 方案 3 黑洞大爆炸全屏开场 Canvas */
+.boot-splash.fx-bigbang {
+  background: #000000;
+}
+
+.boot-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.boot-brand {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  opacity: 0;
+  transform: scale(0.75);
+  filter: blur(8px);
+  transition: opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1), transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), filter 0.4s ease;
+}
+
+.boot-brand.show {
+  opacity: 1;
+  transform: scale(1);
+  filter: blur(0);
+}
+
+.boot-brand.burst {
+  opacity: 0;
+  transform: scale(1.55);
+  filter: blur(12px);
+}
+
+.boot-splash.fx-bigbang .boot-skip {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 5;
+  margin-top: 0;
+  background: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(8px);
+}

@@ -1864,7 +1864,7 @@ function initHero3DOrb() {
 }
 
 // 初始化最近会话列表、3D 立体算法球 & 探测服务端状态
-/* ==================== 需求 7：启动动画（1.2秒可跳过，适配减少动态效果） ==================== */
+/* ==================== 方案 3：60fps 黑洞奇点坍缩 → 宇宙大爆炸开场动画（1.45s 丝滑退场） ==================== */
 function initBootSplash() {
   if (!els.bootSplash) return;
   const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -1873,22 +1873,119 @@ function initBootSplash() {
     els.bootSplash.hidden = true;
     return;
   }
+
+  const canvas = document.getElementById("boot-canvas");
+  const brand = document.getElementById("boot-brand");
+  const ctx = canvas ? canvas.getContext("2d") : null;
+  let rafId = null;
   let closed = false;
+
   const closeSplash = () => {
     if (closed) return;
     closed = true;
     sessionStorage.setItem("socratic-boot-seen", "1");
+    if (rafId) cancelAnimationFrame(rafId);
     els.bootSplash.classList.add("fade-out");
     setTimeout(() => {
       els.bootSplash.hidden = true;
-    }, 240);
+    }, 360);
   };
+
   els.bootSkip?.addEventListener("click", (e) => {
     e.stopPropagation();
     closeSplash();
   });
   els.bootSplash.addEventListener("click", closeSplash);
-  setTimeout(closeSplash, 1250);
+
+  if (!ctx) {
+    setTimeout(closeSplash, 1100);
+    return;
+  }
+
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  const cx = w / 2;
+  const cy = h / 2;
+  canvas.width = w * dpr;
+  canvas.height = h * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  const colors = ["#38bdf8", "#60a5fa", "#a78bfa", "#f472b6", "#34d399", "#ffffff"];
+  const particles = Array.from({ length: 300 }, () => {
+    const angle = Math.random() * Math.PI * 2;
+    const radius = 70 + Math.random() * Math.max(w, h) * 0.58;
+    return {
+      angle,
+      radius,
+      angVel: 0.05 + Math.random() * 0.06,
+      burstVx: Math.cos(angle) * (9 + Math.random() * 22),
+      burstVy: Math.sin(angle) * (9 + Math.random() * 22),
+      x: cx + Math.cos(angle) * radius,
+      y: cy + Math.sin(angle) * radius,
+      size: 1.3 + Math.random() * 2.2,
+      c: colors[Math.floor(Math.random() * colors.length)],
+    };
+  });
+
+  const start = performance.now();
+  setTimeout(() => brand?.classList.add("show"), 260);
+  setTimeout(() => brand?.classList.add("burst"), 1020);
+  setTimeout(closeSplash, 1380);
+
+  const tick = (now) => {
+    if (closed) return;
+    const elapsed = now - start;
+    const exploded = elapsed >= 820;
+    ctx.globalCompositeOperation = "source-over";
+    ctx.fillStyle = exploded ? "rgba(0, 0, 0, 0.24)" : "rgba(0, 0, 0, 0.2)";
+    ctx.fillRect(0, 0, w, h);
+    ctx.globalCompositeOperation = "lighter";
+
+    if (!exploded) {
+      const p = elapsed / 820;
+      const gr = 18 + p * 110;
+      const g = ctx.createRadialGradient(cx, cy, 2, cx, cy, gr);
+      g.addColorStop(0, "rgba(255, 255, 255, 0.92)");
+      g.addColorStop(0.38, "rgba(56, 189, 248, 0.52)");
+      g.addColorStop(1, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(cx, cy, gr, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (elapsed < 1060) {
+      const r = (elapsed - 820) * 4.4;
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.82)";
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    for (const pt of particles) {
+      const px = pt.x, py = pt.y;
+      if (!exploded) {
+        pt.angle += pt.angVel * (1 + (elapsed / 820) * 2.1);
+        pt.radius *= 0.942;
+        pt.x = cx + Math.cos(pt.angle) * pt.radius;
+        pt.y = cy + Math.sin(pt.angle) * pt.radius;
+      } else {
+        pt.x += pt.burstVx;
+        pt.y += pt.burstVy;
+        pt.burstVx *= 0.968;
+        pt.burstVy *= 0.968;
+      }
+      ctx.strokeStyle = pt.c;
+      ctx.lineWidth = pt.size;
+      ctx.beginPath();
+      ctx.moveTo(px, py);
+      ctx.lineTo(pt.x, pt.y);
+      ctx.stroke();
+    }
+
+    rafId = requestAnimationFrame(tick);
+  };
+  rafId = requestAnimationFrame(tick);
 }
 
 /* ==================== 需求 3：桌面端可收缩侧边栏 + 状态记忆 + Ctrl/Cmd+B ==================== */
@@ -2158,6 +2255,7 @@ els.sidebarPracticeBtn?.addEventListener("click", () => {
   practiceCtrl?.openModal();
 });
 els.navPracticeBtn?.addEventListener("click", () => practiceCtrl?.openModal());
+document.getElementById("meta-practice-btn")?.addEventListener("click", () => practiceCtrl?.openModal());
 els.practiceClose?.addEventListener("click", () => practiceCtrl?.closeModal());
 els.practiceModal?.addEventListener("click", (e) => {
   if (e.target === els.practiceModal) practiceCtrl?.closeModal();

@@ -105,11 +105,11 @@
       <!-- 首页 Hero（复刻极简居中暗黑工作台） -->
       <section id="welcome" class="welcome-hero">
         <div class="hero-emblem" aria-hidden="true">
-          <svg viewBox="0 0 48 36" fill="none" width="46" height="34">
-            <path d="M18.5 9.5C13.8 9.5 10.5 13 10.5 18C10.5 23 13.8 26.5 18.5 26.5C20.8 26.5 22.8 25.5 24 23.9" stroke="currentColor" stroke-width="4.2" stroke-linecap="round"/>
-            <path d="M35.5 11.2C34 10 32.1 9.5 30 9.5C25.3 9.5 22 13 22 18C22 23 25.3 26.5 30 26.5C32.3 26.5 34.4 25.4 35.8 23.8" stroke="currentColor" stroke-width="4.2" stroke-linecap="round"/>
-            <path d="M17.5 18H29.5" stroke="#4f8cff" stroke-width="3.4" stroke-linecap="round"/>
-            <path d="M34.5 9.5L40 6L37.5 12" fill="#4f8cff"/>
+          <svg viewBox="0 0 48 36" fill="none" width="52" height="38">
+            <path d="M18.5 9.5C13.8 9.5 10.5 13 10.5 18C10.5 23 13.8 26.5 18.5 26.5C20.8 26.5 22.8 25.5 24 23.9" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+            <path d="M35.5 11.2C34 10 32.1 9.5 30 9.5C25.3 9.5 22 13 22 18C22 23 25.3 26.5 30 26.5C32.3 26.5 34.4 25.4 35.8 23.8" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+            <path d="M17.5 18H29.5" stroke="#5b8ef5" stroke-width="3.2" stroke-linecap="round"/>
+            <path d="M34.5 9.5L40 6L37.5 12" fill="#5b8ef5"/>
           </svg>
         </div>
         <h1 class="hero-title">今天想在 启思小答 里想明白什么？</h1>
@@ -160,10 +160,20 @@
                 <svg class="ic xs muted-ic" aria-hidden="true"><use href="#ic-chevron"/></svg>
               </button>
 
-              <button id="model-quick-btn" class="model-pill" type="button" title="选择百炼白名单模型">
-                <span id="model-quick-label">qwen-plus</span>
-                <svg class="ic xs muted-ic" aria-hidden="true"><use href="#ic-chevron"/></svg>
-              </button>
+              <div class="model-picker-wrap">
+                <button id="model-quick-btn" class="model-pill" type="button" aria-haspopup="listbox" aria-expanded="false" title="一键切换百炼模型">
+                  <span id="model-quick-label">qwen-plus</span>
+                  <svg class="ic xs muted-ic" aria-hidden="true"><use href="#ic-chevron"/></svg>
+                </button>
+                <div id="model-popover" class="model-popover" hidden role="listbox" aria-label="选择百炼模型">
+                  <button type="button" class="model-opt" data-model="qwen-plus"><strong>qwen-plus</strong><small>均衡推荐</small></button>
+                  <button type="button" class="model-opt" data-model="qwen-flash"><strong>qwen-flash</strong><small>极速低耗</small></button>
+                  <button type="button" class="model-opt" data-model="qwen-max"><strong>qwen-max</strong><small>强推理</small></button>
+                  <button type="button" class="model-opt" data-model="qwen3-coder-plus"><strong>qwen3-coder-plus</strong><small>代码专精</small></button>
+                  <button type="button" class="model-opt" data-model="kimi-k2.5"><strong>kimi-k2.5</strong><small>Kimi 托管</small></button>
+                  <button type="button" class="model-opt" data-model="deepseek-v3"><strong>deepseek-v3</strong><small>DeepSeek</small></button>
+                </div>
+              </div>
 
               <button id="stop-button" class="stop-btn" type="button" hidden aria-label="停止生成">
                 <svg class="ic sm" aria-hidden="true"><use href="#ic-stop"/></svg>
@@ -190,7 +200,7 @@
           </div>
 
           <div class="action-pills">
-            <button type="button" class="action-pill" data-prompt-id="topic_bubble">
+            <button type="button" class="action-pill featured-pill" data-prompt-id="topic_bubble">
               <svg class="ic sm" aria-hidden="true"><use href="#ic-flask"/></svg>
               <span>冒泡排序纸质演算板</span>
             </button>
@@ -211,8 +221,11 @@
           <!-- 最近会话列表（精确还原截图底部结构） -->
           <section class="recent-section" aria-label="最近会话">
             <div class="recent-head">
-              <strong>最近会话</strong>
-              <span>启思小答 · 仅存本机</span>
+              <div class="recent-head-left">
+                <strong>最近会话</strong>
+                <span>启思小答 · 仅存本机</span>
+              </div>
+              <button id="clear-history-btn" class="recent-clear" type="button" hidden>清空</button>
             </div>
             <div id="history-list" class="recent-list"></div>
           </section>

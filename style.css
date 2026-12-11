@@ -123,6 +123,11 @@ html, body {
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
+  background-image: radial-gradient(640px 260px at 50% 0%, rgba(91, 142, 245, 0.055), transparent 72%);
+}
+
+:root[data-theme="light"] .shell {
+  background-image: radial-gradient(640px 260px at 50% 0%, rgba(39, 84, 197, 0.045), transparent 72%);
 }
 
 /* ==================== 极简顶栏 ==================== */
@@ -139,9 +144,10 @@ body.is-chat .topbar {
 }
 
 .topbar-inner {
-  width: min(820px, 100%);
+  width: 100%;
+  max-width: 1120px;
   margin: 0 auto;
-  height: 54px;
+  height: 52px;
   padding: 0 var(--space-5);
   display: flex;
   align-items: center;
@@ -269,7 +275,7 @@ body.is-home .chat-only {
 }
 
 body.is-home .main-stage {
-  padding-top: clamp(44px, 11vh, 110px);
+  padding-top: clamp(32px, 8.5vh, 84px);
   padding-bottom: var(--space-8);
 }
 
@@ -294,10 +300,10 @@ body.is-chat .main-stage {
 
 .hero-title {
   margin: 0 0 8px;
-  font-size: clamp(22px, 3.2vw, 28px);
-  font-weight: 650;
+  font-size: clamp(23px, 3vw, 28px);
+  font-weight: 600;
   line-height: 1.3;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.015em;
   color: var(--text-1);
 }
 
@@ -346,7 +352,13 @@ body.is-chat .composer-box {
 }
 
 .composer-box:focus-within {
-  border-color: color-mix(in srgb, var(--text-2) 55%, var(--border-2));
+  border-color: #4a4a4a;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.05), var(--shadow-float);
+}
+
+:root[data-theme="light"] .composer-box:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-subtle), var(--shadow-raise);
 }
 
 #message-input {
@@ -437,6 +449,61 @@ body.is-chat .composer-box {
   color: var(--text-1);
 }
 
+.model-picker-wrap {
+  position: relative;
+}
+
+.model-popover {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 8px);
+  width: 224px;
+  padding: 5px;
+  border-radius: 11px;
+  background: var(--surface-2);
+  border: 1px solid var(--border-2);
+  box-shadow: var(--shadow-overlay);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  z-index: 40;
+}
+
+.model-opt {
+  width: 100%;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text-1);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+  text-align: left;
+  font-size: 12px;
+}
+
+.model-opt strong {
+  font-family: var(--font-mono);
+  font-weight: 600;
+}
+
+.model-opt small {
+  color: var(--text-3);
+  font-size: 11px;
+}
+
+.model-opt:hover,
+.model-opt.active {
+  background: var(--surface-3);
+}
+
+.model-opt.active strong {
+  color: var(--accent);
+}
+
 .mode-dot {
   width: 7px;
   height: 7px;
@@ -525,18 +592,45 @@ body.is-chat .composer-box {
   transform: translateY(-1px);
 }
 
+.action-pill.featured-pill .ic {
+  color: var(--accent);
+}
+
 /* 最近会话列表（精确还原参考图底部） */
 .recent-section {
-  width: min(640px, 100%);
+  width: min(680px, 100%);
   margin: 0 auto;
+  padding-top: 18px;
+  border-top: 1px solid var(--border-1);
 }
 
 .recent-head {
   display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  font-size: 12.5px;
+}
+
+.recent-head-left {
+  display: flex;
   align-items: baseline;
   gap: 8px;
-  margin-bottom: 10px;
-  font-size: 12.5px;
+}
+
+.recent-clear {
+  border: 0;
+  background: transparent;
+  color: var(--text-3);
+  font-size: 11.5px;
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: 5px;
+}
+
+.recent-clear:hover {
+  background: var(--surface-2);
+  color: var(--text-1);
 }
 
 .recent-head strong {

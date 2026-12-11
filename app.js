@@ -50,7 +50,7 @@ function mountConceptLab(body, widgetId, flowchartCode = null, bubbleSnapshot = 
 
 // 安全原则：localStorage 仅存主题、偏好与学习记录，绝不保存任何 API Key 或口令！
 const STORAGE_KEYS = {
-  theme: "socratic-coach-theme",
+  theme: "socratic-coach-theme-v2",
   mode: "socratic-coach-engine-mode",
   model: "socratic-coach-model",
   sessions: "socratic-coach-sessions-v1",
@@ -77,6 +77,8 @@ const els = {
   settingsBtn: document.getElementById("settings-btn"),
   modelQuickBtn: document.getElementById("model-quick-btn"),
   modelQuickLabel: document.getElementById("model-quick-label"),
+  modelPopover: document.getElementById("model-popover"),
+  clearHistoryBtn: document.getElementById("clear-history-btn"),
   modeDot: document.getElementById("mode-dot"),
   modeLabel: document.getElementById("mode-label"),
   settingsModal: document.getElementById("settings-modal"),
@@ -189,6 +191,7 @@ function formatRelativeTime(ts) {
 function renderHistorySidebar() {
   const list = loadSavedSessions();
   els.historyList.innerHTML = "";
+  if (els.clearHistoryBtn) els.clearHistoryBtn.hidden = list.length === 0;
   if (list.length === 0) {
     const empty = document.createElement("div");
     empty.className = "recent-empty";
@@ -384,7 +387,50 @@ function closeSettings() {
 }
 
 els.settingsBtn.addEventListener("click", openSettings);
-if (els.modelQuickBtn) els.modelQuickBtn.addEventListener("click", openSettings);
+
+// 内联模型快速下拉菜单（无需打开弹窗即可 1 秒切 qwen-plus / kimi-k2.5）
+function syncModelPopoverActive() {
+  if (!els.modelPopover) return;
+  const cur = getEffectiveModel();
+  els.modelPopover.querySelectorAll(".model-opt").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.model === cur);
+  });
+}
+
+if (els.modelQuickBtn && els.modelPopover) {
+  els.modelQuickBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const opening = els.modelPopover.hidden;
+    els.modelPopover.hidden = !opening;
+    els.modelQuickBtn.setAttribute("aria-expanded", String(opening));
+    if (opening) syncModelPopoverActive();
+  });
+
+  els.modelPopover.querySelectorAll(".model-opt").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      config.model = btn.dataset.model;
+      localStorage.setItem(STORAGE_KEYS.model, config.model);
+      els.modelPopover.hidden = true;
+      els.modelQuickBtn.setAttribute("aria-expanded", "false");
+      refreshEngineIndicator();
+    });
+  });
+
+  document.addEventListener("click", (e) => {
+    if (!els.modelPopover.hidden && !e.target.closest(".model-picker-wrap")) {
+      els.modelPopover.hidden = true;
+      els.modelQuickBtn.setAttribute("aria-expanded", "false");
+    }
+  });
+}
+
+if (els.clearHistoryBtn) {
+  els.clearHistoryBtn.addEventListener("click", () => {
+    saveSessionsList([]);
+    renderHistorySidebar();
+  });
+}
+
 els.settingsClose.addEventListener("click", closeSettings);
 els.settingsModal.addEventListener("click", (e) => {
   if (e.target === els.settingsModal) closeSettings();

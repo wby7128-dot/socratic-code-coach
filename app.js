@@ -444,15 +444,23 @@ async function probeServerStatus() {
   refreshEngineIndicator();
 }
 
-/* ==================== 主题切换（默认晴空棱镜明亮白，支持一键切深空暗黑） ==================== */
+/* ==================== 主题切换（仅存各自设备本机 localStorage，每人独立互不影响） ==================== */
+const themeToggleLabel = document.getElementById("theme-toggle-label");
+function syncThemeLabel(theme) {
+  if (themeToggleLabel) {
+    themeToggleLabel.textContent = theme === "dark" ? "切浅色" : "切深色";
+  }
+}
 const savedTheme = localStorage.getItem(STORAGE_KEYS.theme) || "light";
 document.documentElement.setAttribute("data-theme", savedTheme);
+syncThemeLabel(savedTheme);
 
 els.themeToggle.addEventListener("click", () => {
-  const cur = document.documentElement.getAttribute("data-theme") || "dark";
+  const cur = document.documentElement.getAttribute("data-theme") || "light";
   const next = cur === "dark" ? "light" : "dark";
   document.documentElement.setAttribute("data-theme", next);
   localStorage.setItem(STORAGE_KEYS.theme, next);
+  syncThemeLabel(next);
 });
 
 /* ==================== 设置弹窗 ==================== */

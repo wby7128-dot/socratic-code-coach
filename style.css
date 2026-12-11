@@ -4040,3 +4040,28 @@ body.is-home .composer-box:focus-within {
   .wb-vp-hud-tr { display: none; }
   .wb-vp-hud-tl { right: 12px; justify-content: space-between; }
 }
+
+/* 顶栏明暗黑白互换提示胶囊（清晰易懂、仅存本机） */
+.theme-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border-2);
+  background: color-mix(in srgb, var(--surface-1) 88%, transparent);
+  color: var(--text-2);
+  font-size: 12px;
+  font-weight: 550;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.theme-pill-btn:hover {
+  background: var(--surface-3);
+  color: var(--text-1);
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border-2));
+}

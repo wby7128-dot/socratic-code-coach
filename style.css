@@ -4065,3 +4065,47 @@ body.is-home .composer-box:focus-within {
   color: var(--text-1);
   border-color: color-mix(in srgb, var(--accent) 45%, var(--border-2));
 }
+
+
+/* ==========================================================================
+   v8.7 全屏沉浸式多层次渐变色背景渲染（深色模式 + 浅色模式双全屏覆盖）
+   ========================================================================== */
+:root[data-theme="dark"] body,
+:root[data-theme="dark"] .v7-ambient {
+  background:
+    radial-gradient(ellipse 75% 58% at 14% 12%, rgba(59, 130, 246, 0.34), transparent 62%),
+    radial-gradient(ellipse 70% 56% at 86% 18%, rgba(168, 85, 247, 0.32), transparent 62%),
+    radial-gradient(ellipse 68% 52% at 22% 88%, rgba(6, 182, 212, 0.24), transparent 64%),
+    radial-gradient(ellipse 64% 50% at 82% 86%, rgba(236, 72, 153, 0.20), transparent 64%),
+    linear-gradient(135deg, #0b1126 0%, #161132 38%, #0e1c3a 72%, #0a1829 100%);
+  background-attachment: fixed;
+}
+
+:root[data-theme="dark"] .topbar {
+  background: rgba(13, 18, 38, 0.68);
+  border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+}
+
+:root[data-theme="dark"] .sidebar {
+  background: rgba(12, 17, 36, 0.78);
+  border-right: 1px solid rgba(148, 163, 184, 0.12);
+}
+
+:root[data-theme="light"] body,
+:root[data-theme="light"] .v7-ambient {
+  background:
+    radial-gradient(ellipse 76% 54% at 12% 8%, rgba(56, 189, 248, 0.32), transparent 60%),
+    radial-gradient(ellipse 70% 52% at 88% 12%, rgba(167, 139, 250, 0.30), transparent 60%),
+    radial-gradient(ellipse 68% 50% at 18% 92%, rgba(52, 211, 153, 0.24), transparent 62%),
+    radial-gradient(ellipse 66% 48% at 86% 90%, rgba(251, 113, 133, 0.20), transparent 62%),
+    linear-gradient(135deg, #eaf4ff 0%, #f1ebff 38%, #e9fbf5 72%, #fff0f6 100%);
+  background-attachment: fixed;
+}
+
+:root[data-theme="light"] .topbar {
+  background: rgba(240, 246, 255, 0.72);
+}
+
+:root[data-theme="light"] .sidebar {
+  background: rgba(255, 255, 255, 0.76);
+}

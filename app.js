@@ -1345,6 +1345,18 @@ document.querySelectorAll(".sidebar-quick-btn").forEach((btn) => {
   });
 });
 
+document.querySelectorAll(".spline-nav-link").forEach((btn) => {
+  btn.addEventListener("click", () => launchStarterPrompt(btn.dataset.promptId));
+});
+
+const focusComposerHero = () => {
+  if (!els.input) return;
+  els.input.scrollIntoView({ behavior: "smooth", block: "center" });
+  setTimeout(() => els.input.focus(), 220);
+};
+document.getElementById("hero-cta-ask")?.addEventListener("click", focusComposerHero);
+document.getElementById("hero-start-top")?.addEventListener("click", focusComposerHero);
+
 if (els.insertSampleBtn) {
   els.insertSampleBtn.addEventListener("click", () => {
     els.input.value = STARTER_PROMPTS.bug_avg;
@@ -1431,67 +1443,90 @@ function startCoachFromBubbleLab(result) {
   scrollToBottom();
 }
 
-/* ==================== Spline 风格可交互 3D 立体算法球 ==================== */
+/* ==================== Spline 1:1 同款 3D 点云城市 + 透视网格 + 立体多面体视口 ==================== */
 function initHero3DOrb() {
   const canvas = document.getElementById("hero-3d-canvas");
   if (!canvas) return;
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
 
-  const size = 168;
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  canvas.width = size * dpr;
-  canvas.height = size * dpr;
-  canvas.style.width = `${size}px`;
-  canvas.style.height = `${size}px`;
-  ctx.scale(dpr, dpr);
-
-  // 正二十面体（外层立体网格）
-  const phi = (1 + Math.sqrt(5)) / 2;
-  const norm = (x, y, z, r = 1) => {
-    const l = Math.hypot(x, y, z) || 1;
-    return [x / l * r, y / l * r, z / l * r];
+  let width = 560;
+  let height = 380;
+  const resize = () => {
+    const parent = canvas.parentElement;
+    const rect = parent ? parent.getBoundingClientRect() : { width: 560, height: 380 };
+    width = Math.max(260, Math.round(rect.width || 560));
+    height = Math.max(240, Math.round(rect.height || 380));
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = width * dpr;
+    canvas.height = height * dpr;
+    canvas.style.width = `${width}px`;
+    canvas.style.height = `${height}px`;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   };
-  const outerVerts = [
-    [-1, phi, 0], [1, phi, 0], [-1, -phi, 0], [1, -phi, 0],
-    [0, -1, phi], [0, 1, phi], [0, -1, -phi], [0, 1, -phi],
-    [phi, 0, -1], [phi, 0, 1], [-phi, 0, -1], [-phi, 0, 1],
-  ].map(([x, y, z]) => norm(x, y, z, 1));
+  resize();
+  if (typeof ResizeObserver !== "undefined" && canvas.parentElement) {
+    new ResizeObserver(resize).observe(canvas.parentElement);
+  } else {
+    window.addEventListener("resize", resize);
+  }
 
-  const outerEdges = [];
-  for (let i = 0; i < outerVerts.length; i++) {
-    for (let j = i + 1; j < outerVerts.length; j++) {
-      const d = Math.hypot(
-        outerVerts[i][0] - outerVerts[j][0],
-        outerVerts[i][1] - outerVerts[j][1],
-        outerVerts[i][2] - outerVerts[j][2]
-      );
-      if (d < 1.15) outerEdges.push([i, j]);
+  // 1) Spline 同款 3D 透视地面网格线
+  const gridLines = [];
+  const gridHalf = 2.6;
+  const gridSteps = 8;
+  for (let i = -gridSteps; i <= gridSteps; i++) {
+    const p = (i / gridSteps) * gridHalf;
+    gridLines.push([[p, 0.72, -gridHalf], [p, 0.72, gridHalf]]);
+    gridLines.push([[-gridHalf, 0.72, p], [gridHalf, 0.72, p]]);
+  }
+
+  // 2) Spline launch-hero 同款 3D 点云建筑群（5x5 发光立体柱塔，像数据与算法城市）
+  const towers = [];
+  const heights = [
+    0.38, 0.65, 0.92, 0.58, 0.34,
+    0.52, 1.05, 1.48, 0.88, 0.48,
+    0.76, 1.32, 1.72, 1.18, 0.64,
+    0.45, 0.96, 1.24, 0.82, 0.42,
+    0.30, 0.54, 0.74, 0.48, 0.28,
+  ];
+  let idx = 0;
+  for (let gx = -2; gx <= 2; gx++) {
+    for (let gz = -2; gz <= 2; gz++) {
+      const h = heights[idx++];
+      const cx = gx * 0.54;
+      const cz = gz * 0.54;
+      const hw = 0.17;
+      const phase = (gx * 1.3 + gz * 0.9) * 0.7;
+      const isHeroTower = gx === 0 && gz === 0;
+      const isGoldTower = (gx === 1 && gz === 0) || (gx === -1 && gz === 1);
+      towers.push({ cx, cz, hw, h, phase, isHeroTower, isGoldTower });
     }
   }
 
-  // 内层反向旋转正八面体核心
-  const innerVerts = [
-    [0.52, 0, 0], [-0.52, 0, 0],
-    [0, 0.52, 0], [0, -0.52, 0],
-    [0, 0, 0.52], [0, 0, -0.52],
+  // 3) 上方悬浮正八面体棱镜（算法核心）
+  const prismVerts = [
+    [0, -1.28, 0], [0, -0.76, 0],
+    [0.24, -1.02, 0], [-0.24, -1.02, 0],
+    [0, -1.02, 0.24], [0, -1.02, -0.24],
   ];
-  const innerEdges = [
+  const prismEdges = [
     [0, 2], [0, 3], [0, 4], [0, 5],
     [1, 2], [1, 3], [1, 4], [1, 5],
     [2, 4], [4, 3], [3, 5], [5, 2],
   ];
 
-  // 外围悬浮环绕数据粒子
-  const ringDots = Array.from({ length: 22 }, (_, i) => {
-    const a = (i / 22) * Math.PI * 2;
-    return { a, r: 1.26 + (i % 3) * 0.06, y: Math.sin(a * 3) * 0.14 };
+  // 4) 环绕星点粒子
+  const stars = Array.from({ length: 42 }, (_, i) => {
+    const a = (i / 42) * Math.PI * 2;
+    const r = 1.65 + (i % 5) * 0.22;
+    return { a, r, y: -0.9 + ((i * 37) % 100) / 100 * 1.4 };
   });
 
   let rotX = 0.42;
-  let rotY = 0.35;
+  let rotY = 0.62;
   let velX = 0;
-  let velY = 0.0085;
+  let velY = 0.0042;
   let dragging = false;
   let lastX = 0;
   let lastY = 0;
@@ -1509,10 +1544,10 @@ function initHero3DOrb() {
     const dy = e.clientY - lastY;
     lastX = e.clientX;
     lastY = e.clientY;
-    velY = dx * 0.011;
-    velX = dy * 0.011;
+    velY = dx * 0.009;
+    velX = dy * 0.006;
     rotY += velY;
-    rotX += velX;
+    rotX = Math.max(0.14, Math.min(1.05, rotX + velX));
   });
   const endDrag = () => { dragging = false; };
   canvas.addEventListener("pointerup", endDrag);
@@ -1528,84 +1563,134 @@ function initHero3DOrb() {
     return [x1, y2, z2];
   };
 
-  const project = ([x, y, z]) => {
-    const fov = 178;
-    const dist = 3.15;
+  const project = (pt) => {
+    const [x, y, z] = rotatePt(pt, rotX, rotY);
+    const fov = Math.min(width, height) * 0.96;
+    const dist = 5.1;
     const scale = fov / (dist - z);
-    return { x: size / 2 + x * scale, y: size / 2 + y * scale, z, scale };
+    return { x: width / 2 + x * scale, y: height * 0.56 + y * scale, z, scale };
   };
 
   const renderFrame = () => {
-    ctx.clearRect(0, 0, size, size);
+    ctx.clearRect(0, 0, width, height);
     const isLight = document.documentElement.dataset.theme === "light";
 
-    // 核心辉光
-    const glow = ctx.createRadialGradient(size / 2, size / 2, 4, size / 2, size / 2, 68);
-    glow.addColorStop(0, isLight ? "rgba(59, 130, 246, 0.24)" : "rgba(56, 189, 248, 0.34)");
-    glow.addColorStop(0.55, isLight ? "rgba(99, 102, 241, 0.10)" : "rgba(99, 102, 241, 0.14)");
-    glow.addColorStop(1, "rgba(0, 0, 0, 0)");
-    ctx.fillStyle = glow;
-    ctx.beginPath();
-    ctx.arc(size / 2, size / 2, 68, 0, Math.PI * 2);
-    ctx.fill();
+    // 背景径向冷蓝柔光
+    const bgGlow = ctx.createRadialGradient(width * 0.5, height * 0.52, 10, width * 0.5, height * 0.52, Math.min(width, height) * 0.62);
+    bgGlow.addColorStop(0, isLight ? "rgba(74, 136, 255, 0.14)" : "rgba(74, 136, 255, 0.16)");
+    bgGlow.addColorStop(0.55, isLight ? "rgba(6, 182, 212, 0.05)" : "rgba(56, 189, 248, 0.06)");
+    bgGlow.addColorStop(1, "rgba(0, 0, 0, 0)");
+    ctx.fillStyle = bgGlow;
+    ctx.fillRect(0, 0, width, height);
 
-    // 内层八面体
-    const inProj = innerVerts.map((v) => project(rotatePt(v, -rotX * 0.9, -rotY * 1.25)));
-    ctx.lineWidth = 1.1;
-    for (const [a, b] of innerEdges) {
-      const p1 = inProj[a], p2 = inProj[b];
-      const depth = (p1.z + p2.z) * 0.5;
-      const alpha = Math.max(0.18, Math.min(0.85, 0.45 + depth * 0.45));
-      ctx.strokeStyle = isLight ? `rgba(79, 70, 229, ${alpha})` : `rgba(167, 139, 250, ${alpha})`;
+    // 1) 透视网格地板
+    ctx.lineWidth = 1;
+    for (const [a, b] of gridLines) {
+      const p1 = project(a);
+      const p2 = project(b);
+      const avgZ = (p1.z + p2.z) * 0.5;
+      const alpha = Math.max(0.04, Math.min(0.22, 0.11 + avgZ * 0.04));
+      ctx.strokeStyle = isLight ? `rgba(15, 23, 42, ${alpha})` : `rgba(255, 255, 255, ${alpha})`;
       ctx.beginPath();
       ctx.moveTo(p1.x, p1.y);
       ctx.lineTo(p2.x, p2.y);
       ctx.stroke();
     }
 
-    // 外层正二十面体（按深度排序）
-    const outProj = outerVerts.map((v) => project(rotatePt(v, rotX, rotY)));
-    const sortedEdges = outerEdges
-      .map(([a, b]) => ({ a, b, z: (outProj[a].z + outProj[b].z) * 0.5 }))
-      .sort((e1, e2) => e1.z - e2.z);
+    // 2) 3D 点云建筑群（按深度排序）
+    const base = 0.72;
+    const sortedTowers = towers
+      .map((tw) => {
+        const pulse = 0.92 + Math.sin(t * 0.028 + tw.phase) * 0.08;
+        const curH = tw.h * pulse;
+        const center = project([tw.cx, base - curH * 0.5, tw.cz]);
+        return { tw, curH, depth: center.z };
+      })
+      .sort((a, b) => a.depth - b.depth);
 
-    for (const { a, b, z } of sortedEdges) {
-      const p1 = outProj[a], p2 = outProj[b];
-      const alpha = Math.max(0.12, Math.min(0.95, 0.36 + z * 0.52));
-      const grad = ctx.createLinearGradient(p1.x, p1.y, p2.x, p2.y);
-      if (isLight) {
-        grad.addColorStop(0, `rgba(37, 99, 235, ${alpha})`);
-        grad.addColorStop(1, `rgba(6, 182, 212, ${alpha})`);
-      } else {
-        grad.addColorStop(0, `rgba(56, 189, 248, ${alpha})`);
-        grad.addColorStop(1, `rgba(96, 165, 250, ${alpha})`);
-      }
-      ctx.strokeStyle = grad;
-      ctx.lineWidth = z > 0 ? 1.55 : 0.9;
-      ctx.beginPath();
-      ctx.moveTo(p1.x, p1.y);
-      ctx.lineTo(p2.x, p2.y);
-      ctx.stroke();
-    }
+    for (const { tw, curH } of sortedTowers) {
+      const { cx, cz, hw, isHeroTower, isGoldTower } = tw;
+      const topY = base - curH;
+      const bPts = [
+        project([cx - hw, base, cz - hw]),
+        project([cx + hw, base, cz - hw]),
+        project([cx + hw, base, cz + hw]),
+        project([cx - hw, base, cz + hw]),
+      ];
+      const tPts = [
+        project([cx - hw, topY, cz - hw]),
+        project([cx + hw, topY, cz - hw]),
+        project([cx + hw, topY, cz + hw]),
+        project([cx - hw, topY, cz + hw]),
+      ];
 
-    // 外层发光顶点
-    for (const p of outProj) {
-      const alpha = Math.max(0.22, Math.min(1, 0.48 + p.z * 0.55));
-      const radius = p.z > 0 ? 2.8 : 1.7;
-      ctx.fillStyle = isLight ? `rgba(37, 99, 235, ${alpha})` : `rgba(224, 242, 254, ${alpha})`;
+      // 柔和半透明体块填充
+      ctx.fillStyle = isHeroTower
+        ? "rgba(74, 136, 255, 0.24)"
+        : isGoldTower
+          ? "rgba(229, 192, 123, 0.16)"
+          : isLight
+            ? "rgba(59, 130, 246, 0.10)"
+            : "rgba(148, 163, 184, 0.08)";
       ctx.beginPath();
-      ctx.arc(p.x, p.y, radius, 0, Math.PI * 2);
+      ctx.moveTo(tPts[0].x, tPts[0].y);
+      ctx.lineTo(tPts[1].x, tPts[1].y);
+      ctx.lineTo(tPts[2].x, tPts[2].y);
+      ctx.lineTo(tPts[3].x, tPts[3].y);
+      ctx.closePath();
       ctx.fill();
+
+      // 立体线框
+      ctx.strokeStyle = isHeroTower
+        ? "rgba(96, 165, 250, 0.88)"
+        : isGoldTower
+          ? "rgba(229, 192, 123, 0.72)"
+          : isLight
+            ? "rgba(37, 99, 235, 0.32)"
+            : "rgba(148, 163, 184, 0.34)";
+      ctx.lineWidth = isHeroTower ? 1.4 : 0.9;
+      ctx.beginPath();
+      for (let k = 0; k < 4; k++) {
+        const nk = (k + 1) % 4;
+        ctx.moveTo(tPts[k].x, tPts[k].y);
+        ctx.lineTo(tPts[nk].x, tPts[nk].y);
+        ctx.moveTo(bPts[k].x, bPts[k].y);
+        ctx.lineTo(tPts[k].x, tPts[k].y);
+      }
+      ctx.stroke();
+
+      // 顶角发光点云节点
+      ctx.fillStyle = isHeroTower ? "#60a5fa" : isGoldTower ? "#facc15" : isLight ? "#2563eb" : "#e2e8f0";
+      for (const p of tPts) {
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, isHeroTower ? 2.1 : 1.35, 0, Math.PI * 2);
+        ctx.fill();
+      }
     }
 
-    // 轨道粒子
-    for (const d of ringDots) {
-      const angle = d.a + t * 0.012;
-      const pt = project(rotatePt([Math.cos(angle) * d.r, d.y, Math.sin(angle) * d.r], rotX * 0.55 + 0.35, rotY * 0.4));
-      const alpha = Math.max(0.12, Math.min(0.85, 0.38 + pt.z * 0.4));
-      ctx.fillStyle = isLight ? `rgba(14, 165, 233, ${alpha})` : `rgba(52, 211, 153, ${alpha})`;
+    // 3) 悬浮棱镜核心
+    const pFloat = Math.sin(t * 0.04) * 0.08;
+    const prPts = prismVerts.map(([x, y, z]) => {
+      const [rx, ry, rz] = rotatePt([x, y + 1.02, z], 0, t * 0.025);
+      return project([rx, ry - 1.02 + pFloat, rz]);
+    });
+    ctx.strokeStyle = isLight ? "rgba(37, 99, 235, 0.85)" : "rgba(56, 189, 248, 0.9)";
+    ctx.lineWidth = 1.35;
+    ctx.beginPath();
+    for (const [a, b] of prismEdges) {
+      ctx.moveTo(prPts[a].x, prPts[a].y);
+      ctx.lineTo(prPts[b].x, prPts[b].y);
+    }
+    ctx.stroke();
+
+    // 4) 环绕粒子
+    for (const st of stars) {
+      const a = st.a + t * 0.005;
+      const p = project([Math.cos(a) * st.r, st.y, Math.sin(a) * st.r]);
+      const alpha = Math.max(0.12, Math.min(0.75, 0.42 + p.z * 0.14));
+      ctx.fillStyle = isLight ? `rgba(59, 130, 246, ${alpha})` : `rgba(186, 230, 253, ${alpha})`;
       ctx.beginPath();
-      ctx.arc(pt.x, pt.y, pt.z > 0 ? 1.8 : 1.1, 0, Math.PI * 2);
+      ctx.arc(p.x, p.y, p.z > 0 ? 1.5 : 1, 0, Math.PI * 2);
       ctx.fill();
     }
   };
@@ -1619,9 +1704,7 @@ function initHero3DOrb() {
       t += 1;
       if (!dragging) {
         rotY += velY;
-        rotX += velX;
-        velY = velY * 0.96 + 0.0068 * 0.04;
-        velX = velX * 0.94 + Math.sin(t * 0.015) * 0.00025;
+        velY = velY * 0.96 + 0.0038 * 0.04;
       }
       renderFrame();
     }

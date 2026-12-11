@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="dark light">
   <title>启思小答｜苏格拉底式编程教练</title>
-  <link rel="stylesheet" href="style.css?v=3.1">
+  <link rel="stylesheet" href="style.css?v=4.0">
 </head>
 <body class="is-home">
   <!-- 统一 24x24 / 1.6px 线性 SVG 图标库 -->
@@ -144,19 +144,30 @@
       </div>
     </aside>
 
-    <!-- 极简顶栏（左上角常驻侧边栏按钮，进入对话后展示返回、当前标题与 3 步进度） -->
+    <!-- Spline 风格极简纯黑毛玻璃顶栏（左上角常驻侧边栏按钮） -->
     <header class="topbar">
       <div class="topbar-inner">
         <div class="topbar-left">
           <button id="sidebar-toggle" class="sidebar-toggle-btn" type="button" title="打开学习记录与侧边栏" aria-label="打开侧边栏" aria-expanded="false" aria-controls="sidebar">
             <svg class="ic sm" aria-hidden="true"><use href="#ic-menu"/></svg>
           </button>
+          <a href="#" class="spline-logo home-only" aria-label="启思小答首页">
+            <span class="spline-orb-icon" aria-hidden="true"></span>
+            <span>启思小答</span>
+          </a>
           <button id="brand-home" class="ghost-btn chat-only" type="button" title="返回首页">
             <svg class="ic" aria-hidden="true"><use href="#ic-back"/></svg>
             <span>首页</span>
           </button>
           <span id="topbar-title" class="topbar-title chat-only">启思小答</span>
         </div>
+
+        <nav class="spline-nav home-only" aria-label="快捷入口">
+          <button type="button" class="spline-nav-link" data-prompt-id="topic_bubble">算法可视化</button>
+          <button type="button" class="spline-nav-link" data-prompt-id="topic_binary">二分实验</button>
+          <button type="button" class="spline-nav-link" data-prompt-id="bug_avg">代码体检</button>
+          <button type="button" class="spline-nav-link" data-prompt-id="security_login">安全排查</button>
+        </nav>
 
         <div class="topbar-actions">
           <div id="progress-pill" class="progress-pill" hidden aria-label="当前引导进度">
@@ -175,135 +186,183 @@
           <button id="theme-toggle" class="icon-btn" type="button" title="切换深色/暖白主题" aria-label="切换深色或暖白主题">
             <svg class="ic sm" aria-hidden="true"><use href="#ic-sun-moon"/></svg>
           </button>
+          <button id="hero-start-top" class="spline-top-cta home-only" type="button">开始提问</button>
         </div>
       </div>
     </header>
 
     <!-- 主居中画布 -->
     <main class="main-stage">
-      <!-- 首页 Hero（融合 Spline 交互式 3D 立体算法球 + CAD 四角选中框排版） -->
+      <!-- 1:1 复刻 Spline 官网超大高对比 Hero + CAD 四角选中框 + 双胶囊 CTA -->
       <section id="welcome" class="welcome-hero">
-        <div class="hero-3d-stage" title="拖拽或移动鼠标可旋转 3D 立体算法球">
-          <canvas id="hero-3d-canvas" width="220" height="220" aria-label="可交互 3D 立体算法球"></canvas>
-          <div class="hero-3d-gizmo" aria-hidden="true">
-            <span class="gz-x">X</span>
-            <span class="gz-y">Y</span>
-            <span class="gz-z">Z</span>
-          </div>
-        </div>
-        <div class="hero-live-pill">
-          <span class="live-dot" aria-hidden="true"></span>
-          <span>苏格拉底考官在线 · 拖拽上方 3D 模型可旋转</span>
-        </div>
-        <h1 class="hero-title">
-          <span class="hero-dim">今天想在</span>
-          <span class="cad-box">
-            <span class="cad-tag" aria-hidden="true">SOCRATIC · 3D</span>
-            <span class="cad-handle tl" aria-hidden="true"></span>
-            <span class="cad-handle tr" aria-hidden="true"></span>
-            <span class="cad-handle bl" aria-hidden="true"></span>
-            <span class="cad-handle br" aria-hidden="true"></span>
-            <span class="brand-shimmer">启思小答</span>
+        <h1 class="spline-hero-title">
+          <span class="spline-line-dim">
+            为你的 <span class="spline-ul">独立思考</span> 和 <span class="spline-ul">代码体检</span> 打造的
           </span>
-          <span class="hero-dim">里想明白什么？</span>
+          <span class="spline-line-main">
+            <span class="cad-box">
+              <span class="cad-tag" aria-hidden="true">SOCRATIC · 3D</span>
+              <span class="cad-handle tl" aria-hidden="true"></span>
+              <span class="cad-handle tr" aria-hidden="true"></span>
+              <span class="cad-handle bl" aria-hidden="true"></span>
+              <span class="cad-handle br" aria-hidden="true"></span>
+              <span class="cad-text">3D 启思</span>
+            </span>
+            <span class="spline-white">AI 教练</span>
+          </span>
         </h1>
-        <p class="hero-sub">粘贴代码体检、亲手推演算法，绝不直接替你写作业。</p>
+        <p class="hero-sub">粘贴报错代码或问算法与高数，先看 3D 图示建立直觉，再一步步引导你自己想明白。</p>
+
+        <div class="spline-cta-row">
+          <button id="hero-cta-ask" class="spline-btn-white" type="button">免费开始提问</button>
+          <button class="spline-btn-glass action-pill" type="button" data-prompt-id="topic_bubble">
+            <span class="spline-btn-dot" aria-hidden="true"></span>
+            <span>体验 3D 冒泡排序</span>
+          </button>
+        </div>
       </section>
 
       <!-- 对话流（点击胶囊或发送后出现） -->
       <section id="conversation" class="conversation" hidden aria-live="polite"></section>
 
-      <!-- 统一核心输入框（DeepSeek / ChatGPT 级极简设计：不遮挡正文，单按钮选模型） -->
+      <!-- Spline 同款 launch-hero 双栏工作台（首页：左 AI 面板 + 右 3D 视口；进入对话后自动收起右侧，输入框沉底） -->
       <section class="composer-dock">
-        <form id="chat-form" class="composer-box">
-          <textarea
-            id="message-input"
-            rows="2"
-            maxlength="4000"
-            placeholder="随便问点什么，或粘贴一段作业代码…"
-            autocomplete="off"
-          ></textarea>
-
-          <div class="composer-bar">
-            <div class="composer-left">
-              <button id="insert-sample-btn" class="bar-icon-btn" type="button" title="插入一段示例代码进行体检" aria-label="插入示例代码">
-                <svg class="ic" aria-hidden="true"><use href="#ic-plus"/></svg>
-              </button>
-              <span id="status-text" class="status-text" aria-live="polite"></span>
+        <div class="wb-shell">
+          <div class="wb-topbar home-only">
+            <div class="wb-dots" aria-hidden="true">
+              <span></span><span></span><span></span>
             </div>
+            <div class="wb-title">启思小答 Studio · 交互式 3D 推理工作台</div>
+            <div class="wb-badge">
+              <span class="live-dot" aria-hidden="true"></span>
+              <span>考官已就位</span>
+            </div>
+          </div>
 
-            <div class="composer-right">
-              <div class="model-picker-wrap">
-                <button id="model-quick-btn" class="model-pill" type="button" aria-haspopup="listbox" aria-expanded="false" title="切换 AI 模型">
-                  <span id="mode-dot" class="mode-dot local" aria-hidden="true"></span>
-                  <span id="model-quick-label">千问 Plus</span>
-                  <svg class="ic xs muted-ic" aria-hidden="true"><use href="#ic-chevron"/></svg>
-                </button>
-                <div id="model-popover" class="model-popover" hidden role="listbox" aria-label="选择 AI 模型">
-                  <div class="model-popover-head">选择思考模型（按强弱与特长）</div>
-                  <button type="button" class="model-opt" data-model="qwen-max">
-                    <span class="model-opt-top"><strong>千问 Max</strong><span class="model-tier tier-best">最强推理</span></span>
-                    <small>难题、高数、复杂算法首选</small>
-                  </button>
-                  <button type="button" class="model-opt" data-model="qwen3-coder-plus">
-                    <span class="model-opt-top"><strong>千问 Coder</strong><span class="model-tier tier-code">写码专精</span></span>
-                    <small>查 Bug、代码体检最强</small>
-                  </button>
-                  <button type="button" class="model-opt" data-model="deepseek-v3">
-                    <span class="model-opt-top"><strong>DeepSeek V3</strong><span class="model-tier">理科逻辑</span></span>
-                    <small>讲原理清晰稳健</small>
-                  </button>
-                  <button type="button" class="model-opt" data-model="kimi-k2.5">
-                    <span class="model-opt-top"><strong>Kimi K2.5</strong><span class="model-tier">长题细讲</span></span>
-                    <small>长代码与耐心引导</small>
-                  </button>
-                  <button type="button" class="model-opt" data-model="qwen-plus">
-                    <span class="model-opt-top"><strong>千问 Plus</strong><span class="model-tier tier-rec">默认推荐</span></span>
-                    <small>速度快效果好，日常均衡</small>
-                  </button>
-                  <button type="button" class="model-opt" data-model="qwen-flash">
-                    <span class="model-opt-top"><strong>千问 Flash</strong><span class="model-tier">极速省流</span></span>
-                    <small>秒回，简单题够用</small>
-                  </button>
-                  <div class="model-popover-foot">
-                    <button id="settings-btn" class="model-settings-link" type="button">
-                      <span id="mode-label">引擎与离线设置…</span>
-                    </button>
+          <div class="wb-grid">
+            <!-- 左栏：AI 提问与模型切换（Spline 左侧 Agent 栏） -->
+            <div class="wb-left">
+              <div class="wb-agent-feed home-only">
+                <div class="wb-agent-row">
+                  <span class="wb-agent-avatar">启</span>
+                  <div class="wb-agent-msg">
+                    <strong>苏格拉底教练</strong>
+                    <p>绝不直接甩完整作业源码——粘贴代码或问一个原理，我带你一步步推演。</p>
                   </div>
+                </div>
+
+                <div class="wb-quick-label">点一个直接体验</div>
+                <div class="action-pills">
+                  <button type="button" class="action-pill pill-cobalt" data-prompt-id="topic_bubble">
+                    <span class="pill-ic-wrap"><svg class="ic xs" aria-hidden="true"><use href="#ic-flask"/></svg></span>
+                    <span>冒泡排序可视化演示</span>
+                  </button>
+                  <button type="button" class="action-pill pill-cyan" data-prompt-id="topic_binary">
+                    <span class="pill-ic-wrap"><svg class="ic xs" aria-hidden="true"><use href="#ic-search-code"/></svg></span>
+                    <span>二分查找缩区间实验</span>
+                  </button>
+                  <button type="button" class="action-pill pill-amber" data-prompt-id="bug_avg">
+                    <span class="pill-ic-wrap"><svg class="ic xs" aria-hidden="true"><use href="#ic-bug"/></svg></span>
+                    <span>体检平均分代码隐患</span>
+                  </button>
+                  <button type="button" class="action-pill pill-emerald" data-prompt-id="security_login">
+                    <span class="pill-ic-wrap"><svg class="ic xs" aria-hidden="true"><use href="#ic-shield"/></svg></span>
+                    <span>排查登录 SQL 注入</span>
+                  </button>
                 </div>
               </div>
 
-              <button id="stop-button" class="stop-btn" type="button" hidden aria-label="停止生成">
-                <svg class="ic sm" aria-hidden="true"><use href="#ic-stop"/></svg>
-              </button>
-              <button id="send-button" class="send-btn" type="submit" aria-label="发送">
-                <svg class="ic sm" aria-hidden="true"><use href="#ic-send"/></svg>
-              </button>
+              <form id="chat-form" class="composer-box">
+                <textarea
+                  id="message-input"
+                  rows="2"
+                  maxlength="4000"
+                  placeholder="随便问点什么，或粘贴一段作业代码…"
+                  autocomplete="off"
+                ></textarea>
+
+                <div class="composer-bar">
+                  <div class="composer-left">
+                    <button id="insert-sample-btn" class="bar-icon-btn" type="button" title="插入一段示例代码进行体检" aria-label="插入示例代码">
+                      <svg class="ic" aria-hidden="true"><use href="#ic-plus"/></svg>
+                    </button>
+                    <span id="status-text" class="status-text" aria-live="polite"></span>
+                  </div>
+
+                  <div class="composer-right">
+                    <div class="model-picker-wrap">
+                      <button id="model-quick-btn" class="model-pill" type="button" aria-haspopup="listbox" aria-expanded="false" title="切换 AI 模型">
+                        <span id="mode-dot" class="mode-dot local" aria-hidden="true"></span>
+                        <span id="model-quick-label">千问 Plus</span>
+                        <svg class="ic xs muted-ic" aria-hidden="true"><use href="#ic-chevron"/></svg>
+                      </button>
+                      <div id="model-popover" class="model-popover" hidden role="listbox" aria-label="选择 AI 模型">
+                        <div class="model-popover-head">选择思考模型（按强弱与特长）</div>
+                        <button type="button" class="model-opt" data-model="qwen-max">
+                          <span class="model-opt-top"><strong>千问 Max</strong><span class="model-tier tier-best">最强推理</span></span>
+                          <small>难题、高数、复杂算法首选</small>
+                        </button>
+                        <button type="button" class="model-opt" data-model="qwen3-coder-plus">
+                          <span class="model-opt-top"><strong>千问 Coder</strong><span class="model-tier tier-code">写码专精</span></span>
+                          <small>查 Bug、代码体检最强</small>
+                        </button>
+                        <button type="button" class="model-opt" data-model="deepseek-v3">
+                          <span class="model-opt-top"><strong>DeepSeek V3</strong><span class="model-tier">理科逻辑</span></span>
+                          <small>讲原理清晰稳健</small>
+                        </button>
+                        <button type="button" class="model-opt" data-model="kimi-k2.5">
+                          <span class="model-opt-top"><strong>Kimi K2.5</strong><span class="model-tier">长题细讲</span></span>
+                          <small>长代码与耐心引导</small>
+                        </button>
+                        <button type="button" class="model-opt" data-model="qwen-plus">
+                          <span class="model-opt-top"><strong>千问 Plus</strong><span class="model-tier tier-rec">默认推荐</span></span>
+                          <small>速度快效果好，日常均衡</small>
+                        </button>
+                        <button type="button" class="model-opt" data-model="qwen-flash">
+                          <span class="model-opt-top"><strong>千问 Flash</strong><span class="model-tier">极速省流</span></span>
+                          <small>秒回，简单题够用</small>
+                        </button>
+                        <div class="model-popover-foot">
+                          <button id="settings-btn" class="model-settings-link" type="button">
+                            <span id="mode-label">引擎与离线设置…</span>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+
+                    <button id="stop-button" class="stop-btn" type="button" hidden aria-label="停止生成">
+                      <svg class="ic sm" aria-hidden="true"><use href="#ic-stop"/></svg>
+                    </button>
+                    <button id="send-button" class="send-btn" type="submit" aria-label="发送">
+                      <svg class="ic sm" aria-hidden="true"><use href="#ic-send"/></svg>
+                    </button>
+                  </div>
+                </div>
+              </form>
+            </div>
+
+            <!-- 右栏：Spline 标志性 3D 透视网格 + 立体点云矩阵视口（支持 360° 拖拽旋转） -->
+            <div class="wb-right home-only" title="按住拖拽可 360° 旋转 3D 算法矩阵">
+              <div class="wb-vp-hud-tl">
+                <span class="vp-pill">Algorithm City · 3D</span>
+                <span class="vp-dim">640 × 380</span>
+              </div>
+              <div class="wb-vp-hud-tr">
+                <span class="live-dot" aria-hidden="true"></span>
+                <span>拖拽旋转 3D 视角</span>
+              </div>
+              <canvas id="hero-3d-canvas" aria-label="可拖拽旋转 3D 算法点云城市视口"></canvas>
+              <div class="hero-3d-gizmo" aria-hidden="true">
+                <span class="gz-x">X</span>
+                <span class="gz-y">Y</span>
+                <span class="gz-z">Z</span>
+              </div>
             </div>
           </div>
-        </form>
+        </div>
 
-        <!-- 首页输入框下方：清爽快捷体验 + 有记录时才展示最近会话 -->
+        <!-- 有历史记录时展示最近会话 -->
         <div id="home-extras" class="home-extras">
-          <div class="action-pills">
-            <button type="button" class="action-pill pill-cobalt" data-prompt-id="topic_bubble">
-              <span class="pill-ic-wrap"><svg class="ic xs" aria-hidden="true"><use href="#ic-flask"/></svg></span>
-              <span>冒泡排序可视化演示</span>
-            </button>
-            <button type="button" class="action-pill pill-cyan" data-prompt-id="topic_binary">
-              <span class="pill-ic-wrap"><svg class="ic xs" aria-hidden="true"><use href="#ic-search-code"/></svg></span>
-              <span>二分查找缩区间实验</span>
-            </button>
-            <button type="button" class="action-pill pill-amber" data-prompt-id="bug_avg">
-              <span class="pill-ic-wrap"><svg class="ic xs" aria-hidden="true"><use href="#ic-bug"/></svg></span>
-              <span>体检这段平均分代码</span>
-            </button>
-            <button type="button" class="action-pill pill-emerald" data-prompt-id="security_login">
-              <span class="pill-ic-wrap"><svg class="ic xs" aria-hidden="true"><use href="#ic-shield"/></svg></span>
-              <span>排查登录 SQL 隐患</span>
-            </button>
-          </div>
-
           <section id="recent-section" class="recent-section" aria-label="最近会话" hidden>
             <div class="recent-head">
               <div class="recent-head-left">
@@ -370,6 +429,6 @@
     </div>
   </div>
 
-  <script type="module" src="app.js?v=3.1"></script>
+  <script type="module" src="app.js?v=4.0"></script>
 </body>
 </html>

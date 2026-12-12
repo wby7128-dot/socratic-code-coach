@@ -4545,3 +4545,67 @@ body.is-home .wb-right {
   min-height: 360px !important;
   border-radius: 0 0 18px 18px !important;
 }
+
+/* ==========================================================================
+   v12.0 细节修复：二分 9 格不换行 + 实验室弹窗可读性放大 + 深蓝中心视觉增强
+   ========================================================================== */
+.bs-cells,
+.bs-array,
+.lab-cells,
+.lab-array {
+  display: grid !important;
+  grid-template-columns: repeat(9, minmax(0, 1fr)) !important;
+  gap: 6px !important;
+  width: 100% !important;
+}
+
+.bs-cell,
+.lab-cell {
+  min-width: 0 !important;
+  width: 100% !important;
+  padding: 8px 2px !important;
+  text-align: center !important;
+  font-size: 14px !important;
+}
+
+/* 实验室弹窗字号与行距放大，手机端也能轻松看清 */
+.lab-modal-body,
+.lab-modal-body p,
+.lab-modal-body .viz-sub,
+.lab-modal-body .viz-foot {
+  font-size: 14.5px !important;
+  line-height: 1.65 !important;
+}
+
+.lab-modal-body pre,
+.lab-modal-body code,
+.lab-modal-body .viz-code-line {
+  font-size: 14px !important;
+  line-height: 1.65 !important;
+}
+
+/* 深色默认首屏视觉中心：柔和深蓝渐变 + 柔和发光算法工作台 */
+:root[data-theme="dark"] body.is-home {
+  background: radial-gradient(ellipse 80% 50% at 50% 0%, rgba(37, 99, 235, 0.22), transparent 65%), #0b1120 !important;
+}
+
+:root[data-theme="dark"] body.is-home .wb-shell {
+  box-shadow: 0 24px 64px rgba(2, 6, 23, 0.65), 0 0 0 1px rgba(96, 165, 250, 0.18) !important;
+}
+
+/* 移动端 390px 防止任何弹窗或表格横向溢出 */
+@media (max-width: 520px) {
+  .bs-cells,
+  .bs-array {
+    gap: 4px !important;
+  }
+  .bs-cell {
+    font-size: 12.5px !important;
+    padding: 6px 1px !important;
+  }
+  .practice-card,
+  .lab-modal-card {
+    width: calc(100vw - 16px) !important;
+    max-width: calc(100vw - 16px) !important;
+  }
+}

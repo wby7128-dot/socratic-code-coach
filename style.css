@@ -4480,3 +4480,41 @@ body.is-resizing *::after {
     -webkit-backdrop-filter: blur(6px) !important;
   }
 }
+
+/* ==========================================================================
+   v9.4 提问输入框单独成行置顶（工作台上方满宽，下方展示算法可视化）
+   ========================================================================== */
+body.is-home .wb-grid {
+  display: flex !important;
+  flex-direction: column !important;
+  grid-template-columns: 1fr !important;
+}
+
+body.is-home .wb-left {
+  width: 100% !important;
+  max-width: 100% !important;
+  min-height: auto !important;
+  border-right: none !important;
+  border-bottom: 1px solid var(--border) !important;
+  padding: 18px 20px !important;
+  gap: 12px !important;
+  justify-content: flex-start !important;
+}
+
+/* 提问输入框放在最上面，单独占满一行 */
+body.is-home .wb-left .composer-box {
+  order: -1 !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  margin-top: 0 !important;
+}
+
+body.is-home .wb-left .wb-agent-feed {
+  margin-top: 0 !important;
+}
+
+body.is-home .wb-right {
+  width: 100% !important;
+  min-height: 360px !important;
+  border-radius: 0 0 18px 18px !important;
+}

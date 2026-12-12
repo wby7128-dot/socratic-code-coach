@@ -4501,12 +4501,39 @@ body.is-home .wb-left {
   justify-content: flex-start !important;
 }
 
-/* 提问输入框放在最上面，单独占满一行 */
+/* 提问输入框放在最上面，单独占满一行并放大突出 */
 body.is-home .wb-left .composer-box {
   order: -1 !important;
   width: 100% !important;
   max-width: 100% !important;
   margin-top: 0 !important;
+  padding: 16px 20px 14px !important;
+  border-radius: 18px !important;
+  border: 1.5px solid rgba(59, 130, 246, 0.42) !important;
+  box-shadow: 0 12px 32px rgba(37, 99, 235, 0.12), 0 2px 8px rgba(15, 23, 42, 0.06) !important;
+  transition: border-color 180ms ease, box-shadow 180ms ease !important;
+}
+
+body.is-home .wb-left .composer-box:focus-within {
+  border-color: #2563eb !important;
+  box-shadow: 0 14px 36px rgba(37, 99, 235, 0.18), 0 0 0 4px rgba(59, 130, 246, 0.14) !important;
+}
+
+:root[data-theme="dark"] body.is-home .wb-left .composer-box {
+  border-color: rgba(96, 165, 250, 0.45) !important;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42), 0 0 0 1px rgba(96, 165, 250, 0.18) !important;
+}
+
+body.is-home .wb-left .composer-box textarea {
+  min-height: 86px !important;
+  font-size: 16.5px !important;
+  line-height: 1.65 !important;
+}
+
+body.is-home .wb-left .composer-box .send-btn {
+  width: 40px !important;
+  height: 40px !important;
+  border-radius: 12px !important;
 }
 
 body.is-home .wb-left .wb-agent-feed {

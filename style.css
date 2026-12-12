@@ -5112,26 +5112,26 @@ body.is-home .wb-shell { animation: spaceRise 660ms cubic-bezier(0.2, 0.8, 0.2, 
 }
 
 /* ==========================================================================
-   v9.9.2 增强首屏背后氛围渲染色（深色深空极光蓝青 + 浅色晴空冰蓝柔光）
+   v9.9.3 恢复经典晴空棱镜蓝紫粉多色渐变氛围渲染（深浅双主题同步）
    ========================================================================== */
 :root[data-theme="dark"] body.is-home {
-  background-color: #030712 !important;
+  background-color: #070814 !important;
   background-image:
-    radial-gradient(ellipse 85% 58% at calc(50% + var(--px) * 1.4) calc(14% + var(--py) * 1.4), rgba(14, 165, 233, 0.42), transparent 64%),
-    radial-gradient(ellipse 68% 48% at calc(20% - var(--px)) calc(34% - var(--py)), rgba(34, 211, 238, 0.28), transparent 60%),
-    radial-gradient(ellipse 64% 46% at calc(82% + var(--px)) calc(42% + var(--py)), rgba(59, 130, 246, 0.30), transparent 62%),
-    radial-gradient(ellipse 75% 50% at 50% 82%, rgba(2, 132, 199, 0.20), transparent 65%),
-    linear-gradient(rgba(56, 189, 248, 0.06) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(56, 189, 248, 0.06) 1px, transparent 1px),
-    linear-gradient(180deg, #030917 0%, #071630 48%, #040b1a 100%) !important;
+    radial-gradient(ellipse 72% 52% at calc(22% + var(--px)) calc(14% + var(--py)), rgba(59, 130, 246, 0.36), transparent 62%),
+    radial-gradient(ellipse 68% 50% at calc(78% - var(--px)) calc(18% + var(--py)), rgba(168, 85, 247, 0.34), transparent 60%),
+    radial-gradient(ellipse 60% 46% at 50% 44%, rgba(236, 72, 153, 0.22), transparent 62%),
+    radial-gradient(ellipse 75% 50% at 50% 85%, rgba(99, 102, 241, 0.22), transparent 65%),
+    linear-gradient(rgba(148, 163, 184, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148, 163, 184, 0.05) 1px, transparent 1px),
+    linear-gradient(180deg, #070814 0%, #0e1026 50%, #080918 100%) !important;
   background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 42px 42px, 42px 42px, 100% 100% !important;
 }
 
 :root[data-theme="light"] body.is-home {
-  background-color: #f0f6ff !important;
+  background-color: #f6f7ff !important;
   background-image:
-    radial-gradient(ellipse 80% 52% at 50% 8%, rgba(56, 189, 248, 0.26), transparent 62%),
-    radial-gradient(ellipse 60% 45% at 16% 32%, rgba(34, 211, 238, 0.20), transparent 58%),
-    radial-gradient(ellipse 62% 46% at 84% 36%, rgba(96, 165, 250, 0.24), transparent 60%),
-    linear-gradient(180deg, #eaf4ff 0%, #f5f9ff 52%, #edf5ff 100%) !important;
+    radial-gradient(ellipse 72% 50% at 18% 10%, rgba(96, 165, 250, 0.34), transparent 60%),
+    radial-gradient(ellipse 68% 48% at 82% 14%, rgba(192, 132, 252, 0.32), transparent 58%),
+    radial-gradient(ellipse 60% 44% at 52% 38%, rgba(244, 114, 182, 0.22), transparent 60%),
+    linear-gradient(180deg, #eef4ff 0%, #f7f4ff 52%, #f4f7ff 100%) !important;
 }

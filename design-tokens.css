@@ -1,141 +1,183 @@
 /* ==========================================================================
-   启思小答 V2.0 — Cool Glass Design System Tokens (v10.1)
-   清冷、低饱和、干净、通透的校园 AI 产品视觉规范
+   启思小答 V4.0 — Semantic Design System Tokens (v11.0)
+   Linear 视觉秩序 × Apple macOS 清冷磨砂玻璃 × Vercel Geist 工程化规范
    ========================================================================== */
 
 :root,
 :root[data-theme="light"] {
-  /* 1. 色彩体系（V2.0 基准色板） */
-  --ds-bg: #F4F7FA;
-  --ds-bg-subtle: #EDF3F8;
-  --ds-surface-solid: #FFFFFF;
-  --ds-surface-glass: rgba(255, 255, 255, 0.78);
-  --ds-surface-glass-strong: rgba(255, 255, 255, 0.88);
-  --ds-surface-hover: #F7FAFC;
+  /* 1. 语义化色彩体系（90% 中性灰白 / 8% 结构层次 / 2% 品牌强调） */
+  --color-bg: #F5F7FA;
+  --color-surface: #FFFFFF;
+  --color-surface-subtle: #F0F3F7;
+  --color-surface-hover: #F7F9FC;
 
-  --ds-text-primary: #202B38;
-  --ds-text-secondary: #687586;
-  --ds-text-muted: #9AA5B1;
-  --ds-text-inverse: #FFFFFF;
+  --color-text-primary: #202631;
+  --color-text-secondary: #586575;
+  --color-text-muted: #64748B;
+  --color-text-inverse: #FFFFFF;
 
-  --ds-border: #E6EBF0;
-  --ds-border-strong: #D4DEE8;
-  --ds-border-glass: rgba(230, 235, 240, 0.85);
+  --color-border: #E2E8F0;
+  --color-border-strong: #CBD5E1;
 
-  /* 唯一品牌主色：清冷灰蓝（低饱和、专业、克制） */
-  --ds-accent: #607F9F;
-  --ds-accent-hover: #496987;
-  --ds-accent-subtle: #EDF3F8;
-  --ds-accent-border: rgba(96, 127, 159, 0.34);
+  /* 唯一品牌强调色：低饱和冷灰蓝 */
+  --color-accent: #526F91;
+  --color-accent-hover: #3F5978;
+  --color-accent-subtle: #EAF0F6;
+  --color-accent-border: rgba(82, 111, 145, 0.34);
 
-  /* 语义状态色（仅用于明确状态反馈） */
-  --ds-success: #2E7D5B;
-  --ds-success-bg: rgba(46, 125, 91, 0.09);
-  --ds-warning: #A66E24;
-  --ds-warning-bg: rgba(166, 110, 36, 0.09);
-  --ds-danger: #B84242;
-  --ds-danger-bg: rgba(184, 66, 66, 0.09);
+  /* 语义状态色（仅用于状态反馈） */
+  --color-success: #2A7454;
+  --color-success-bg: rgba(42, 116, 84, 0.08);
+  --color-warning: #9C6720;
+  --color-warning-bg: rgba(156, 103, 32, 0.08);
+  --color-danger: #B33F3F;
+  --color-danger-bg: rgba(179, 63, 63, 0.08);
 
-  /* 2. 玻璃材质（仅用于顶栏、浮动区、弹窗、主要容器） */
-  --ds-blur: blur(12px);
-  --ds-blur-strong: blur(16px);
+  /* 2. 清冷磨砂玻璃材质（仅用于顶栏、浮动工具栏、弹窗、主要容器） */
+  --glass-bg: rgba(255, 255, 255, 0.80);
+  --glass-bg-strong: rgba(255, 255, 255, 0.90);
+  --glass-border: rgba(226, 232, 240, 0.88);
+  --glass-blur: blur(14px);
+  --glass-blur-strong: blur(18px);
 
-  /* 3. 阴影体系（仅保留三级轻柔阴影，无悬浮果冻感） */
-  --ds-shadow-sm: 0 1px 2px rgba(32, 43, 56, 0.04);
-  --ds-shadow-md: 0 6px 20px rgba(32, 43, 56, 0.06);
-  --ds-shadow-lg: 0 14px 36px rgba(32, 43, 56, 0.10);
+  /* 3. 阴影体系（克制三级，普通内容无悬浮感） */
+  --shadow-sm: 0 1px 2px rgba(32, 38, 49, 0.04);
+  --shadow-md: 0 6px 20px rgba(32, 38, 49, 0.05);
+  --shadow-lg: 0 16px 40px rgba(32, 38, 49, 0.09);
 
-  /* 4. 圆角体系（严格四级） */
-  --ds-radius-sm: 6px;   /* 小型控件 */
-  --ds-radius-md: 10px;  /* 普通按钮和输入框 */
-  --ds-radius-lg: 14px;  /* 常规卡片 */
-  --ds-radius-xl: 18px;  /* 主要容器（Studio / 弹窗） */
+  /* 4. 有限圆角体系（6 / 8 / 12 / 16px） */
+  --radius-sm: 6px;         /* 小型组件 / 标签 */
+  --radius-control: 8px;    /* 普通控件：按钮、输入框 */
+  --radius-card: 12px;      /* 内容卡片 */
+  --radius-container: 16px; /* 大型容器：Studio、弹窗 */
 
-  /* 5. 字号体系（严格六级） */
-  --ds-font-sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --ds-font-mono: "JetBrains Mono", "Cascadia Code", "Fira Code", Consolas, monospace;
-  --ds-text-xs: 12px;    /* L4 辅助说明 */
-  --ds-text-sm: 14px;    /* L3 次级信息 */
-  --ds-text-body: 16px;  /* L2/L3 常规正文 */
-  --ds-text-h3: 20px;    /* L2 模块标题 */
-  --ds-text-h2: 24px;    /* L1/L2 页面标题 */
-  --ds-text-h1: clamp(28px, 3.4vw, 34px); /* L1 重要展示内容 */
+  /* 5. 字体与字号体系（400 / 500 / 600） */
+  --font-sans: "Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Code", "Fira Code", Consolas, monospace;
+  --text-xs: 12px;
+  --text-sm: 13.5px;
+  --text-body: 15.5px;
+  --text-h3: 18px;
+  --text-h2: 24px;
+  --text-h1: clamp(30px, 3.2vw, 36px);
 
-  /* 6. 间距体系（4 / 8 / 12 / 16 / 24 / 32 / 48） */
-  --ds-space-1: 4px;
-  --ds-space-2: 8px;
-  --ds-space-3: 12px;
-  --ds-space-4: 16px;
-  --ds-space-6: 24px;
-  --ds-space-8: 32px;
-  --ds-space-12: 48px;
+  /* 6. 4px / 8px 间距体系 */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-16: 64px;
 
-  --ds-ease: 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  /* 7. 动效体系 */
+  --motion-fast: 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --motion-panel: 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
 
-  /* 映射旧变量以无缝兼容全站已有组件 */
-  --bg: var(--ds-bg);
-  --bg-2: var(--ds-surface-solid);
-  --surface: var(--ds-surface-solid);
-  --surface-2: var(--ds-bg-subtle);
-  --text: var(--ds-text-primary);
-  --text-2: var(--ds-text-secondary);
-  --muted: var(--ds-text-muted);
-  --border: var(--ds-border);
-  --border-2: var(--ds-border-strong);
-  --accent: var(--ds-accent);
-  --accent-2: var(--ds-accent-hover);
-  --accent-soft: var(--ds-accent-subtle);
-  --ok: var(--ds-success);
-  --warn: var(--ds-warning);
-  --err: var(--ds-danger);
+  /* 兼容映射（--ds-* 与旧变量无缝桥接） */
+  --ds-bg: var(--color-bg);
+  --ds-bg-subtle: var(--color-surface-subtle);
+  --ds-surface-solid: var(--color-surface);
+  --ds-surface-glass: var(--glass-bg);
+  --ds-surface-glass-strong: var(--glass-bg-strong);
+  --ds-surface-hover: var(--color-surface-hover);
+  --ds-text-primary: var(--color-text-primary);
+  --ds-text-secondary: var(--color-text-secondary);
+  --ds-text-muted: var(--color-text-muted);
+  --ds-text-inverse: var(--color-text-inverse);
+  --ds-border: var(--color-border);
+  --ds-border-strong: var(--color-border-strong);
+  --ds-border-glass: var(--glass-border);
+  --ds-accent: var(--color-accent);
+  --ds-accent-hover: var(--color-accent-hover);
+  --ds-accent-subtle: var(--color-accent-subtle);
+  --ds-accent-border: var(--color-accent-border);
+  --ds-success: var(--color-success);
+  --ds-success-bg: var(--color-success-bg);
+  --ds-warning: var(--color-warning);
+  --ds-warning-bg: var(--color-warning-bg);
+  --ds-danger: var(--color-danger);
+  --ds-danger-bg: var(--color-danger-bg);
+  --ds-blur: var(--glass-blur);
+  --ds-blur-strong: var(--glass-blur-strong);
+  --ds-shadow-sm: var(--shadow-sm);
+  --ds-shadow-md: var(--shadow-md);
+  --ds-shadow-lg: var(--shadow-lg);
+  --ds-radius-sm: var(--radius-sm);
+  --ds-radius-md: var(--radius-control);
+  --ds-radius-lg: var(--radius-card);
+  --ds-radius-xl: var(--radius-container);
+  --ds-font-sans: var(--font-sans);
+  --ds-font-mono: var(--font-mono);
+  --ds-text-xs: var(--text-xs);
+  --ds-text-sm: var(--text-sm);
+  --ds-text-body: var(--text-body);
+  --ds-text-h3: var(--text-h3);
+  --ds-text-h2: var(--text-h2);
+  --ds-text-h1: var(--text-h1);
+  --ds-ease: var(--motion-fast);
+
+  --bg: var(--color-bg);
+  --bg-2: var(--color-surface);
+  --surface: var(--color-surface);
+  --surface-2: var(--color-surface-subtle);
+  --text: var(--color-text-primary);
+  --text-2: var(--color-text-secondary);
+  --muted: var(--color-text-muted);
+  --border: var(--color-border);
+  --border-2: var(--color-border-strong);
+  --accent: var(--color-accent);
+  --accent-2: var(--color-accent-hover);
+  --accent-soft: var(--color-accent-subtle);
+  --ok: var(--color-success);
+  --warn: var(--color-warning);
+  --err: var(--color-danger);
 }
 
 :root[data-theme="dark"] {
-  --ds-bg: #11161D;
-  --ds-bg-subtle: #18202A;
-  --ds-surface-solid: #161D26;
-  --ds-surface-glass: rgba(22, 29, 38, 0.78);
-  --ds-surface-glass-strong: rgba(22, 29, 38, 0.88);
-  --ds-surface-hover: #1E2733;
+  --color-bg: #10141A;
+  --color-surface: #151B23;
+  --color-surface-subtle: #1B222C;
+  --color-surface-hover: #202834;
 
-  --ds-text-primary: #E8EEF4;
-  --ds-text-secondary: #9AA8B8;
-  --ds-text-muted: #6E7E90;
-  --ds-text-inverse: #FFFFFF;
+  --color-text-primary: #E7ECF2;
+  --color-text-secondary: #98A4B3;
+  --color-text-muted: #6C7A8C;
+  --color-text-inverse: #FFFFFF;
 
-  --ds-border: rgba(230, 235, 240, 0.10);
-  --ds-border-strong: rgba(230, 235, 240, 0.18);
-  --ds-border-glass: rgba(230, 235, 240, 0.14);
+  --color-border: rgba(226, 232, 240, 0.10);
+  --color-border-strong: rgba(226, 232, 240, 0.18);
 
-  --ds-accent: #7A9EC2;
-  --ds-accent-hover: #90B2D4;
-  --ds-accent-subtle: rgba(122, 158, 194, 0.14);
-  --ds-accent-border: rgba(122, 158, 194, 0.36);
+  --color-accent: #7393B8;
+  --color-accent-hover: #89A8CA;
+  --color-accent-subtle: rgba(115, 147, 184, 0.14);
+  --color-accent-border: rgba(115, 147, 184, 0.36);
 
-  --ds-success: #4AA87D;
-  --ds-success-bg: rgba(74, 168, 125, 0.14);
-  --ds-warning: #D49A42;
-  --ds-warning-bg: rgba(212, 154, 66, 0.14);
-  --ds-danger: #D96666;
-  --ds-danger-bg: rgba(217, 102, 102, 0.14);
+  --color-success: #4AA87D;
+  --color-success-bg: rgba(74, 168, 125, 0.14);
+  --color-warning: #D49A42;
+  --color-warning-bg: rgba(212, 154, 66, 0.14);
+  --color-danger: #D96666;
+  --color-danger-bg: rgba(217, 102, 102, 0.14);
 
-  --ds-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.24);
-  --ds-shadow-md: 0 8px 24px rgba(0, 0, 0, 0.34);
-  --ds-shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.48);
+  --glass-bg: rgba(21, 27, 35, 0.80);
+  --glass-bg-strong: rgba(21, 27, 35, 0.90);
+  --glass-border: rgba(226, 232, 240, 0.13);
 
-  --bg: var(--ds-bg);
-  --bg-2: var(--ds-surface-solid);
-  --surface: var(--ds-surface-solid);
-  --surface-2: var(--ds-bg-subtle);
-  --text: var(--ds-text-primary);
-  --text-2: var(--ds-text-secondary);
-  --muted: var(--ds-text-muted);
-  --border: var(--ds-border);
-  --border-2: var(--ds-border-strong);
-  --accent: var(--ds-accent);
-  --accent-2: var(--ds-accent-hover);
-  --accent-soft: var(--ds-accent-subtle);
-  --ok: var(--ds-success);
-  --warn: var(--ds-warning);
-  --err: var(--ds-danger);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.26);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.36);
+  --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.50);
+}
+
+/* 不支持 backdrop-filter 时的稳定实色降级方案 */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root,
+  :root[data-theme="light"],
+  :root[data-theme="dark"] {
+    --glass-bg: var(--color-surface);
+    --glass-bg-strong: var(--color-surface);
+    --ds-surface-glass: var(--color-surface);
+    --ds-surface-glass-strong: var(--color-surface);
+  }
 }

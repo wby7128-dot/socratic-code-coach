@@ -165,8 +165,7 @@ body.is-home .welcome-hero {
   display: none;
 }
 
-/* 4. 统一按钮体系（放弃 999px 果冻气泡，全部统一 --ds-radius-md） */
-.spline-top-cta,
+/* 4. 统一按钮体系（严格单一主操作原则：顶栏入口退居次级，核心 CTA 独占唯一品牌强调色） */
 .spline-btn-white,
 .v7-btn-glow,
 :root[data-theme="light"] .v7-btn-glow,
@@ -174,16 +173,15 @@ body.is-home .welcome-hero {
 .sidebar-new-btn,
 .p-btn.primary,
 .save-btn {
-  border-radius: var(--ds-radius-md) !important;
-  background: var(--ds-accent) !important;
-  border: 1px solid var(--ds-accent) !important;
-  color: var(--ds-text-inverse) !important;
-  box-shadow: var(--ds-shadow-sm) !important;
-  font-weight: 600;
-  transition: background var(--ds-ease), border-color var(--ds-ease), opacity var(--ds-ease) !important;
+  border-radius: var(--radius-control) !important;
+  background: var(--color-accent) !important;
+  border: 1px solid var(--color-accent) !important;
+  color: var(--color-text-inverse) !important;
+  box-shadow: var(--shadow-sm) !important;
+  font-weight: 500;
+  transition: background var(--motion-fast), border-color var(--motion-fast), opacity var(--motion-fast) !important;
 }
 
-.spline-top-cta:hover,
 .spline-btn-white:hover,
 .v7-btn-glow:hover,
 :root[data-theme="light"] .v7-btn-glow:hover,
@@ -191,25 +189,26 @@ body.is-home .welcome-hero {
 .sidebar-new-btn:hover,
 .p-btn.primary:hover,
 .save-btn:hover {
-  background: var(--ds-accent-hover) !important;
-  border-color: var(--ds-accent-hover) !important;
+  background: var(--color-accent-hover) !important;
+  border-color: var(--color-accent-hover) !important;
   transform: none !important;
-  box-shadow: var(--ds-shadow-sm) !important;
+  box-shadow: var(--shadow-sm) !important;
 }
 
+.spline-top-cta,
 .spline-btn-glass,
 .sidebar-practice-btn,
 .theme-pill-btn,
 .p-btn,
 .ghost-btn,
 .tool-btn {
-  border-radius: var(--ds-radius-md) !important;
-  background: var(--ds-surface-glass) !important;
-  border: 1px solid var(--ds-border-strong) !important;
-  color: var(--ds-text-primary) !important;
+  border-radius: var(--radius-control) !important;
+  background: var(--color-surface) !important;
+  border: 1px solid var(--color-border-strong) !important;
+  color: var(--color-text-primary) !important;
   box-shadow: none !important;
-  backdrop-filter: var(--ds-blur);
-  transition: background var(--ds-ease), border-color var(--ds-ease), color var(--ds-ease) !important;
+  font-weight: 500;
+  transition: background var(--motion-fast), border-color var(--motion-fast), color var(--motion-fast) !important;
 }
 
 .ghost-btn {
@@ -231,10 +230,11 @@ body.is-home .welcome-hero {
   box-shadow: none !important;
 }
 
-/* 5. Studio 主工作台：L1 唯一视觉焦点，清冷磨砂玻璃主要容器（18px 圆角） */
+/* 5. Studio 主工作台：L1 唯一视觉焦点，清冷磨砂玻璃主要容器（16px 圆角） */
 body.is-home .wb-shell,
 .wb-shell {
-  border-radius: var(--ds-radius-xl) !important;
+  margin-top: var(--space-6) !important;
+  border-radius: var(--radius-container) !important;
   background: var(--ds-surface-glass) !important;
   backdrop-filter: var(--ds-blur);
   -webkit-backdrop-filter: var(--ds-blur);
@@ -255,10 +255,22 @@ body.is-home .wb-shell,
   height: 8px;
 }
 
+/* 避免卡片套卡片：工作台内部说明行扁平化处理 */
 .wb-agent-row {
-  border-radius: var(--ds-radius-md) !important;
-  background: var(--ds-surface-solid) !important;
-  border: 1px solid var(--ds-border) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  border: none !important;
+  border-bottom: 1px solid var(--color-border) !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+
+/* Claude / ChatGPT 级长文本阅读宽度与舒适行高 */
+.messages {
+  max-width: 760px;
+  margin-left: auto;
+  margin-right: auto;
+  line-height: 1.72;
 }
 
 .wb-right {

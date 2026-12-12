@@ -4863,3 +4863,36 @@ body.is-home .prism-hero {
   .prism-node-coach { top: 102px; }
   .prism-node-judge { bottom: 14px; }
 }
+
+/* v9.8.1 去掉右侧棱镜卡，首屏文案居中展示 */
+.prism-visual {
+  display: none !important;
+}
+
+.prism-hero-grid {
+  grid-template-columns: 1fr !important;
+  justify-items: center !important;
+}
+
+.prism-hero-copy {
+  align-items: center !important;
+  text-align: center !important;
+}
+
+.prism-title {
+  align-items: center !important;
+  text-align: center !important;
+}
+
+.prism-line-main {
+  justify-content: center !important;
+}
+
+.prism-sub {
+  text-align: center !important;
+}
+
+.prism-features,
+.prism-cta-row {
+  justify-content: center !important;
+}

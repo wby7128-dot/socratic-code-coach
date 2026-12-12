@@ -525,3 +525,46 @@ body.is-home .wb-shell,
     display: none !important;
   }
 }
+
+/* ==========================================================================
+   第七 & 第八原则：统一交互状态（Active / Focus-Visible / Disabled）与可访问性
+   ========================================================================== */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--ds-accent) !important;
+  outline-offset: 2px !important;
+}
+
+button:active:not(:disabled),
+.spline-top-cta:active,
+.v7-btn-glow:active,
+.p-btn:active:not(:disabled),
+.theme-pill-btn:active {
+  opacity: 0.88;
+}
+
+button:disabled,
+input:disabled,
+textarea:disabled,
+select:disabled,
+.p-btn:disabled {
+  opacity: 0.46 !important;
+  cursor: not-allowed !important;
+  box-shadow: none !important;
+}
+
+/* 尊重系统「减少动态效果」设置 */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -5135,3 +5135,10 @@ body.is-home .wb-shell { animation: spaceRise 660ms cubic-bezier(0.2, 0.8, 0.2, 
     radial-gradient(ellipse 60% 44% at 52% 38%, rgba(244, 114, 182, 0.22), transparent 60%),
     linear-gradient(180deg, #eef4ff 0%, #f7f4ff 52%, #f4f7ff 100%) !important;
 }
+
+/* v9.9.4 解除 .app-shell / .workspace-main 实色遮挡，让首屏背后极光渐变完整透出 */
+body.is-home .app-shell,
+body.is-home .workspace-main,
+body.is-home .main-stage {
+  background: transparent !important;
+}

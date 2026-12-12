@@ -1,0 +1,519 @@
+/* ==========================================================================
+   启思小答 · 清冷玻璃质感统一视觉系统 (Cool Glass System v10.0)
+   原则：单一品牌冷蓝 / 统一圆角与轻柔阴影 / 消除果冻气泡与多色渐变 / 清晰功能层级
+   ========================================================================== */
+
+/* 1. 全局连续安静底色与字体基线 */
+body {
+  font-family: var(--ds-font-sans);
+  background: var(--ds-bg) !important;
+  color: var(--ds-text-primary);
+}
+
+.v7-ambient {
+  background: var(--ds-bg) !important;
+}
+
+.v7-grid,
+.v7-aurora,
+.v7-cursor-glow,
+body.is-home .welcome-hero::before,
+body.is-home .wb-shell::before,
+body.is-home .wb-shell::after,
+.practice-card::before,
+.code-head::before {
+  display: none !important;
+}
+
+/* 统一键盘焦点可见性 */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--ds-accent);
+  outline-offset: 2px;
+}
+
+/* 2. 顶栏与侧边栏：统一清冷玻璃材质 */
+.topbar {
+  background: var(--ds-surface-glass) !important;
+  backdrop-filter: var(--ds-blur);
+  -webkit-backdrop-filter: var(--ds-blur);
+  border-bottom: 1px solid var(--ds-border) !important;
+}
+
+.spline-nav {
+  background: var(--ds-surface-glass) !important;
+  border: 1px solid var(--ds-border) !important;
+  border-radius: var(--ds-radius-md) !important;
+  box-shadow: var(--ds-shadow-sm) !important;
+  padding: 3px;
+}
+
+.spline-nav-link {
+  border-radius: var(--ds-radius-sm) !important;
+  color: var(--ds-text-secondary);
+  font-size: var(--ds-text-sm);
+  transition: background var(--ds-ease), color var(--ds-ease);
+}
+
+.spline-nav-link:hover {
+  background: var(--ds-surface-hover);
+  color: var(--ds-text-primary);
+}
+
+.sidebar {
+  background: var(--ds-surface-glass) !important;
+  backdrop-filter: var(--ds-blur);
+  -webkit-backdrop-filter: var(--ds-blur);
+  border-right: 1px solid var(--ds-border) !important;
+  box-shadow: none !important;
+}
+
+.sidebar-toggle-btn {
+  border-radius: var(--ds-radius-md) !important;
+  background: var(--ds-surface-glass) !important;
+  border: 1px solid var(--ds-border-strong) !important;
+  box-shadow: none !important;
+}
+
+.sidebar-toggle-btn:hover {
+  background: var(--ds-surface-hover) !important;
+  border-color: var(--ds-accent-border) !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+/* 3. 首页 Hero：克制层级，拒绝多重强调叠加 */
+body.is-home .welcome-hero {
+  margin-bottom: var(--ds-gap-lg);
+}
+
+.v7-eyebrow {
+  border-radius: var(--ds-radius-sm) !important;
+  background: var(--ds-surface-glass) !important;
+  border: 1px solid var(--ds-border) !important;
+  color: var(--ds-text-muted) !important;
+  font-size: var(--ds-text-xs);
+  font-weight: 500;
+  box-shadow: none !important;
+  padding: 4px 10px;
+}
+
+.v7-eyebrow-dot {
+  background: var(--ds-accent) !important;
+  box-shadow: none !important;
+  animation: none !important;
+}
+
+.spline-hero-title {
+  gap: 8px;
+}
+
+.spline-line-dim {
+  font-size: clamp(22px, 3.2vw, 34px);
+  font-weight: 600;
+  color: var(--ds-text-secondary) !important;
+}
+
+.spline-ul {
+  color: var(--ds-text-primary) !important;
+  border-bottom: 1.5px solid var(--ds-border-strong) !important;
+}
+
+.spline-line-main {
+  font-size: var(--ds-text-h1);
+  font-weight: 700;
+}
+
+/* 禁用多色渐变：品牌词仅使用唯一冷蓝主色（提高选择器权重以覆盖旧主题规则） */
+.v7-gradient-text,
+:root[data-theme="light"] .v7-gradient-text,
+:root[data-theme="dark"] .v7-gradient-text {
+  background: none !important;
+  -webkit-background-clip: initial !important;
+  background-clip: initial !important;
+  -webkit-text-fill-color: var(--ds-accent) !important;
+  color: var(--ds-accent) !important;
+  animation: none !important;
+}
+
+.hero-sub {
+  font-size: var(--ds-text-body);
+  color: var(--ds-text-secondary);
+  max-width: 560px;
+}
+
+/* 次级特性标签：降低视觉权重，去掉彩色发光圆点 */
+.v7-float-badges {
+  gap: var(--ds-gap-xs);
+  margin-top: 14px;
+}
+
+.v7-fbadge {
+  border-radius: var(--ds-radius-sm) !important;
+  background: transparent !important;
+  border: 1px solid var(--ds-border) !important;
+  color: var(--ds-text-muted) !important;
+  font-size: var(--ds-text-xs);
+  padding: 3px 9px;
+  box-shadow: none !important;
+}
+
+.v7-fbadge .lg-dot {
+  display: none;
+}
+
+/* 4. 统一按钮体系（放弃 999px 果冻气泡，全部统一 --ds-radius-md） */
+.spline-top-cta,
+.spline-btn-white,
+.v7-btn-glow,
+:root[data-theme="light"] .v7-btn-glow,
+:root[data-theme="dark"] .v7-btn-glow,
+.sidebar-new-btn,
+.p-btn.primary,
+.save-btn {
+  border-radius: var(--ds-radius-md) !important;
+  background: var(--ds-accent) !important;
+  border: 1px solid var(--ds-accent) !important;
+  color: var(--ds-text-inverse) !important;
+  box-shadow: var(--ds-shadow-sm) !important;
+  font-weight: 600;
+  transition: background var(--ds-ease), border-color var(--ds-ease), opacity var(--ds-ease) !important;
+}
+
+.spline-top-cta:hover,
+.spline-btn-white:hover,
+.v7-btn-glow:hover,
+:root[data-theme="light"] .v7-btn-glow:hover,
+:root[data-theme="dark"] .v7-btn-glow:hover,
+.sidebar-new-btn:hover,
+.p-btn.primary:hover,
+.save-btn:hover {
+  background: var(--ds-accent-hover) !important;
+  border-color: var(--ds-accent-hover) !important;
+  transform: none !important;
+  box-shadow: var(--ds-shadow-sm) !important;
+}
+
+.spline-btn-glass,
+.sidebar-practice-btn,
+.theme-pill-btn,
+.p-btn,
+.ghost-btn,
+.tool-btn {
+  border-radius: var(--ds-radius-md) !important;
+  background: var(--ds-surface-glass) !important;
+  border: 1px solid var(--ds-border-strong) !important;
+  color: var(--ds-text-primary) !important;
+  box-shadow: none !important;
+  backdrop-filter: var(--ds-blur);
+  transition: background var(--ds-ease), border-color var(--ds-ease), color var(--ds-ease) !important;
+}
+
+.ghost-btn {
+  border-color: transparent !important;
+  background: transparent !important;
+  color: var(--ds-text-secondary) !important;
+}
+
+.spline-btn-glass:hover,
+.sidebar-practice-btn:hover,
+.theme-pill-btn:hover,
+.p-btn:hover:not(:disabled),
+.ghost-btn:hover,
+.tool-btn:hover {
+  background: var(--ds-surface-hover) !important;
+  border-color: var(--ds-accent-border) !important;
+  color: var(--ds-text-primary) !important;
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+/* 5. Studio 主工作台：唯一视觉焦点，清冷玻璃嵌入 */
+body.is-home .wb-shell,
+.wb-shell {
+  border-radius: var(--ds-radius-lg) !important;
+  background: var(--ds-surface-glass) !important;
+  backdrop-filter: var(--ds-blur);
+  -webkit-backdrop-filter: var(--ds-blur);
+  border: 1px solid var(--ds-border-strong) !important;
+  box-shadow: var(--ds-shadow-md) !important;
+}
+
+.wb-topbar {
+  background: transparent !important;
+  border-bottom: 1px solid var(--ds-border) !important;
+  border-radius: var(--ds-radius-lg) var(--ds-radius-lg) 0 0 !important;
+}
+
+/* 弱化装饰性三色圆点为中性冷灰 */
+.wb-dots span {
+  background: var(--ds-border-strong) !important;
+  width: 8px;
+  height: 8px;
+}
+
+.wb-agent-row {
+  border-radius: var(--ds-radius-md) !important;
+  background: var(--ds-surface-solid) !important;
+  border: 1px solid var(--ds-border) !important;
+}
+
+.wb-right {
+  background: var(--ds-bg-subtle) !important;
+  border-radius: 0 0 var(--ds-radius-lg) 0 !important;
+}
+
+.wb-vp-hud-tl,
+.wb-vp-legend {
+  border-radius: var(--ds-radius-sm) !important;
+  background: var(--ds-surface-glass) !important;
+  border: 1px solid var(--ds-border) !important;
+  backdrop-filter: var(--ds-blur);
+}
+
+.vp-mtab {
+  border-radius: var(--ds-radius-xs) !important;
+  color: var(--ds-text-secondary);
+}
+
+.vp-mtab.active {
+  background: var(--ds-accent) !important;
+  color: var(--ds-text-inverse) !important;
+  box-shadow: none !important;
+}
+
+/* 6. 统一输入框、语言/模型选择器与弹窗 */
+.composer-box {
+  border-radius: var(--ds-radius-lg) !important;
+  background: var(--ds-surface-solid) !important;
+  border: 1px solid var(--ds-border-strong) !important;
+  box-shadow: var(--ds-shadow-sm) !important;
+}
+
+.composer-box:focus-within {
+  border-color: var(--ds-accent) !important;
+  box-shadow: 0 0 0 3px var(--ds-accent-subtle) !important;
+}
+
+.lang-pill,
+.model-pill {
+  border-radius: var(--ds-radius-sm) !important;
+  background: var(--ds-surface-hover) !important;
+  border: 1px solid var(--ds-border) !important;
+  color: var(--ds-text-secondary) !important;
+}
+
+.lang-pill:hover,
+.model-pill:hover {
+  background: var(--ds-surface-active) !important;
+  border-color: var(--ds-border-strong) !important;
+  color: var(--ds-text-primary) !important;
+}
+
+.send-btn {
+  border-radius: var(--ds-radius-sm) !important;
+  background: var(--ds-accent) !important;
+  color: var(--ds-text-inverse) !important;
+}
+
+.send-btn:hover:not(:disabled) {
+  background: var(--ds-accent-hover) !important;
+}
+
+.model-popover,
+.lang-popover,
+.slash-menu {
+  border-radius: var(--ds-radius-md) !important;
+  background: var(--ds-surface-solid) !important;
+  border: 1px solid var(--ds-border-strong) !important;
+  box-shadow: var(--ds-shadow-lg) !important;
+}
+
+.model-tier {
+  border-radius: var(--ds-radius-xs) !important;
+  background: var(--ds-surface-hover) !important;
+  color: var(--ds-text-secondary) !important;
+}
+
+.model-tier.tier-best,
+.model-tier.tier-code,
+.model-tier.tier-rec {
+  background: var(--ds-accent-subtle) !important;
+  color: var(--ds-accent) !important;
+}
+
+/* 7. Bento 展板卡片：统一清冷玻璃规范，消除多色渐变混用 */
+.v7-bento {
+  gap: var(--ds-gap-md);
+  margin-top: var(--ds-gap-lg);
+}
+
+.bento-card,
+.bento-card.bento-accent {
+  border-radius: var(--ds-radius-lg) !important;
+  background: var(--ds-surface-glass) !important;
+  backdrop-filter: var(--ds-blur);
+  -webkit-backdrop-filter: var(--ds-blur);
+  border: 1px solid var(--ds-border) !important;
+  box-shadow: var(--ds-shadow-sm) !important;
+  transition: border-color var(--ds-ease), background var(--ds-ease) !important;
+}
+
+.bento-card:hover {
+  transform: none !important;
+  border-color: var(--ds-accent-border) !important;
+  background: var(--ds-surface-solid) !important;
+  box-shadow: var(--ds-shadow-md) !important;
+}
+
+.bento-kicker,
+.bento-accent .bento-kicker {
+  color: var(--ds-text-muted) !important;
+}
+
+.bento-cta,
+.bento-accent .bento-cta {
+  color: var(--ds-accent) !important;
+}
+
+.bento-mini-btn {
+  border-radius: var(--ds-radius-sm) !important;
+  background: var(--ds-surface-solid) !important;
+  border: 1px solid var(--ds-border) !important;
+  color: var(--ds-text-primary) !important;
+}
+
+.bento-mini-btn:hover {
+  transform: none !important;
+  background: var(--ds-accent-subtle) !important;
+  border-color: var(--ds-accent-border) !important;
+  color: var(--ds-accent) !important;
+}
+
+.bento-mini-btn .bento-dot {
+  background: var(--ds-accent) !important;
+  box-shadow: none !important;
+}
+
+/* 8. 对话流、代码块与弹窗：与首页完全一致的设计语言 */
+.bubble.user {
+  border-radius: var(--ds-radius-lg) !important;
+  background: var(--ds-accent) !important;
+  border: 1px solid var(--ds-accent) !important;
+  color: var(--ds-text-inverse) !important;
+  box-shadow: var(--ds-shadow-sm) !important;
+}
+
+.bubble.assistant {
+  border-radius: var(--ds-radius-lg) !important;
+  background: var(--ds-surface-glass) !important;
+  backdrop-filter: var(--ds-blur);
+  border: 1px solid var(--ds-border) !important;
+  box-shadow: var(--ds-shadow-sm) !important;
+}
+
+.bubble.assistant.passed-bubble {
+  border-color: var(--ds-ok) !important;
+  box-shadow: none !important;
+}
+
+.stage-badge {
+  border-radius: var(--ds-radius-sm) !important;
+  background: var(--ds-surface-hover) !important;
+  border: 1px solid var(--ds-border) !important;
+  color: var(--ds-text-secondary) !important;
+}
+
+.stage-badge.passed {
+  background: var(--ds-ok-subtle) !important;
+  border-color: var(--ds-ok) !important;
+  color: var(--ds-ok) !important;
+}
+
+.tool-btn.practice-cta-btn {
+  border-color: var(--ds-accent-border) !important;
+  background: var(--ds-accent-subtle) !important;
+  color: var(--ds-accent) !important;
+}
+
+.tool-btn.practice-cta-btn:hover {
+  background: var(--ds-accent) !important;
+  color: var(--ds-text-inverse) !important;
+}
+
+.practice-card,
+.modal-card {
+  border-radius: var(--ds-radius-lg) !important;
+  background: var(--ds-surface-solid) !important;
+  border: 1px solid var(--ds-border-strong) !important;
+  box-shadow: var(--ds-shadow-lg) !important;
+}
+
+.practice-head {
+  background: var(--ds-surface-hover) !important;
+  border-bottom: 1px solid var(--ds-border) !important;
+}
+
+.practice-tabs,
+.p-card,
+.p-editor,
+.p-select {
+  border-radius: var(--ds-radius-md) !important;
+}
+
+.p-tag {
+  border-radius: var(--ds-radius-xs) !important;
+  background: var(--ds-accent-subtle) !important;
+  color: var(--ds-accent) !important;
+}
+
+.code-block {
+  border-radius: var(--ds-radius-md) !important;
+  border: 1px solid var(--ds-border-strong) !important;
+  box-shadow: none !important;
+}
+
+/* 开场页也同步清冷底色 */
+.v9-fall-splash {
+  background: var(--ds-bg) !important;
+}
+
+.v9-top-pill,
+.v9-skip {
+  border-radius: var(--ds-radius-md) !important;
+  background: var(--ds-surface-glass) !important;
+  border: 1px solid var(--ds-border-strong) !important;
+}
+
+/* 移动端 390px 顶部导航防重叠适配 */
+@media (max-width: 520px) {
+  .topbar-inner {
+    padding: 0 12px !important;
+    gap: 8px !important;
+  }
+
+  .spline-logo {
+    gap: 6px !important;
+    font-size: 14.5px !important;
+    flex-shrink: 0;
+  }
+
+  .topbar-right {
+    gap: 6px !important;
+    flex-shrink: 0;
+  }
+
+  .theme-pill-btn {
+    padding: 0 10px !important;
+    height: 32px !important;
+    font-size: 12px !important;
+    white-space: nowrap;
+  }
+
+  .spline-top-cta {
+    display: none !important;
+  }
+}

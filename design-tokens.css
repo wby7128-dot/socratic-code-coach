@@ -1,0 +1,121 @@
+/* ==========================================================================
+   启思小答 · 全局统一设计规范 (Design Tokens v10.0)
+   风格定位：清冷、克制、轻盈、通透的现代玻璃质感（彻底摒弃果冻玻璃与多色渐变）
+   ========================================================================== */
+
+:root,
+:root[data-theme="light"] {
+  /* 1. 中性色体系（清冷浅灰白底 + 低透明冷白玻璃 + 深灰文字） */
+  --ds-bg: #f2f5f9;
+  --ds-bg-subtle: #eaf0f6;
+  --ds-surface-glass: rgba(255, 255, 255, 0.78);
+  --ds-surface-solid: #ffffff;
+  --ds-surface-hover: #f5f8fc;
+  --ds-surface-active: #eaf0f7;
+
+  --ds-text-primary: #111827;
+  --ds-text-secondary: #4b5563;
+  --ds-text-muted: #7b8794;
+  --ds-text-inverse: #ffffff;
+
+  /* 2. 唯一品牌主色（低饱和冷蓝，仅用于主操作与激活态） */
+  --ds-accent: #2f5fa8;
+  --ds-accent-hover: #244d8c;
+  --ds-accent-subtle: rgba(47, 95, 168, 0.08);
+  --ds-accent-border: rgba(47, 95, 168, 0.28);
+
+  /* 3. 克制语义状态色（仅在通过/警告/错误状态时使用） */
+  --ds-ok: #1e7e5a;
+  --ds-ok-subtle: rgba(30, 126, 90, 0.09);
+  --ds-warn: #a6620c;
+  --ds-warn-subtle: rgba(166, 98, 12, 0.09);
+  --ds-danger: #bd3446;
+  --ds-danger-subtle: rgba(189, 52, 70, 0.09);
+
+  /* 4. 细腻低对比冷灰边框与轻柔阴影 */
+  --ds-border: rgba(15, 23, 42, 0.08);
+  --ds-border-strong: rgba(15, 23, 42, 0.14);
+  --ds-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --ds-shadow-md: 0 4px 16px rgba(15, 23, 42, 0.05);
+  --ds-shadow-lg: 0 12px 32px rgba(15, 23, 42, 0.08);
+  --ds-blur: blur(12px);
+
+  /* 5. 统一圆角体系（摒弃过度圆润的 999px 果冻气泡） */
+  --ds-radius-xs: 4px;
+  --ds-radius-sm: 6px;
+  --ds-radius-md: 10px;
+  --ds-radius-lg: 14px;
+
+  /* 6. 字体与字号层级体系 */
+  --ds-font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --ds-font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  --ds-text-h1: clamp(28px, 4vw, 42px);
+  --ds-text-h2: 18px;
+  --ds-text-h3: 15px;
+  --ds-text-body: 14px;
+  --ds-text-sm: 13px;
+  --ds-text-xs: 12px;
+
+  /* 7. 统一间距与交互过渡 */
+  --ds-gap-xs: 6px;
+  --ds-gap-sm: 10px;
+  --ds-gap-md: 16px;
+  --ds-gap-lg: 24px;
+  --ds-gap-xl: 40px;
+  --ds-ease: 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* 映射旧变量以无缝兼容全站已有组件 */
+  --bg: var(--ds-bg);
+  --surface-1: var(--ds-surface-solid);
+  --surface-2: var(--ds-surface-hover);
+  --surface-3: var(--ds-surface-active);
+  --text-1: var(--ds-text-primary);
+  --text-2: var(--ds-text-secondary);
+  --text-3: var(--ds-text-muted);
+  --border-1: var(--ds-border);
+  --border-2: var(--ds-border-strong);
+  --accent: var(--ds-accent);
+  --accent-hover: var(--ds-accent-hover);
+  --accent-subtle: var(--ds-accent-subtle);
+  --ok: var(--ds-ok);
+  --ok-subtle: var(--ds-ok-subtle);
+  --warn: var(--ds-warn);
+  --warn-subtle: var(--ds-warn-subtle);
+  --danger: var(--ds-danger);
+  --danger-subtle: var(--ds-danger-subtle);
+  --radius-sm: var(--ds-radius-sm);
+  --radius-md: var(--ds-radius-md);
+  --radius-lg: var(--ds-radius-lg);
+}
+
+:root[data-theme="dark"] {
+  --ds-bg: #0e131b;
+  --ds-bg-subtle: #121824;
+  --ds-surface-glass: rgba(21, 27, 38, 0.80);
+  --ds-surface-solid: #151b26;
+  --ds-surface-hover: #1b2331;
+  --ds-surface-active: #222c3d;
+
+  --ds-text-primary: #f1f5f9;
+  --ds-text-secondary: #94a3b8;
+  --ds-text-muted: #64748b;
+  --ds-text-inverse: #0e131b;
+
+  --ds-accent: #6392d8;
+  --ds-accent-hover: #7aa6e6;
+  --ds-accent-subtle: rgba(99, 146, 216, 0.13);
+  --ds-accent-border: rgba(99, 146, 216, 0.32);
+
+  --ds-ok: #3ea882;
+  --ds-ok-subtle: rgba(62, 168, 130, 0.13);
+  --ds-warn: #d4943a;
+  --ds-warn-subtle: rgba(212, 148, 58, 0.13);
+  --ds-danger: #dc6876;
+  --ds-danger-subtle: rgba(220, 104, 118, 0.13);
+
+  --ds-border: rgba(226, 232, 240, 0.09);
+  --ds-border-strong: rgba(226, 232, 240, 0.16);
+  --ds-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+  --ds-shadow-md: 0 6px 20px rgba(0, 0, 0, 0.30);
+  --ds-shadow-lg: 0 14px 36px rgba(0, 0, 0, 0.40);
+}

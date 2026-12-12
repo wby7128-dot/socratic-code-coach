@@ -4924,3 +4924,189 @@ body.is-home .wb-grid {
     order: 2 !important;
   }
 }
+
+/* ==========================================================================
+   v9.9 活着的 AI 推理空间：电光蓝×青色深空场 + 玻璃指挥台 + 视差 + 逐层入场
+   ========================================================================== */
+:root {
+  --px: 0px;
+  --py: 0px;
+}
+
+/* 1. 深空蓝黑空间（砍掉蓝紫与彩虹，纯电光蓝 #0ea5e9 + 青色 #22d3ee） */
+:root[data-theme="dark"] body.is-home {
+  background-color: #030712 !important;
+  background-image:
+    radial-gradient(ellipse 64% 46% at calc(50% + var(--px) * 1.4) calc(16% + var(--py) * 1.4), rgba(14, 165, 233, 0.26), transparent 64%),
+    radial-gradient(ellipse 46% 36% at calc(50% - var(--px)) calc(38% - var(--py)), rgba(34, 211, 238, 0.14), transparent 60%),
+    radial-gradient(1.5px 1.5px at 12% 18%, rgba(186, 230, 253, 0.55), transparent),
+    radial-gradient(1.5px 1.5px at 28% 9%, rgba(125, 211, 252, 0.45), transparent),
+    radial-gradient(1.5px 1.5px at 72% 14%, rgba(165, 243, 252, 0.52), transparent),
+    radial-gradient(1.5px 1.5px at 88% 26%, rgba(186, 230, 253, 0.45), transparent),
+    linear-gradient(rgba(56, 189, 248, 0.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(56, 189, 248, 0.055) 1px, transparent 1px),
+    linear-gradient(180deg, #030712 0%, #071124 48%, #040916 100%) !important;
+  background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 42px 42px, 42px 42px, 100% 100% !important;
+}
+
+/* 砍掉蓝紫渐变，主品牌词改为电光蓝→青色缓慢流光 */
+.v7-gradient-text,
+:root[data-theme="dark"] .v7-gradient-text,
+:root[data-theme="light"] .v7-gradient-text {
+  background: linear-gradient(90deg, #38bdf8 0%, #22d3ee 45%, #0ea5e9 75%, #7dd3fc 100%) !important;
+  background-size: 220% auto !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  filter: drop-shadow(0 0 18px rgba(56, 189, 248, 0.28));
+  animation: cyanSheen 6s ease-in-out infinite !important;
+}
+
+@keyframes cyanSheen {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+/* 统一彩点为电光蓝/青，去掉彩虹感 */
+.lg-dot {
+  background: #38bdf8 !important;
+  box-shadow: 0 0 8px rgba(56, 189, 248, 0.65) !important;
+}
+.lg-dot.lg-green {
+  background: #22d3ee !important;
+  box-shadow: 0 0 8px rgba(34, 211, 238, 0.65) !important;
+}
+
+/* 2. 按钮：内高光 + 电光蓝青 + 悬停流光 + 按下反馈 */
+.prism-btn-primary,
+.v7-btn-glow {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, #0284c7 0%, #0ea5e9 52%, #06b6d4 100%) !important;
+  border: 1px solid rgba(125, 211, 252, 0.48) !important;
+  border-radius: 12px !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    0 10px 28px rgba(14, 165, 233, 0.38),
+    0 0 22px rgba(34, 211, 238, 0.22) !important;
+  transition: transform 160ms ease, filter 160ms ease, box-shadow 180ms ease !important;
+}
+
+.prism-btn-primary:hover,
+.v7-btn-glow:hover {
+  filter: brightness(1.08);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    0 14px 34px rgba(14, 165, 233, 0.50),
+    0 0 28px rgba(34, 211, 238, 0.32) !important;
+}
+
+.prism-btn-primary:active,
+.v7-btn-glow:active {
+  transform: scale(0.98) !important;
+}
+
+.prism-btn-ghost {
+  background: rgba(15, 23, 42, 0.55) !important;
+  border: 1px solid rgba(56, 189, 248, 0.28) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+  border-radius: 12px !important;
+}
+
+/* 3. Studio 玻璃指挥台 + 轻微视差 + 呼吸待命光晕 + 打字唤醒发送键 */
+:root[data-theme="dark"] body.is-home .wb-shell {
+  background: rgba(7, 15, 30, 0.72) !important;
+  backdrop-filter: blur(18px) !important;
+  -webkit-backdrop-filter: blur(18px) !important;
+  border: 1px solid rgba(56, 189, 248, 0.22) !important;
+  border-radius: 22px !important;
+  box-shadow:
+    inset 0 1px 0 rgba(186, 230, 253, 0.22),
+    0 28px 70px rgba(2, 6, 23, 0.72),
+    0 0 40px rgba(14, 165, 233, 0.12) !important;
+  transform: translate3d(calc(var(--px) * -0.22), calc(var(--py) * -0.22), 0);
+  transition: transform 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+:root[data-theme="dark"] body.is-home .wb-left .composer-box {
+  background: rgba(6, 12, 24, 0.84) !important;
+  border: 1.5px solid rgba(56, 189, 248, 0.34) !important;
+  border-radius: 16px !important;
+  box-shadow:
+    inset 0 1px 0 rgba(186, 230, 253, 0.18),
+    0 12px 32px rgba(2, 6, 23, 0.52),
+    0 0 22px rgba(14, 165, 233, 0.14) !important;
+  animation: consoleBreathe 4.2s ease-in-out infinite;
+}
+
+@keyframes consoleBreathe {
+  0%, 100% { box-shadow: inset 0 1px 0 rgba(186, 230, 253, 0.18), 0 12px 32px rgba(2, 6, 23, 0.52), 0 0 18px rgba(14, 165, 233, 0.12); }
+  50% { box-shadow: inset 0 1px 0 rgba(186, 230, 253, 0.26), 0 12px 32px rgba(2, 6, 23, 0.52), 0 0 30px rgba(34, 211, 238, 0.24); }
+}
+
+:root[data-theme="dark"] body.is-home .wb-left .composer-box:focus-within {
+  animation: none !important;
+  border-color: #38bdf8 !important;
+  box-shadow:
+    inset 0 1px 0 rgba(224, 242, 254, 0.32),
+    0 14px 36px rgba(2, 6, 23, 0.60),
+    0 0 0 3px rgba(56, 189, 248, 0.22),
+    0 0 28px rgba(34, 211, 238, 0.28) !important;
+}
+
+/* 打字唤醒发送按钮 */
+body.has-draft .send-btn,
+.composer-box:focus-within .send-btn {
+  background: linear-gradient(135deg, #0ea5e9, #22d3ee) !important;
+  color: #030712 !important;
+  box-shadow: 0 0 18px rgba(34, 211, 238, 0.55) !important;
+}
+
+/* 模型在线绿点脉冲环 + 等宽实时状态数字 */
+.mode-dot {
+  position: relative;
+}
+.mode-dot::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 1.5px solid currentColor;
+  opacity: 0;
+  animation: livePulseRing 2.4s ease-out infinite;
+}
+@keyframes livePulseRing {
+  0% { transform: scale(0.75); opacity: 0.7; }
+  100% { transform: scale(1.7); opacity: 0; }
+}
+
+#vp-sort-meta,
+.wb-vp-pill {
+  font-family: "JetBrains Mono", "Cascadia Code", Consolas, monospace !important;
+  font-variant-numeric: tabular-nums !important;
+}
+
+/* 4. 逐层入场动效（慢、顺、柔） */
+@keyframes spaceRise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+body.is-home .prism-eyebrow { animation: spaceRise 520ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+body.is-home .prism-title { animation: spaceRise 580ms cubic-bezier(0.2, 0.8, 0.2, 1) 80ms both; }
+body.is-home .prism-sub { animation: spaceRise 580ms cubic-bezier(0.2, 0.8, 0.2, 1) 150ms both; }
+body.is-home .prism-features { animation: spaceRise 580ms cubic-bezier(0.2, 0.8, 0.2, 1) 210ms both; }
+body.is-home .prism-cta-row { animation: spaceRise 580ms cubic-bezier(0.2, 0.8, 0.2, 1) 270ms both; }
+body.is-home .wb-shell { animation: spaceRise 660ms cubic-bezier(0.2, 0.8, 0.2, 1) 340ms both; }
+
+/* 手机端关闭视差保证流畅，尊重减少动态效果 */
+@media (max-width: 900px) {
+  :root[data-theme="dark"] body.is-home .wb-shell {
+    transform: none !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+  }
+}

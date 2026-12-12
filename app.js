@@ -2446,3 +2446,69 @@ initBootSplash();
 initHero3DOrb();
 renderHistorySidebar();
 probeServerStatus();
+
+// ==================== v9.9.1 活着的 AI 推理空间：视差 + 打字唤醒 + 下拉置顶 Portal ====================
+(() => {
+  // 1. 桌面端柔和鼠标视差（手机端与减少动态效果模式自动关闭）
+  const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!reduceMotion && window.innerWidth >= 900) {
+    let raf = 0;
+    let tx = 0;
+    let ty = 0;
+    window.addEventListener("pointermove", (e) => {
+      if (!document.body.classList.contains("is-home") || window.innerWidth < 900) return;
+      tx = ((e.clientX / window.innerWidth) - 0.5) * 18;
+      ty = ((e.clientY / window.innerHeight) - 0.5) * 14;
+      if (!raf) {
+        raf = requestAnimationFrame(() => {
+          raf = 0;
+          document.documentElement.style.setProperty("--px", `${tx.toFixed(1)}px`);
+          document.documentElement.style.setProperty("--py", `${ty.toFixed(1)}px`);
+        });
+      }
+    }, { passive: true });
+  }
+
+  // 2. 打字即刻唤醒发送按钮
+  const inp = document.getElementById("message-input");
+  if (inp) {
+    const syncDraft = () => document.body.classList.toggle("has-draft", inp.value.trim().length > 0);
+    inp.addEventListener("input", syncDraft);
+    syncDraft();
+  }
+
+  // 3. 语言与模型下拉 Portal 置顶（永不被下方算法画布遮挡）
+  const placePopover = (trigger, pop, alignRight) => {
+    if (!trigger || !pop || pop.hidden) return;
+    if (pop.parentElement !== document.body) document.body.appendChild(pop);
+    const r = trigger.getBoundingClientRect();
+    const m = 10;
+    pop.style.position = "fixed";
+    pop.style.zIndex = "9999";
+    pop.style.right = "auto";
+    pop.style.bottom = "auto";
+    pop.style.maxHeight = `${Math.min(360, window.innerHeight - 24)}px`;
+    pop.style.overflowY = "auto";
+    const w = Math.min(pop.offsetWidth || 260, window.innerWidth - m * 2);
+    const h = Math.min(pop.offsetHeight || 260, window.innerHeight - 24);
+    const left = Math.max(m, Math.min(alignRight ? r.right - w : r.left, window.innerWidth - w - m));
+    const below = window.innerHeight - r.bottom - m;
+    const top = below >= Math.min(h, 220) ? Math.min(r.bottom + 8, window.innerHeight - h - m) : Math.max(m, r.top - h - 8);
+    pop.style.left = `${Math.round(left)}px`;
+    pop.style.top = `${Math.round(top)}px`;
+  };
+
+  const langBtn = document.getElementById("lang-quick-btn");
+  const langPop = document.getElementById("lang-popover");
+  const modelBtn = document.getElementById("model-quick-btn");
+  const modelPop = document.getElementById("model-popover");
+
+  langBtn?.addEventListener("click", () => setTimeout(() => placePopover(langBtn, langPop, false), 0));
+  modelBtn?.addEventListener("click", () => setTimeout(() => placePopover(modelBtn, modelPop, true), 0));
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      if (langPop && !langPop.hidden) { langPop.hidden = true; langBtn?.setAttribute("aria-expanded", "false"); }
+      if (modelPop && !modelPop.hidden) { modelPop.hidden = true; modelBtn?.setAttribute("aria-expanded", "false"); }
+    }
+  });
+})();

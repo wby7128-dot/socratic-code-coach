@@ -4863,3 +4863,110 @@ body.is-home .prism-hero {
   .prism-node-coach { top: 102px; }
   .prism-node-judge { bottom: 14px; }
 }
+
+/* ==========================================================================
+   v9.9 首页瘦身：首屏 4 件套完整可见 + 完整算法画布移至第二屏 + 手机首屏顺序
+   ========================================================================== */
+.prism-visual-single {
+  height: 240px !important;
+}
+
+.prism-node-only {
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  right: 18px !important;
+  width: 172px !important;
+}
+
+.prism-bars-lg {
+  height: 44px !important;
+}
+
+/* 首屏收紧，让主输入框紧贴大标题正下方完整可见 */
+body.is-home .prism-hero {
+  margin-bottom: 14px !important;
+  padding-top: 18px !important;
+  padding-bottom: 4px !important;
+}
+
+body.is-home .wb-shell {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+body.is-home .wb-topbar {
+  display: none !important;
+}
+
+body.is-home .wb-left {
+  padding: 0 0 18px !important;
+  border-bottom: none !important;
+}
+
+/* 完整算法大画布移出首屏，放在第二屏（1440x900 首屏绝不露半截） */
+body.is-home .wb-left {
+  order: 1 !important;
+}
+
+body.is-home .wb-right {
+  order: 2 !important;
+  margin-top: 320px !important;
+  border-radius: 18px !important;
+  border: 1px solid rgba(148, 163, 184, 0.18) !important;
+}
+
+.hero-scroll-hint {
+  text-align: center;
+  margin: 12px 0 36px;
+}
+
+.hero-scroll-link {
+  background: transparent;
+  border: none;
+  color: #94a3b8;
+  font-size: 13.5px;
+  cursor: pointer;
+  padding: 6px 14px;
+  border-radius: 8px;
+  transition: color 160ms ease, background 160ms ease;
+}
+
+.hero-scroll-link:hover {
+  color: #e2e8f0;
+  background: rgba(148, 163, 184, 0.10);
+}
+
+:root[data-theme="light"] .hero-scroll-link {
+  color: #64748b;
+}
+
+:root[data-theme="light"] .hero-scroll-link:hover {
+  color: #0f172a;
+}
+
+/* 手机端 390×844：大标题 → 输入框（首屏完整可见）→ 次级入口 */
+@media (max-width: 900px) {
+  body.is-home .prism-hero {
+    padding-top: 8px !important;
+    margin-bottom: 10px !important;
+  }
+  .prism-hero-copy {
+    gap: 10px !important;
+  }
+  .prism-visual-single {
+    display: none !important;
+  }
+  body.is-home .wb-left .composer-box textarea {
+    min-height: 68px !important;
+  }
+  body.is-home .wb-left {
+    order: 1 !important;
+  }
+  body.is-home .wb-right {
+    order: 2 !important;
+    margin-top: 260px !important;
+  }
+}

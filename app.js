@@ -484,6 +484,74 @@ els.settingsBtn.addEventListener("click", () => {
   openSettings();
 });
 
+// 通用悬浮下拉定位（Portal 到 body + 视口边界防裁切，彻底杜绝画布遮挡）
+function positionFloatingPopover(triggerEl, popoverEl, alignRight = false) {
+  if (!triggerEl || !popoverEl) return;
+  if (popoverEl.parentElement !== document.body) {
+    document.body.appendChild(popoverEl);
+  }
+  const rect = triggerEl.getBoundingClientRect();
+  const margin = 10;
+  popoverEl.style.position = "fixed";
+  popoverEl.style.zIndex = "9999";
+  popoverEl.style.right = "auto";
+  popoverEl.style.bottom = "auto";
+  popoverEl.style.maxHeight = `${Math.min(360, window.innerHeight - 24)}px`;
+  popoverEl.style.overflowY = "auto";
+
+  const popW = Math.min(popoverEl.offsetWidth || 268, window.innerWidth - margin * 2);
+  const popH = Math.min(popoverEl.offsetHeight || 280, window.innerHeight - 24);
+  let left = alignRight ? rect.right - popW : rect.left;
+  left = Math.max(margin, Math.min(left, window.innerWidth - popW - margin));
+
+  const spaceBelow = window.innerHeight - rect.bottom - margin;
+  const spaceAbove = rect.top - margin;
+  let top;
+  if (spaceBelow >= Math.min(popH, 220) || spaceBelow >= spaceAbove) {
+    top = Math.min(rect.bottom + 8, window.innerHeight - popH - margin);
+  } else {
+    top = Math.max(margin, rect.top - popH - 8);
+  }
+  popoverEl.style.left = `${Math.round(left)}px`;
+  popoverEl.style.top = `${Math.round(top)}px`;
+}
+
+function closeAllPickers(returnFocusTo = null) {
+  if (els.modelPopover && !els.modelPopover.hidden) {
+    els.modelPopover.hidden = true;
+    els.modelQuickBtn?.setAttribute("aria-expanded", "false");
+  }
+  if (els.langPopover && !els.langPopover.hidden) {
+    els.langPopover.hidden = true;
+    els.langQuickBtn?.setAttribute("aria-expanded", "false");
+  }
+  if (returnFocusTo) returnFocusTo.focus();
+}
+
+function bindPopoverKeyboardNav(popoverEl, optSelector, triggerEl) {
+  popoverEl.addEventListener("keydown", (e) => {
+    const items = Array.from(popoverEl.querySelectorAll(optSelector)).filter((el) => !el.hidden);
+    if (!items.length) return;
+    if (e.key === "Escape") {
+      e.preventDefault();
+      e.stopPropagation();
+      closeAllPickers(triggerEl);
+      return;
+    }
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      const idx = items.indexOf(document.activeElement);
+      const next = e.key === "ArrowDown"
+        ? (idx + 1) % items.length
+        : (idx <= 0 ? items.length - 1 : idx - 1);
+      items[next]?.focus();
+    } else if (e.key === "Enter" && items.includes(document.activeElement)) {
+      e.preventDefault();
+      document.activeElement.click();
+    }
+  });
+}
+
 // 内联模型快速下拉菜单（无需打开弹窗即可 1 秒切 qwen-plus / kimi-k2.5）
 function syncModelPopoverActive() {
   if (!els.modelPopover) return;
@@ -494,28 +562,34 @@ function syncModelPopoverActive() {
 }
 
 if (els.modelQuickBtn && els.modelPopover) {
+  bindPopoverKeyboardNav(els.modelPopover, ".model-opt, #settings-btn", els.modelQuickBtn);
+
   els.modelQuickBtn.addEventListener("click", (e) => {
     e.stopPropagation();
     const opening = els.modelPopover.hidden;
-    els.modelPopover.hidden = !opening;
-    els.modelQuickBtn.setAttribute("aria-expanded", String(opening));
-    if (opening) syncModelPopoverActive();
+    closeAllPickers();
+    if (opening) {
+      els.modelPopover.hidden = false;
+      els.modelQuickBtn.setAttribute("aria-expanded", "true");
+      syncModelPopoverActive();
+      positionFloatingPopover(els.modelQuickBtn, els.modelPopover, true);
+      const activeOpt = els.modelPopover.querySelector(".model-opt.active") || els.modelPopover.querySelector(".model-opt");
+      setTimeout(() => activeOpt?.focus(), 20);
+    }
   });
 
   els.modelPopover.querySelectorAll(".model-opt").forEach((btn) => {
     btn.addEventListener("click", () => {
       config.model = btn.dataset.model;
       localStorage.setItem(STORAGE_KEYS.model, config.model);
-      els.modelPopover.hidden = true;
-      els.modelQuickBtn.setAttribute("aria-expanded", "false");
+      closeAllPickers(els.modelQuickBtn);
       refreshEngineIndicator();
     });
   });
 
   document.addEventListener("click", (e) => {
-    if (!els.modelPopover.hidden && !e.target.closest(".model-picker-wrap")) {
-      els.modelPopover.hidden = true;
-      els.modelQuickBtn.setAttribute("aria-expanded", "false");
+    if (!els.modelPopover.hidden && !els.modelPopover.contains(e.target) && !els.modelQuickBtn.contains(e.target)) {
+      closeAllPickers();
     }
   });
 }
@@ -1470,6 +1544,14 @@ els.labModalAskCoach?.addEventListener("click", () => {
 });
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") {
+    if (els.langPopover && !els.langPopover.hidden) {
+      closeAllPickers(els.langQuickBtn);
+      return;
+    }
+    if (els.modelPopover && !els.modelPopover.hidden) {
+      closeAllPickers(els.modelQuickBtn);
+      return;
+    }
     if (els.labModal && !els.labModal.hidden) closeLabModal();
     if (els.practiceModal && !els.practiceModal.hidden) practiceCtrl?.closeModal();
   }
@@ -2284,6 +2366,8 @@ renderCustomLanguageOptions();
 setSelectedLanguage(config.language);
 
 if (els.langQuickBtn && els.langPopover) {
+  bindPopoverKeyboardNav(els.langPopover, ".lang-opt", els.langQuickBtn);
+
   const syncCustomAddBtn = () => {
     if (!els.langCustomAdd || !els.langSearchInput) return;
     const raw = els.langSearchInput.value.trim();
@@ -2298,13 +2382,17 @@ if (els.langQuickBtn && els.langPopover) {
   els.langQuickBtn.addEventListener("click", (e) => {
     e.stopPropagation();
     const opening = els.langPopover.hidden;
-    els.langPopover.hidden = !opening;
-    els.langQuickBtn.setAttribute("aria-expanded", String(opening));
-    if (opening && els.langSearchInput) {
-      els.langSearchInput.value = "";
-      els.langOptList?.querySelectorAll(".lang-opt").forEach((b) => (b.hidden = false));
-      syncCustomAddBtn();
-      setTimeout(() => els.langSearchInput.focus(), 20);
+    closeAllPickers();
+    if (opening) {
+      els.langPopover.hidden = false;
+      els.langQuickBtn.setAttribute("aria-expanded", "true");
+      if (els.langSearchInput) {
+        els.langSearchInput.value = "";
+        els.langOptList?.querySelectorAll(".lang-opt").forEach((b) => (b.hidden = false));
+        syncCustomAddBtn();
+      }
+      positionFloatingPopover(els.langQuickBtn, els.langPopover, false);
+      setTimeout(() => els.langSearchInput?.focus(), 20);
     }
   });
 
@@ -2318,7 +2406,14 @@ if (els.langQuickBtn && els.langPopover) {
   });
 
   els.langSearchInput?.addEventListener("keydown", (e) => {
-    if (e.key === "Enter") {
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      const first = Array.from(els.langPopover.querySelectorAll(".lang-opt")).find((el) => !el.hidden);
+      first?.focus();
+    } else if (e.key === "Escape") {
+      e.preventDefault();
+      closeAllPickers(els.langQuickBtn);
+    } else if (e.key === "Enter") {
       e.preventDefault();
       const raw = els.langSearchInput.value.trim();
       if (raw) addAndSelectCustomLanguage(raw);
@@ -2332,17 +2427,20 @@ if (els.langQuickBtn && els.langPopover) {
   els.langOptList?.querySelectorAll(".lang-opt:not(.is-custom)").forEach((btn) => {
     btn.addEventListener("click", () => {
       setSelectedLanguage(btn.dataset.lang);
-      els.langPopover.hidden = true;
-      els.langQuickBtn.setAttribute("aria-expanded", "false");
+      closeAllPickers(els.langQuickBtn);
     });
   });
 
   document.addEventListener("click", (e) => {
-    if (!els.langPopover.hidden && !e.target.closest(".lang-picker-wrap")) {
-      els.langPopover.hidden = true;
-      els.langQuickBtn.setAttribute("aria-expanded", "false");
+    if (!els.langPopover.hidden && !els.langPopover.contains(e.target) && !els.langQuickBtn.contains(e.target)) {
+      closeAllPickers();
     }
   });
+
+  window.addEventListener("resize", () => {
+    if (!els.langPopover.hidden) positionFloatingPopover(els.langQuickBtn, els.langPopover, false);
+    if (els.modelPopover && !els.modelPopover.hidden) positionFloatingPopover(els.modelQuickBtn, els.modelPopover, true);
+  }, { passive: true });
 }
 
 els.input.addEventListener("input", () => {

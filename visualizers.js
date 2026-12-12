@@ -868,22 +868,23 @@ export function createCodeFlowchartWidget(rawCode, suspectLineNo = null) {
 
   lines.forEach((raw, idx) => {
     const line = raw.trim();
-    if (!line || line.startsWith("#") || line.startsWith("//")) return;
+    // 跳过空行、注释行以及纯花括号/标点行（如 C/C++ 独立占一行的 "{" 或 "}"）
+    if (!line || line.startsWith("#") || line.startsWith("//") || line.startsWith("/*") || line.startsWith("*") || /^[{}\[\]();,]+$/.test(line)) return;
     const lineNo = idx + 1;
     const isSuspect = suspectLineNo === lineNo;
     let kind = "step";
     let label = `L${lineNo} · ${line.length > 34 ? `${line.slice(0, 34)}…` : line}`;
 
-    if (/^(def |function |int |void |public )/.test(line)) {
+    if (/^(def |function |int |long |void |public |bool |double |float |string |auto )/.test(line) && /\(/.test(line)) {
       kind = "start";
       label = `入口 L${lineNo} · ${line.replace(/[:{]\s*$/, "")}`;
-    } else if (/^(for |while )/.test(line)) {
+    } else if (/^(for|while)\b/.test(line)) {
       kind = "loop";
       label = `循环 L${lineNo} · ${line.replace(/[:{]\s*$/, "")}`;
-    } else if (/^(if |elif |else)/.test(line)) {
+    } else if (/^(if|elif|else)\b/.test(line)) {
       kind = "branch";
       label = `分支 L${lineNo} · ${line.replace(/[:{]\s*$/, "")}`;
-    } else if (/^(return\b|print\(|console\.log)/.test(line)) {
+    } else if (/^(return\b|print\(|console\.log|cout\s*<<|printf\()/.test(line)) {
       kind = "end";
       label = `输出/返回 L${lineNo} · ${line.length > 32 ? `${line.slice(0, 32)}…` : line}`;
     }

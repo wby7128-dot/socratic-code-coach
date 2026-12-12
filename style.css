@@ -5142,3 +5142,64 @@ body.is-home .workspace-main,
 body.is-home .main-stage {
   background: transparent !important;
 }
+
+/* ==========================================================================
+   v9.9.5 1:1 还原经典星云渐变首屏（粉紫蓝文字渐变 + 4彩点胶囊 + 纯白胶囊主按钮）
+   ========================================================================== */
+:root[data-theme="dark"] body.is-home {
+  background-color: #080915 !important;
+  background-image:
+    radial-gradient(ellipse 66% 52% at 15% 12%, rgba(168, 85, 247, 0.34), transparent 60%),
+    radial-gradient(ellipse 66% 52% at 85% 16%, rgba(59, 130, 246, 0.36), transparent 60%),
+    radial-gradient(ellipse 56% 42% at 50% 34%, rgba(139, 92, 246, 0.22), transparent 62%),
+    linear-gradient(rgba(148, 163, 184, 0.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148, 163, 184, 0.055) 1px, transparent 1px),
+    linear-gradient(180deg, #090818 0%, #0b0e22 52%, #070812 100%) !important;
+  background-size: 100% 100%, 100% 100%, 100% 100%, 40px 40px, 40px 40px, 100% 100% !important;
+}
+
+/* 粉→紫→蓝经典渐变品牌词 */
+.v7-gradient-text,
+:root[data-theme="dark"] .v7-gradient-text {
+  background: linear-gradient(90deg, #f472b6 0%, #c084fc 50%, #60a5fa 100%) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  filter: none !important;
+  animation: none !important;
+}
+
+/* 恢复 4 颗深色半透明胶囊标签 + 原四色彩点 */
+:root[data-theme="dark"] .prism-feat {
+  padding: 7px 16px !important;
+  border-radius: 999px !important;
+  background: rgba(255, 255, 255, 0.04) !important;
+  border: 1px solid rgba(148, 163, 184, 0.22) !important;
+  color: #cbd5e1 !important;
+  font-size: 13.5px !important;
+}
+
+.lg-dot.lg-blue { background: #60a5fa !important; box-shadow: 0 0 8px rgba(96, 165, 250, 0.8) !important; }
+.lg-dot.lg-green { background: #34d399 !important; box-shadow: 0 0 8px rgba(52, 211, 153, 0.8) !important; }
+.lg-dot.lg-gold { background: #fbbf24 !important; box-shadow: 0 0 8px rgba(251, 191, 36, 0.8) !important; }
+.lg-dot.lg-rose { background: #fb7185 !important; box-shadow: 0 0 8px rgba(251, 113, 133, 0.8) !important; }
+
+/* 纯白胶囊主按钮 + 深色玻璃胶囊副按钮 */
+:root[data-theme="dark"] .prism-btn-primary,
+:root[data-theme="dark"] .v7-btn-glow {
+  background: linear-gradient(180deg, #ffffff 0%, #e8f0fe 100%) !important;
+  color: #0f172a !important;
+  border: 1px solid rgba(255, 255, 255, 0.9) !important;
+  border-radius: 999px !important;
+  padding: 13px 28px !important;
+  font-weight: 700 !important;
+  box-shadow: 0 8px 28px rgba(226, 232, 240, 0.22) !important;
+}
+
+:root[data-theme="dark"] .prism-btn-ghost {
+  background: rgba(15, 23, 42, 0.55) !important;
+  color: #e2e8f0 !important;
+  border: 1px solid rgba(148, 163, 184, 0.28) !important;
+  border-radius: 999px !important;
+  padding: 13px 26px !important;
+}

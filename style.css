@@ -5203,3 +5203,22 @@ body.is-home .main-stage {
   border-radius: 999px !important;
   padding: 13px 26px !important;
 }
+
+/* v9.9.6 直接在首屏 Hero 与背景层渲染紫蓝星云光晕，确保 100% 可见 */
+:root[data-theme="dark"] body.is-home .welcome-hero {
+  position: relative !important;
+  overflow: visible !important;
+  background:
+    radial-gradient(ellipse 58% 68% at 22% 28%, rgba(168, 85, 247, 0.36), transparent 68%),
+    radial-gradient(ellipse 58% 68% at 78% 28%, rgba(59, 130, 246, 0.38), transparent 68%),
+    radial-gradient(ellipse 50% 55% at 50% 48%, rgba(139, 92, 246, 0.24), transparent 70%) !important;
+  border-radius: 28px !important;
+}
+
+:root[data-theme="light"] body.is-home .welcome-hero {
+  background:
+    radial-gradient(ellipse 58% 68% at 22% 28%, rgba(96, 165, 250, 0.28), transparent 68%),
+    radial-gradient(ellipse 58% 68% at 78% 28%, rgba(192, 132, 252, 0.26), transparent 68%),
+    radial-gradient(ellipse 50% 55% at 50% 48%, rgba(244, 114, 182, 0.16), transparent 70%) !important;
+  border-radius: 28px !important;
+}

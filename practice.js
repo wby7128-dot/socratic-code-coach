@@ -23,9 +23,9 @@ export const PRACTICE_PROBLEMS = [
     ],
     constraints: "0 ≤ nums.length ≤ 1000，-10^5 ≤ nums[i] ≤ 10^5",
     hints: [
-      "提示 1（方向）：先想清楚每一趟完整扫描结束后，数组末尾会发生什么确定性的变化？",
-      "提示 2（关键思路）：末尾已归位的元素不需要再参与比较，同时可以用一个布尔标记记录本趟是否发生过交换。",
-      "提示 3（具体边界）：内层循环上界随趟数递减（n - 1 - i）；若整趟无交换则直接 break 提前结束。",
+      "提示 1（核心观察）：每跑完 1 趟，末尾就会多出 1 个已经归位的最大值，所以下一趟内层循环只需要比较到 n - 1 - i。",
+      "提示 2（优化点）：在每一趟外层循环开始前定义一个布尔标记 swapped = False，发生交换时设为 True。",
+      "提示 3（边界收尾）：一趟结束后如果 swapped 仍为 False，说明数组已经完全有序，直接 break 退出外层循环。",
     ],
     templates: {
       Python: `def bubble_sort(nums):\n    n = len(nums)\n    # TODO: 补充外层循环、内层缩小边界与提前终止标记\n    return nums`,
@@ -68,9 +68,9 @@ export const PRACTICE_PROBLEMS = [
     ],
     constraints: "数组严格升序，0 ≤ nums.length ≤ 10^5",
     hints: [
-      "提示 1（方向）：先确定你的搜索区间是闭区间还是左闭右开，这决定了循环何时必须停止。",
-      "提示 2（关键思路）：每次取中点与目标比较后，必须把已经确认不可能包含目标的那一半（含中点本身）排除掉。",
-      "提示 3（具体边界）：闭区间用 while left <= right，中点 mid = left + (right - left) // 2，更新为 left = mid + 1 或 right = mid - 1。",
+      "提示 1（区间定义）：若采用闭区间 [left, right]，初始 left = 0, right = n - 1，循环条件应为 left <= right。",
+      "提示 2（防溢出取中点）：mid = left + (right - left) // 2（或位运算 / Math.floor）。",
+      "提示 3（严格缩区间）：当 nums[mid] < target 时令 left = mid + 1；当 nums[mid] > target 时令 right = mid - 1。",
     ],
     templates: {
       Python: `def binary_search(nums, target):\n    left, right = 0, len(nums) - 1\n    # TODO: 补充 while 循环与左右边界收缩\n    return -1`,
@@ -113,9 +113,9 @@ export const PRACTICE_PROBLEMS = [
     ],
     constraints: "0 ≤ scores.length ≤ 10^4",
     hints: [
-      "提示 1（方向）：先考虑最极端的输入——如果传进来的是空列表，程序走到哪一步会直接崩溃？",
-      "提示 2（关键思路）：在执行除法前先拦住空输入，同时检查累加变量的初始化位置是否在循环外部。",
-      "提示 3（具体边界）：先判断长度是否为 0 并直接 return 0，再在循环外设 total = 0，循环结束后返回 total / len(scores)。",
+      "提示 1（防除零）：在执行除法之前，先检查列表长度是否为 0，若是则立即 return 0。",
+      "提示 2（作用域）：total = 0 一定要放在 for 循环之前，否则每次循环都会被重置清零。",
+      "提示 3（返回结果）：循环累加完毕后再返回 total / len(scores)。",
     ],
     templates: {
       Python: `def calc_average(scores):\n    # TODO: 补充空列表保护与正确的循环累加\n    return 0`,
@@ -156,9 +156,9 @@ export const PRACTICE_PROBLEMS = [
     ],
     constraints: "0 ≤ s.length ≤ 10^5",
     hints: [
-      "提示 1（方向）：不用额外开辟新字符串，想想从两端向中间靠拢该怎么逐对比较字符？",
-      "提示 2（关键思路）：只要发现任意一对对称位置的字符不相等，就可以立刻得出结论，不必继续扫描。",
-      "提示 3（具体边界）：初始化 left = 0、right = len(s) - 1，while left < right 内不相等即返回 False，相等则两端各收缩 1 步。",
+      "提示 1：定义左指针 left = 0，右指针 right = len(s) - 1。",
+      "提示 2：当 left < right 时比较 s[left] 与 s[right]，一旦不相等直接返回 False。",
+      "提示 3：每次比较通过后 left += 1、right -= 1，循环结束则返回 True。",
     ],
     templates: {
       Python: `def is_palindrome(s):\n    left, right = 0, len(s) - 1\n    # TODO: 补充双指针向中间收缩比较\n    return True`,
@@ -200,9 +200,9 @@ export const PRACTICE_PROBLEMS = [
     ],
     constraints: "0 ≤ n ≤ 45",
     hints: [
-      "提示 1（方向）：直接递归为什么会超时？观察计算第 n 项时，真正需要记住的前面项有几项？",
-      "提示 2（关键思路）：先处理最小的基准情况，再用两个滚动变量从小到大往前推，避免重复计算。",
-      "提示 3（具体边界）：n <= 1 直接返回 n；维护前两项 a = 0, b = 1，从 2 迭代到 n 不断滚动更新为 (b, a + b)。",
+      "提示 1（终止/边界）：先处理 n <= 1 时直接返回 n。",
+      "提示 2（滚动递推）：只需要保存前两项 a = 0, b = 1，每一步更新为 a, b = b, a + b。",
+      "提示 3（循环次数）：从 2 迭代到 n，循环结束后返回 b。",
     ],
     templates: {
       Python: `def fib(n):\n    if n <= 1:\n        return n\n    # TODO: 用 O(n) 滚动变量或记忆化计算第 n 项\n    return 0`,
@@ -243,9 +243,9 @@ export const PRACTICE_PROBLEMS = [
     ],
     constraints: "严禁使用 +、f-string 或模板字符串直接拼接用户输入到 SQL 中",
     hints: [
-      "提示 1（方向）：思考 SQL 注入的根源——为什么用户输入的一段字符串能改变原本的 SQL 查询逻辑？",
-      "提示 2（关键思路）：把 SQL 语句结构和用户输入数据彻底分离，不要用字符串拼接去组装查询。",
-      "提示 3（具体边界）：在 SQL 中使用参数占位符（? / %s / $1），并将 (username, password) 作为独立参数传给 execute。",
+      "提示 1：把 SQL 中的拼接变量替换成占位符（如 ? 或 %s 或 $1）。",
+      "提示 2：把 (username, password) 作为独立参数元组/数组传给 cursor.execute(sql, params)。",
+      "提示 3：不要在代码里写死明文密码，应使用环境变量或密码哈希校验。",
     ],
     templates: {
       Python: `def safe_login(cursor, username, password):\n    # TODO: 改写为参数化查询，严禁字符串拼接\n    sql = "SELECT * FROM users WHERE username = ? AND password = ?"\n    return None`,
@@ -486,7 +486,7 @@ export function createPracticeController({ modalEl, bodyEl, wrongBadgeEl, ptabWr
       empty.className = "practice-empty";
       empty.textContent =
         activeTab === "wrong"
-          ? "错题本目前是空的——做错或未通过判题的题目会自动收进来，方便你随时重练。"
+          ? "错题本目前是空的，太棒了！去全部题库挑战一题吧。"
           : "当前筛选条件下暂无题目，切换筛选条件试试。";
       bodyEl.appendChild(empty);
       return;

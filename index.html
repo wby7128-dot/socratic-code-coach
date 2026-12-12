@@ -1,14 +1,14 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark">
+<html lang="zh-CN" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="color-scheme" content="dark light">
+  <meta name="color-scheme" content="light dark">
   <title>启思小答</title>
-  <link rel="icon" type="image/svg+xml" href="logo.svg?v=12.0">
-  <link rel="apple-touch-icon" href="logo.svg?v=12.0">
-  <style>html,body{margin:0;background:#0b1120;}</style>
-  <link rel="stylesheet" href="style.css?v=12.0">
+  <link rel="icon" type="image/svg+xml" href="logo.svg?v=9.7">
+  <link rel="apple-touch-icon" href="logo.svg?v=9.7">
+  <style>html,body{margin:0;background:#f4f7fb;}</style>
+  <link rel="stylesheet" href="style.css?v=9.7">
 </head>
 <body class="is-home">
   <!-- 统一 24x24 / 1.6px 线性 SVG 图标库 -->
@@ -158,11 +158,35 @@
         <span class="sb-label">开启新探索</span>
       </button>
 
-      <button id="sidebar-practice-btn" class="sidebar-practice-btn" type="button" title="实战练习与错题本">
+      <button id="sidebar-practice-btn" class="sidebar-practice-btn" type="button" title="实战训练与错题本">
         <svg class="ic sm" aria-hidden="true"><use href="#ic-trophy"/></svg>
-        <span class="sb-label">实战练习 (6题) &amp; 错题本</span>
+        <span class="sb-label">实战训练 &amp; 错题本</span>
         <span id="wrong-count-badge" class="sb-badge" hidden>0</span>
       </button>
+
+      <div class="sidebar-section">
+        <div class="sidebar-section-head">
+          <span>快捷实验台</span>
+        </div>
+        <div class="sidebar-quick-list">
+          <button type="button" class="sidebar-quick-btn" data-prompt-id="topic_bubble">
+            <span class="pill-ic-wrap pill-cobalt"><svg class="ic xs" aria-hidden="true"><use href="#ic-flask"/></svg></span>
+            <span>冒泡排序可视化演示</span>
+          </button>
+          <button type="button" class="sidebar-quick-btn" data-prompt-id="topic_binary">
+            <span class="pill-ic-wrap pill-cyan"><svg class="ic xs" aria-hidden="true"><use href="#ic-search-code"/></svg></span>
+            <span>二分查找缩区间实验</span>
+          </button>
+          <button type="button" class="sidebar-quick-btn" data-prompt-id="bug_avg">
+            <span class="pill-ic-wrap pill-amber"><svg class="ic xs" aria-hidden="true"><use href="#ic-bug"/></svg></span>
+            <span>体检平均分代码隐患</span>
+          </button>
+          <button type="button" class="sidebar-quick-btn" data-prompt-id="security_login">
+            <span class="pill-ic-wrap pill-emerald"><svg class="ic xs" aria-hidden="true"><use href="#ic-shield"/></svg></span>
+            <span>排查登录 SQL 注入</span>
+          </button>
+        </div>
+      </div>
 
       <div class="sidebar-section sidebar-history-wrap">
         <div class="sidebar-section-head">
@@ -204,7 +228,7 @@
           <button type="button" class="spline-nav-link" data-lab-modal="binary_search">二分实验</button>
           <button type="button" class="spline-nav-link" data-lab-modal="zero_division">代码体检</button>
           <button type="button" class="spline-nav-link" data-lab-modal="sql_injection">安全排查</button>
-          <button type="button" class="spline-nav-link" id="nav-practice-btn">实战练习 (6题)</button>
+          <button type="button" class="spline-nav-link" id="nav-practice-btn">实战题库</button>
         </nav>
 
         <div class="topbar-actions">
@@ -223,23 +247,47 @@
           </button>
           <button id="theme-toggle" class="theme-pill-btn" type="button" title="点击自由切换深色/浅色主题（仅对当前设备生效）" aria-label="黑白主题互换">
             <svg class="ic xs" aria-hidden="true"><use href="#ic-sun-moon"/></svg>
-            <span id="theme-toggle-label">切换浅色模式</span>
+            <span id="theme-toggle-label">黑白主题互换</span>
           </button>
+          <button id="hero-start-top" class="spline-top-cta home-only" type="button">开始提问</button>
         </div>
       </div>
     </header>
 
     <!-- 主居中画布 -->
     <main class="main-stage">
-      <!-- 精简强冲击 Hero：短标题 + 学生口吻副标题，直通主输入框与算法画布 -->
+      <!-- v7.0 旗舰视觉 Hero：星云流光大标题 + 悬浮特性徽章 + 霓虹双 CTA -->
       <section id="welcome" class="welcome-hero v7-hero">
+        <div class="v7-eyebrow">
+          <span class="v7-eyebrow-dot" aria-hidden="true"></span>
+          <span>启思小答 · 晴空棱镜编程学习工作台</span>
+        </div>
+
         <h1 class="spline-hero-title v7-hero-title">
+          <span class="spline-line-dim">
+            不替你写作业，带你 <span class="spline-ul">亲手推演</span> 的
+          </span>
           <span class="spline-line-main">
-            <span class="spline-white">不替你写作业，带你</span>
-            <span class="v7-gradient-text">亲手推演</span>
+            <span class="v7-gradient-text">启思小答</span>
+            <span class="spline-white">AI 编程教练</span>
           </span>
         </h1>
-        <p class="hero-sub">贴代码，找bug，自己推，不抄作业。</p>
+        <p class="hero-sub">先看算法可视化动画建立直觉，再由考官分步追问并进入实战判题——真正把代码想明白。</p>
+
+        <div class="v7-float-badges" aria-hidden="true">
+          <span class="v7-fbadge"><i class="lg-dot lg-blue"></i>实时算法演练</span>
+          <span class="v7-fbadge"><i class="lg-dot lg-green"></i>3 步苏格拉底考官</span>
+          <span class="v7-fbadge"><i class="lg-dot lg-gold"></i>支持任意小众语言</span>
+          <span class="v7-fbadge"><i class="lg-dot lg-rose"></i>实战判题 + 错题本</span>
+        </div>
+
+        <div class="spline-cta-row">
+          <button id="hero-cta-ask" class="spline-btn-white v7-btn-glow" type="button">立即开始提问 →</button>
+          <button class="spline-btn-glass" type="button" id="hero-cta-practice">
+            <svg class="ic xs" aria-hidden="true"><use href="#ic-trophy"/></svg>
+            <span>进入实战题库</span>
+          </button>
+        </div>
       </section>
 
       <!-- 对话流（点击胶囊或发送后出现） -->
@@ -404,6 +452,43 @@
           </div>
         </div>
 
+        <!-- v7.0 Spline 同款 Bento 玻璃特性展板（一眼看清四大核心能力，一键直达小窗） -->
+        <section class="v7-bento home-only" aria-label="核心能力展板">
+          <div class="bento-card bento-wide">
+            <div class="bento-kicker">INTERACTIVE LABS</div>
+            <h3>4 大互动可视化小窗 · 先看懂再写代码</h3>
+            <p>拒绝死记硬背。点任意一张实验卡，直接在当前页弹出可单步调速、代码联动高亮的交互沙盒。</p>
+            <div class="bento-lab-grid">
+              <button type="button" class="bento-mini-btn" data-lab-modal="bubble_sort">
+                <span class="bento-dot lg-blue"></span><span>冒泡排序柱状图</span>
+              </button>
+              <button type="button" class="bento-mini-btn" data-lab-modal="binary_search">
+                <span class="bento-dot lg-gold"></span><span>二分查找缩区间</span>
+              </button>
+              <button type="button" class="bento-mini-btn" data-lab-modal="zero_division">
+                <span class="bento-dot lg-rose"></span><span>除零边界压测</span>
+              </button>
+              <button type="button" class="bento-mini-btn" data-lab-modal="sql_injection">
+                <span class="bento-dot lg-green"></span><span>SQL 注入攻防</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="bento-card bento-accent" id="bento-practice-card" role="button" tabindex="0">
+            <div class="bento-kicker">PRACTICE &amp; WRONG BOOK</div>
+            <h3>实战判题 + 智能错题本</h3>
+            <p>讲完立刻写题检验，3 级分层提示不剧透，未通过自动收入错题本随时重练。</p>
+            <div class="bento-cta">打开实战训练工作台 →</div>
+          </div>
+
+          <div class="bento-card" id="bento-model-card" role="button" tabindex="0">
+            <div class="bento-kicker">MULTI-MODEL × ANY LANGUAGE</div>
+            <h3>多强模型 × 自定义任意语言</h3>
+            <p>内置千问 Max / Coder / DeepSeek V3 / Kimi，支持 Python/Java/C++ 及任意小众语言与 LaTeX 数学公式。</p>
+            <div class="bento-cta">切换模型与引擎设置 →</div>
+          </div>
+        </section>
+
         <!-- 有历史记录时展示最近会话 -->
         <div id="home-extras" class="home-extras">
           <section id="recent-section" class="recent-section" aria-label="最近会话" hidden>
@@ -478,7 +563,7 @@
       <div class="practice-head">
         <div class="practice-head-left">
           <svg class="ic sm" aria-hidden="true"><use href="#ic-trophy"/></svg>
-          <h2 id="practice-title">实战练习（共 6 题）</h2>
+          <h2 id="practice-title">实战题目训练</h2>
           <div class="practice-tabs" role="tablist">
             <button type="button" class="ptab active" data-ptab="all" role="tab" aria-selected="true">全部题库</button>
             <button type="button" class="ptab" data-ptab="wrong" role="tab" aria-selected="false">错题本 <span id="ptab-wrong-num">0</span></button>
@@ -520,6 +605,6 @@
     </div>
   </div>
 
-  <script type="module" src="app.js?v=12.0"></script>
+  <script type="module" src="app.js?v=9.7"></script>
 </body>
 </html>

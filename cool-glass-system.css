@@ -231,21 +231,21 @@ body.is-home .welcome-hero {
   box-shadow: none !important;
 }
 
-/* 5. Studio 主工作台：唯一视觉焦点，清冷玻璃嵌入 */
+/* 5. Studio 主工作台：L1 唯一视觉焦点，清冷磨砂玻璃主要容器（18px 圆角） */
 body.is-home .wb-shell,
 .wb-shell {
-  border-radius: var(--ds-radius-lg) !important;
+  border-radius: var(--ds-radius-xl) !important;
   background: var(--ds-surface-glass) !important;
   backdrop-filter: var(--ds-blur);
   -webkit-backdrop-filter: var(--ds-blur);
-  border: 1px solid var(--ds-border-strong) !important;
+  border: 1px solid var(--ds-border-glass) !important;
   box-shadow: var(--ds-shadow-md) !important;
 }
 
 .wb-topbar {
   background: transparent !important;
   border-bottom: 1px solid var(--ds-border) !important;
-  border-radius: var(--ds-radius-lg) var(--ds-radius-lg) 0 0 !important;
+  border-radius: var(--ds-radius-xl) var(--ds-radius-xl) 0 0 !important;
 }
 
 /* 弱化装饰性三色圆点为中性冷灰 */
@@ -263,7 +263,7 @@ body.is-home .wb-shell,
 
 .wb-right {
   background: var(--ds-bg-subtle) !important;
-  border-radius: 0 0 var(--ds-radius-lg) 0 !important;
+  border-radius: 0 0 var(--ds-radius-xl) 0 !important;
 }
 
 .wb-vp-hud-tl,
@@ -446,26 +446,34 @@ body.is-home .wb-shell,
 
 .practice-card,
 .modal-card {
-  border-radius: var(--ds-radius-lg) !important;
-  background: var(--ds-surface-solid) !important;
-  border: 1px solid var(--ds-border-strong) !important;
+  border-radius: var(--ds-radius-xl) !important;
+  background: var(--ds-surface-glass-strong) !important;
+  backdrop-filter: var(--ds-blur-strong);
+  -webkit-backdrop-filter: var(--ds-blur-strong);
+  border: 1px solid var(--ds-border-glass) !important;
   box-shadow: var(--ds-shadow-lg) !important;
 }
 
 .practice-head {
-  background: var(--ds-surface-hover) !important;
+  background: transparent !important;
   border-bottom: 1px solid var(--ds-border) !important;
 }
 
+.p-card {
+  border-radius: var(--ds-radius-lg) !important;
+  background: var(--ds-surface-solid) !important;
+  border: 1px solid var(--ds-border) !important;
+  box-shadow: none !important;
+}
+
 .practice-tabs,
-.p-card,
 .p-editor,
 .p-select {
   border-radius: var(--ds-radius-md) !important;
 }
 
 .p-tag {
-  border-radius: var(--ds-radius-xs) !important;
+  border-radius: var(--ds-radius-sm) !important;
   background: var(--ds-accent-subtle) !important;
   color: var(--ds-accent) !important;
 }

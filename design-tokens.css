@@ -1,121 +1,141 @@
 /* ==========================================================================
-   启思小答 · 全局统一设计规范 (Design Tokens v10.0)
-   风格定位：清冷、克制、轻盈、通透的现代玻璃质感（彻底摒弃果冻玻璃与多色渐变）
+   启思小答 V2.0 — Cool Glass Design System Tokens (v10.1)
+   清冷、低饱和、干净、通透的校园 AI 产品视觉规范
    ========================================================================== */
 
 :root,
 :root[data-theme="light"] {
-  /* 1. 中性色体系（清冷浅灰白底 + 低透明冷白玻璃 + 深灰文字） */
-  --ds-bg: #f2f5f9;
-  --ds-bg-subtle: #eaf0f6;
+  /* 1. 色彩体系（V2.0 基准色板） */
+  --ds-bg: #F4F7FA;
+  --ds-bg-subtle: #EDF3F8;
+  --ds-surface-solid: #FFFFFF;
   --ds-surface-glass: rgba(255, 255, 255, 0.78);
-  --ds-surface-solid: #ffffff;
-  --ds-surface-hover: #f5f8fc;
-  --ds-surface-active: #eaf0f7;
+  --ds-surface-glass-strong: rgba(255, 255, 255, 0.88);
+  --ds-surface-hover: #F7FAFC;
 
-  --ds-text-primary: #111827;
-  --ds-text-secondary: #4b5563;
-  --ds-text-muted: #7b8794;
-  --ds-text-inverse: #ffffff;
+  --ds-text-primary: #202B38;
+  --ds-text-secondary: #687586;
+  --ds-text-muted: #9AA5B1;
+  --ds-text-inverse: #FFFFFF;
 
-  /* 2. 唯一品牌主色（低饱和冷蓝，仅用于主操作与激活态） */
-  --ds-accent: #2f5fa8;
-  --ds-accent-hover: #244d8c;
-  --ds-accent-subtle: rgba(47, 95, 168, 0.08);
-  --ds-accent-border: rgba(47, 95, 168, 0.28);
+  --ds-border: #E6EBF0;
+  --ds-border-strong: #D4DEE8;
+  --ds-border-glass: rgba(230, 235, 240, 0.85);
 
-  /* 3. 克制语义状态色（仅在通过/警告/错误状态时使用） */
-  --ds-ok: #1e7e5a;
-  --ds-ok-subtle: rgba(30, 126, 90, 0.09);
-  --ds-warn: #a6620c;
-  --ds-warn-subtle: rgba(166, 98, 12, 0.09);
-  --ds-danger: #bd3446;
-  --ds-danger-subtle: rgba(189, 52, 70, 0.09);
+  /* 唯一品牌主色：清冷灰蓝（低饱和、专业、克制） */
+  --ds-accent: #607F9F;
+  --ds-accent-hover: #496987;
+  --ds-accent-subtle: #EDF3F8;
+  --ds-accent-border: rgba(96, 127, 159, 0.34);
 
-  /* 4. 细腻低对比冷灰边框与轻柔阴影 */
-  --ds-border: rgba(15, 23, 42, 0.08);
-  --ds-border-strong: rgba(15, 23, 42, 0.14);
-  --ds-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
-  --ds-shadow-md: 0 4px 16px rgba(15, 23, 42, 0.05);
-  --ds-shadow-lg: 0 12px 32px rgba(15, 23, 42, 0.08);
+  /* 语义状态色（仅用于明确状态反馈） */
+  --ds-success: #2E7D5B;
+  --ds-success-bg: rgba(46, 125, 91, 0.09);
+  --ds-warning: #A66E24;
+  --ds-warning-bg: rgba(166, 110, 36, 0.09);
+  --ds-danger: #B84242;
+  --ds-danger-bg: rgba(184, 66, 66, 0.09);
+
+  /* 2. 玻璃材质（仅用于顶栏、浮动区、弹窗、主要容器） */
   --ds-blur: blur(12px);
+  --ds-blur-strong: blur(16px);
 
-  /* 5. 统一圆角体系（摒弃过度圆润的 999px 果冻气泡） */
-  --ds-radius-xs: 4px;
-  --ds-radius-sm: 6px;
-  --ds-radius-md: 10px;
-  --ds-radius-lg: 14px;
+  /* 3. 阴影体系（仅保留三级轻柔阴影，无悬浮果冻感） */
+  --ds-shadow-sm: 0 1px 2px rgba(32, 43, 56, 0.04);
+  --ds-shadow-md: 0 6px 20px rgba(32, 43, 56, 0.06);
+  --ds-shadow-lg: 0 14px 36px rgba(32, 43, 56, 0.10);
 
-  /* 6. 字体与字号层级体系 */
-  --ds-font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-  --ds-font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
-  --ds-text-h1: clamp(28px, 4vw, 42px);
-  --ds-text-h2: 18px;
-  --ds-text-h3: 15px;
-  --ds-text-body: 14px;
-  --ds-text-sm: 13px;
-  --ds-text-xs: 12px;
+  /* 4. 圆角体系（严格四级） */
+  --ds-radius-sm: 6px;   /* 小型控件 */
+  --ds-radius-md: 10px;  /* 普通按钮和输入框 */
+  --ds-radius-lg: 14px;  /* 常规卡片 */
+  --ds-radius-xl: 18px;  /* 主要容器（Studio / 弹窗） */
 
-  /* 7. 统一间距与交互过渡 */
-  --ds-gap-xs: 6px;
-  --ds-gap-sm: 10px;
-  --ds-gap-md: 16px;
-  --ds-gap-lg: 24px;
-  --ds-gap-xl: 40px;
-  --ds-ease: 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+  /* 5. 字号体系（严格六级） */
+  --ds-font-sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --ds-font-mono: "JetBrains Mono", "Cascadia Code", "Fira Code", Consolas, monospace;
+  --ds-text-xs: 12px;    /* L4 辅助说明 */
+  --ds-text-sm: 14px;    /* L3 次级信息 */
+  --ds-text-body: 16px;  /* L2/L3 常规正文 */
+  --ds-text-h3: 20px;    /* L2 模块标题 */
+  --ds-text-h2: 24px;    /* L1/L2 页面标题 */
+  --ds-text-h1: clamp(28px, 3.4vw, 34px); /* L1 重要展示内容 */
+
+  /* 6. 间距体系（4 / 8 / 12 / 16 / 24 / 32 / 48） */
+  --ds-space-1: 4px;
+  --ds-space-2: 8px;
+  --ds-space-3: 12px;
+  --ds-space-4: 16px;
+  --ds-space-6: 24px;
+  --ds-space-8: 32px;
+  --ds-space-12: 48px;
+
+  --ds-ease: 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
 
   /* 映射旧变量以无缝兼容全站已有组件 */
   --bg: var(--ds-bg);
-  --surface-1: var(--ds-surface-solid);
-  --surface-2: var(--ds-surface-hover);
-  --surface-3: var(--ds-surface-active);
-  --text-1: var(--ds-text-primary);
+  --bg-2: var(--ds-surface-solid);
+  --surface: var(--ds-surface-solid);
+  --surface-2: var(--ds-bg-subtle);
+  --text: var(--ds-text-primary);
   --text-2: var(--ds-text-secondary);
-  --text-3: var(--ds-text-muted);
-  --border-1: var(--ds-border);
+  --muted: var(--ds-text-muted);
+  --border: var(--ds-border);
   --border-2: var(--ds-border-strong);
   --accent: var(--ds-accent);
-  --accent-hover: var(--ds-accent-hover);
-  --accent-subtle: var(--ds-accent-subtle);
-  --ok: var(--ds-ok);
-  --ok-subtle: var(--ds-ok-subtle);
-  --warn: var(--ds-warn);
-  --warn-subtle: var(--ds-warn-subtle);
-  --danger: var(--ds-danger);
-  --danger-subtle: var(--ds-danger-subtle);
-  --radius-sm: var(--ds-radius-sm);
-  --radius-md: var(--ds-radius-md);
-  --radius-lg: var(--ds-radius-lg);
+  --accent-2: var(--ds-accent-hover);
+  --accent-soft: var(--ds-accent-subtle);
+  --ok: var(--ds-success);
+  --warn: var(--ds-warning);
+  --err: var(--ds-danger);
 }
 
 :root[data-theme="dark"] {
-  --ds-bg: #0e131b;
-  --ds-bg-subtle: #121824;
-  --ds-surface-glass: rgba(21, 27, 38, 0.80);
-  --ds-surface-solid: #151b26;
-  --ds-surface-hover: #1b2331;
-  --ds-surface-active: #222c3d;
+  --ds-bg: #11161D;
+  --ds-bg-subtle: #18202A;
+  --ds-surface-solid: #161D26;
+  --ds-surface-glass: rgba(22, 29, 38, 0.78);
+  --ds-surface-glass-strong: rgba(22, 29, 38, 0.88);
+  --ds-surface-hover: #1E2733;
 
-  --ds-text-primary: #f1f5f9;
-  --ds-text-secondary: #94a3b8;
-  --ds-text-muted: #64748b;
-  --ds-text-inverse: #0e131b;
+  --ds-text-primary: #E8EEF4;
+  --ds-text-secondary: #9AA8B8;
+  --ds-text-muted: #6E7E90;
+  --ds-text-inverse: #FFFFFF;
 
-  --ds-accent: #6392d8;
-  --ds-accent-hover: #7aa6e6;
-  --ds-accent-subtle: rgba(99, 146, 216, 0.13);
-  --ds-accent-border: rgba(99, 146, 216, 0.32);
+  --ds-border: rgba(230, 235, 240, 0.10);
+  --ds-border-strong: rgba(230, 235, 240, 0.18);
+  --ds-border-glass: rgba(230, 235, 240, 0.14);
 
-  --ds-ok: #3ea882;
-  --ds-ok-subtle: rgba(62, 168, 130, 0.13);
-  --ds-warn: #d4943a;
-  --ds-warn-subtle: rgba(212, 148, 58, 0.13);
-  --ds-danger: #dc6876;
-  --ds-danger-subtle: rgba(220, 104, 118, 0.13);
+  --ds-accent: #7A9EC2;
+  --ds-accent-hover: #90B2D4;
+  --ds-accent-subtle: rgba(122, 158, 194, 0.14);
+  --ds-accent-border: rgba(122, 158, 194, 0.36);
 
-  --ds-border: rgba(226, 232, 240, 0.09);
-  --ds-border-strong: rgba(226, 232, 240, 0.16);
-  --ds-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
-  --ds-shadow-md: 0 6px 20px rgba(0, 0, 0, 0.30);
-  --ds-shadow-lg: 0 14px 36px rgba(0, 0, 0, 0.40);
+  --ds-success: #4AA87D;
+  --ds-success-bg: rgba(74, 168, 125, 0.14);
+  --ds-warning: #D49A42;
+  --ds-warning-bg: rgba(212, 154, 66, 0.14);
+  --ds-danger: #D96666;
+  --ds-danger-bg: rgba(217, 102, 102, 0.14);
+
+  --ds-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.24);
+  --ds-shadow-md: 0 8px 24px rgba(0, 0, 0, 0.34);
+  --ds-shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.48);
+
+  --bg: var(--ds-bg);
+  --bg-2: var(--ds-surface-solid);
+  --surface: var(--ds-surface-solid);
+  --surface-2: var(--ds-bg-subtle);
+  --text: var(--ds-text-primary);
+  --text-2: var(--ds-text-secondary);
+  --muted: var(--ds-text-muted);
+  --border: var(--ds-border);
+  --border-2: var(--ds-border-strong);
+  --accent: var(--ds-accent);
+  --accent-2: var(--ds-accent-hover);
+  --accent-soft: var(--ds-accent-subtle);
+  --ok: var(--ds-success);
+  --warn: var(--ds-warning);
+  --err: var(--ds-danger);
 }

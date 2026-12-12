@@ -4905,3 +4905,22 @@ body.is-home .wb-left {
 body.is-home .wb-right {
   order: 2 !important;
 }
+
+/* v9.8.3 强制所有分辨率（含手机端）均为 column 正序，确保提问框在 2D 动画正上方 */
+body.is-home .wb-grid {
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+@media (max-width: 960px) {
+  body.is-home .wb-grid {
+    display: flex !important;
+    flex-direction: column !important;
+  }
+  body.is-home .wb-left {
+    order: 1 !important;
+  }
+  body.is-home .wb-right {
+    order: 2 !important;
+  }
+}

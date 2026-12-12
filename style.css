@@ -4970,3 +4970,224 @@ body.is-home .wb-right {
     margin-top: 260px !important;
   }
 }
+
+/* ==========================================================================
+   v13.0 极致减法首屏：无侧栏 + 最上方固定提问栏 + 大标题 + 单棱镜 + 双入口
+   ========================================================================== */
+body.is-home .sidebar,
+body.is-home #sidebar-open-btn,
+body.is-home .wb-right {
+  display: none !important;
+}
+
+body.is-home {
+  --sidebar-w: 0px !important;
+}
+
+body.is-home .app-shell,
+body.is-home .workspace-main {
+  padding-left: 0 !important;
+  margin-left: 0 !important;
+  width: 100% !important;
+}
+
+body.is-home .wb-shell,
+body.is-home .wb-grid,
+body.is-home .composer-dock {
+  min-height: 0 !important;
+  height: auto !important;
+}
+
+body.is-home .main-stage {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  max-width: 980px !important;
+  margin: 0 auto !important;
+  padding: 0 18px 56px !important;
+}
+
+/* 1. 最上方固定提问栏（一打开即可直接输入、选语言/模型并发送） */
+body.is-home .composer-dock {
+  order: -1 !important;
+  position: sticky !important;
+  top: 60px !important;
+  z-index: 40 !important;
+  width: 100% !important;
+  max-width: 920px !important;
+  margin: 12px auto 18px !important;
+}
+
+body.is-home .wb-left {
+  padding: 0 !important;
+}
+
+body.is-home .wb-left .composer-box {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 12px !important;
+  padding: 10px 14px !important;
+  border-radius: 16px !important;
+  background: rgba(15, 23, 42, 0.86) !important;
+  backdrop-filter: blur(14px) !important;
+  -webkit-backdrop-filter: blur(14px) !important;
+  border: 1.5px solid rgba(96, 165, 250, 0.36) !important;
+  box-shadow: 0 12px 34px rgba(2, 6, 23, 0.45), 0 0 22px rgba(59, 130, 246, 0.14) !important;
+}
+
+:root[data-theme="light"] body.is-home .wb-left .composer-box {
+  background: rgba(255, 255, 255, 0.92) !important;
+  border-color: rgba(59, 130, 246, 0.38) !important;
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.08) !important;
+}
+
+body.is-home .wb-left .composer-box textarea {
+  flex: 1 1 auto !important;
+  min-height: 40px !important;
+  max-height: 120px !important;
+  padding: 8px 6px !important;
+  font-size: 15.5px !important;
+  line-height: 1.45 !important;
+}
+
+body.is-home .wb-left .composer-bar {
+  flex: 0 0 auto !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+  border-top: none !important;
+}
+
+body.is-home .wb-left #insert-sample-btn {
+  display: none !important;
+}
+
+/* 2. 提问栏下方居中深色大标题区 */
+body.is-home .v13-hero {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  text-align: center !important;
+  width: 100% !important;
+  max-width: 780px !important;
+  margin: 10px auto 0 !important;
+  padding: 16px 8px 8px !important;
+  gap: 14px !important;
+}
+
+.v13-title {
+  align-items: center !important;
+  text-align: center !important;
+}
+
+.v13-title .prism-line-main {
+  justify-content: center !important;
+}
+
+.v13-sub {
+  text-align: center !important;
+  max-width: 560px !important;
+}
+
+/* 3. 单一动态棱镜视觉 */
+.v13-prism {
+  display: block !important;
+  width: 100% !important;
+  max-width: 520px !important;
+  height: 220px !important;
+  margin: 12px auto 8px !important;
+}
+
+/* 4. 底部仅留两个入口：互动实验 & 实战判题 */
+.v13-dual-entries {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 8px;
+  width: 100%;
+}
+
+.v13-entry-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 156px;
+  height: 46px;
+  padding: 0 24px;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 160ms ease, filter 160ms ease, border-color 160ms ease;
+}
+
+.v13-entry-lab {
+  background: linear-gradient(135deg, #3b82f6 0%, #6366f1 55%, #8b5cf6 100%) !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(165, 180, 252, 0.35) !important;
+  box-shadow: 0 10px 26px rgba(79, 70, 229, 0.34) !important;
+}
+
+.v13-entry-lab:hover {
+  filter: brightness(1.08);
+}
+
+.v13-entry-practice {
+  background: rgba(255, 255, 255, 0.06) !important;
+  color: #e2e8f0 !important;
+  border: 1px solid rgba(148, 163, 184, 0.28) !important;
+  backdrop-filter: blur(10px);
+}
+
+.v13-entry-practice:hover {
+  border-color: rgba(148, 163, 184, 0.5) !important;
+}
+
+:root[data-theme="light"] .v13-entry-practice {
+  background: rgba(255, 255, 255, 0.85) !important;
+  color: #0f172a !important;
+  border-color: rgba(148, 163, 184, 0.45) !important;
+}
+
+/* 手机端 390×844：提问栏仍在最上面，输入框完整可见，零溢出 */
+@media (max-width: 760px) {
+  body.is-home .main-stage {
+    padding: 0 12px 40px !important;
+  }
+  body.is-home .composer-dock {
+    top: 56px !important;
+    margin: 8px auto 12px !important;
+  }
+  body.is-home .wb-left .composer-box {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 8px !important;
+    padding: 10px 12px !important;
+  }
+  body.is-home .wb-left .composer-box textarea {
+    min-height: 48px !important;
+    font-size: 15px !important;
+  }
+  body.is-home .wb-left .composer-bar {
+    width: 100% !important;
+    justify-content: space-between !important;
+  }
+  .v13-prism {
+    display: block !important;
+    height: 190px !important;
+  }
+  .v13-dual-entries {
+    gap: 10px;
+  }
+  .v13-entry-btn {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 0 12px;
+    font-size: 14px;
+  }
+}

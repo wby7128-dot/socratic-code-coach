@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="dark light">
   <title>启思小答</title>
-  <link rel="icon" type="image/svg+xml" href="logo.svg?v=9.9">
-  <link rel="apple-touch-icon" href="logo.svg?v=9.9">
+  <link rel="icon" type="image/svg+xml" href="logo.svg?v=13.0">
+  <link rel="apple-touch-icon" href="logo.svg?v=13.0">
   <style>html,body{margin:0;background:#070c18;}</style>
-  <link rel="stylesheet" href="style.css?v=9.9">
+  <link rel="stylesheet" href="style.css?v=13.0">
 </head>
 <body class="is-home">
   <!-- 统一 24x24 / 1.6px 线性 SVG 图标库 -->
@@ -217,72 +217,64 @@
 
     <!-- 主居中画布 -->
     <main class="main-stage">
-      <!-- v9.8 晴空棱镜首屏：桌面左文案右棱镜、手机上下排，完整保留原文案与双按钮 -->
-      <section id="welcome" class="welcome-hero v7-hero prism-hero">
-        <div class="prism-hero-grid">
-          <div class="prism-hero-copy">
-            <h1 class="spline-hero-title v7-hero-title prism-title">
-              <span class="prism-line-lead">不替你写作业，带你<span class="prism-em">亲手推演</span>的</span>
-              <span class="prism-line-main">
-                <span class="v7-gradient-text">启思小答</span>
-                <span class="spline-white">AI 编程教练</span>
-              </span>
-            </h1>
-            <p class="hero-sub prism-sub">先看算法可视化动画建立直觉，再由考官分步追问并进入实战判题——真正把代码想明白。</p>
+      <!-- v13.0 极简首屏：顶部固定提问栏之下 → 大标题 → 单一动态棱镜 → 仅留「互动实验」「实战判题」双入口 -->
+      <section id="welcome" class="welcome-hero v7-hero prism-hero v13-hero">
+        <h1 class="spline-hero-title v7-hero-title prism-title v13-title">
+          <span class="prism-line-lead">不替你写作业，带你<span class="prism-em">亲手推演</span>的</span>
+          <span class="prism-line-main">
+            <span class="v7-gradient-text">启思小答</span>
+            <span class="spline-white">AI 编程教练</span>
+          </span>
+        </h1>
+        <p class="hero-sub prism-sub v13-sub">先看算法可视化动画建立直觉，再由考官分步追问并进入实战判题。</p>
 
-            <div class="v7-float-badges prism-features" aria-label="核心特性">
-              <span class="prism-feat"><i class="lg-dot lg-blue"></i>实时算法演练</span>
-              <span class="prism-feat"><i class="lg-dot lg-green"></i>3 步苏格拉底考官</span>
-              <span class="prism-feat"><i class="lg-dot lg-gold"></i>支持任意小众语言</span>
-              <span class="prism-feat"><i class="lg-dot lg-rose"></i>实战判题 + 错题本</span>
-            </div>
-
-            <div class="spline-cta-row prism-cta-row">
-              <button id="hero-cta-ask" class="spline-btn-white v7-btn-glow prism-btn-primary" type="button">立即开始提问 →</button>
-              <button class="spline-btn-glass prism-btn-ghost" type="button" id="hero-cta-practice">
-                <svg class="ic xs" aria-hidden="true"><use href="#ic-trophy"/></svg>
-                <span>进入实战题库</span>
-              </button>
-            </div>
-          </div>
-
-          <!-- 右侧：单主画面晴空棱镜（仅保留算法小动画，禁止三卡拼盘） -->
-          <div class="prism-visual prism-visual-single" aria-hidden="true">
-            <div class="prism-ambient-glow"></div>
-            <svg class="prism-rays-svg" viewBox="0 0 420 260" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <defs>
-                <linearGradient id="beamIn" x1="0" y1="130" x2="145" y2="130" gradientUnits="userSpaceOnUse">
-                  <stop stop-color="#38bdf8" stop-opacity="0"/>
-                  <stop offset="1" stop-color="#e0f2fe" stop-opacity="0.95"/>
-                </linearGradient>
-                <linearGradient id="rayAlgo" x1="175" y1="130" x2="320" y2="130" gradientUnits="userSpaceOnUse">
-                  <stop stop-color="#60a5fa" stop-opacity="0.9"/>
-                  <stop offset="1" stop-color="#818cf8" stop-opacity="0.22"/>
-                </linearGradient>
-                <linearGradient id="prismFace" x1="140" y1="68" x2="200" y2="192" gradientUnits="userSpaceOnUse">
-                  <stop stop-color="#e0f2fe" stop-opacity="0.34"/>
-                  <stop offset="0.5" stop-color="#818cf8" stop-opacity="0.22"/>
-                  <stop offset="1" stop-color="#38bdf8" stop-opacity="0.12"/>
-                </linearGradient>
-              </defs>
-              <path d="M10 130 L134 130" stroke="url(#beamIn)" stroke-width="3" stroke-linecap="round"/>
-              <path d="M174 130 L316 130" stroke="url(#rayAlgo)" stroke-width="2.6" stroke-linecap="round"/>
-              <polygon points="148,68 202,168 94,168" fill="url(#prismFace)" stroke="rgba(186,230,253,0.72)" stroke-width="1.6"/>
-              <polygon points="148,68 168,168 94,168" fill="rgba(255,255,255,0.08)"/>
-              <circle cx="148" cy="130" r="24" fill="rgba(96,165,250,0.22)"/>
-            </svg>
-
-            <div class="prism-node prism-node-only">
-              <div class="prism-node-head"><span class="pdot pdot-blue"></span>实时排序演练</div>
-              <div class="prism-bars prism-bars-lg">
-                <span class="pbar pbar-1"></span>
-                <span class="pbar pbar-2"></span>
-                <span class="pbar pbar-3"></span>
-                <span class="pbar pbar-4"></span>
-                <span class="pbar pbar-5"></span>
-              </div>
+        <!-- 单一动态视觉：晴空棱镜 + 实时排序柱动画 -->
+        <div class="prism-visual prism-visual-single v13-prism" aria-hidden="true">
+          <div class="prism-ambient-glow"></div>
+          <svg class="prism-rays-svg" viewBox="0 0 420 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="beamIn" x1="0" y1="110" x2="145" y2="110" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#38bdf8" stop-opacity="0"/>
+                <stop offset="1" stop-color="#e0f2fe" stop-opacity="0.95"/>
+              </linearGradient>
+              <linearGradient id="rayAlgo" x1="175" y1="110" x2="320" y2="110" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#60a5fa" stop-opacity="0.9"/>
+                <stop offset="1" stop-color="#818cf8" stop-opacity="0.22"/>
+              </linearGradient>
+              <linearGradient id="prismFace" x1="140" y1="54" x2="200" y2="166" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#e0f2fe" stop-opacity="0.34"/>
+                <stop offset="0.5" stop-color="#818cf8" stop-opacity="0.22"/>
+                <stop offset="1" stop-color="#38bdf8" stop-opacity="0.12"/>
+              </linearGradient>
+            </defs>
+            <path d="M10 110 L134 110" stroke="url(#beamIn)" stroke-width="3" stroke-linecap="round"/>
+            <path d="M174 110 L316 110" stroke="url(#rayAlgo)" stroke-width="2.6" stroke-linecap="round"/>
+            <polygon points="148,54 202,148 94,148" fill="url(#prismFace)" stroke="rgba(186,230,253,0.72)" stroke-width="1.6"/>
+            <polygon points="148,54 168,148 94,148" fill="rgba(255,255,255,0.08)"/>
+            <circle cx="148" cy="110" r="24" fill="rgba(96,165,250,0.22)"/>
+          </svg>
+          <div class="prism-node prism-node-only">
+            <div class="prism-node-head"><span class="pdot pdot-blue"></span>实时排序演练</div>
+            <div class="prism-bars prism-bars-lg">
+              <span class="pbar pbar-1"></span>
+              <span class="pbar pbar-2"></span>
+              <span class="pbar pbar-3"></span>
+              <span class="pbar pbar-4"></span>
+              <span class="pbar pbar-5"></span>
             </div>
           </div>
+        </div>
+
+        <!-- 底部仅留两个核心入口 -->
+        <div class="v13-dual-entries">
+          <button type="button" class="v13-entry-btn v13-entry-lab bento-mini-btn" data-lab-modal="bubble_sort">
+            <svg class="ic sm" aria-hidden="true"><use href="#ic-flask"/></svg>
+            <span>互动实验</span>
+          </button>
+          <button type="button" class="v13-entry-btn v13-entry-practice" id="hero-cta-practice">
+            <svg class="ic sm" aria-hidden="true"><use href="#ic-trophy"/></svg>
+            <span>实战判题</span>
+          </button>
         </div>
       </section>
 
@@ -448,45 +440,6 @@
           </div>
         </div>
 
-        <!-- 第二屏入口链接（首屏仅留此一条次级文字入口，完整画布移到第二屏） -->
-        <div class="hero-scroll-hint home-only">
-          <button id="scroll-to-labs" type="button" class="hero-scroll-link" onclick="document.getElementById('second-screen-labs')?.scrollIntoView({behavior:'smooth'})">先看互动实验 ↓</button>
-        </div>
-
-        <!-- 第二屏：互动实验室、实战判题与多模型设置（去英文眉题、去 AI 味、全站仅此一处） -->
-        <section id="second-screen-labs" class="v7-bento home-only" aria-label="互动实验与练习">
-          <div class="bento-card bento-wide">
-            <h3>4 个互动实验小窗</h3>
-            <p>点任意一个实验，直接在当前页弹出可单步调速、代码联动高亮的交互演示。</p>
-            <div class="bento-lab-grid">
-              <button type="button" class="bento-mini-btn" data-lab-modal="bubble_sort">
-                <span class="bento-dot lg-blue"></span><span>冒泡排序柱状图</span>
-              </button>
-              <button type="button" class="bento-mini-btn" data-lab-modal="binary_search">
-                <span class="bento-dot lg-gold"></span><span>二分查找缩区间</span>
-              </button>
-              <button type="button" class="bento-mini-btn" data-lab-modal="zero_division">
-                <span class="bento-dot lg-rose"></span><span>除零边界压测</span>
-              </button>
-              <button type="button" class="bento-mini-btn" data-lab-modal="sql_injection">
-                <span class="bento-dot lg-green"></span><span>SQL 注入攻防</span>
-              </button>
-            </div>
-          </div>
-
-          <div class="bento-card bento-accent" id="bento-practice-card" role="button" tabindex="0">
-            <h3>实战判题与错题本</h3>
-            <p>讲完立刻写题检验，3 级分层提示不剧透，未通过自动收入错题本随时重练。</p>
-            <div class="bento-cta">打开实战练习 →</div>
-          </div>
-
-          <div class="bento-card" id="bento-model-card" role="button" tabindex="0">
-            <h3>模型与编程语言设置</h3>
-            <p>支持千问、DeepSeek、Kimi 与 Python / Java / C++ 及自定义语言，支持数学公式渲染。</p>
-            <div class="bento-cta">切换模型与引擎设置 →</div>
-          </div>
-        </section>
-
         <!-- 有历史记录时展示最近会话 -->
         <div id="home-extras" class="home-extras">
           <section id="recent-section" class="recent-section" aria-label="最近会话" hidden>
@@ -603,6 +556,6 @@
     </div>
   </div>
 
-  <script type="module" src="app.js?v=9.9"></script>
+  <script type="module" src="app.js?v=13.0"></script>
 </body>
 </html>

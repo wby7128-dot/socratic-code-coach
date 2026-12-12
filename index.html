@@ -1,14 +1,14 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark">
+<html lang="zh-CN" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="color-scheme" content="dark light">
+  <meta name="color-scheme" content="light dark">
   <title>启思小答</title>
-  <link rel="icon" type="image/svg+xml" href="logo.svg?v=13.0">
-  <link rel="apple-touch-icon" href="logo.svg?v=13.0">
-  <style>html,body{margin:0;background:#070c18;}</style>
-  <link rel="stylesheet" href="style.css?v=13.0">
+  <link rel="icon" type="image/svg+xml" href="logo.svg?v=9.6">
+  <link rel="apple-touch-icon" href="logo.svg?v=9.6">
+  <style>html,body{margin:0;background:#f4f7fb;}</style>
+  <link rel="stylesheet" href="style.css?v=9.6">
 </head>
 <body class="is-home">
   <!-- 统一 24x24 / 1.6px 线性 SVG 图标库 -->
@@ -158,6 +158,36 @@
         <span class="sb-label">开启新探索</span>
       </button>
 
+      <button id="sidebar-practice-btn" class="sidebar-practice-btn" type="button" title="实战训练与错题本">
+        <svg class="ic sm" aria-hidden="true"><use href="#ic-trophy"/></svg>
+        <span class="sb-label">实战训练 &amp; 错题本</span>
+        <span id="wrong-count-badge" class="sb-badge" hidden>0</span>
+      </button>
+
+      <div class="sidebar-section">
+        <div class="sidebar-section-head">
+          <span>快捷实验台</span>
+        </div>
+        <div class="sidebar-quick-list">
+          <button type="button" class="sidebar-quick-btn" data-prompt-id="topic_bubble">
+            <span class="pill-ic-wrap pill-cobalt"><svg class="ic xs" aria-hidden="true"><use href="#ic-flask"/></svg></span>
+            <span>冒泡排序可视化演示</span>
+          </button>
+          <button type="button" class="sidebar-quick-btn" data-prompt-id="topic_binary">
+            <span class="pill-ic-wrap pill-cyan"><svg class="ic xs" aria-hidden="true"><use href="#ic-search-code"/></svg></span>
+            <span>二分查找缩区间实验</span>
+          </button>
+          <button type="button" class="sidebar-quick-btn" data-prompt-id="bug_avg">
+            <span class="pill-ic-wrap pill-amber"><svg class="ic xs" aria-hidden="true"><use href="#ic-bug"/></svg></span>
+            <span>体检平均分代码隐患</span>
+          </button>
+          <button type="button" class="sidebar-quick-btn" data-prompt-id="security_login">
+            <span class="pill-ic-wrap pill-emerald"><svg class="ic xs" aria-hidden="true"><use href="#ic-shield"/></svg></span>
+            <span>排查登录 SQL 注入</span>
+          </button>
+        </div>
+      </div>
+
       <div class="sidebar-section sidebar-history-wrap">
         <div class="sidebar-section-head">
           <span>学习记录</span>
@@ -193,6 +223,14 @@
           <span id="topbar-title" class="topbar-title chat-only">启思小答</span>
         </div>
 
+        <nav class="spline-nav home-only" aria-label="快捷入口">
+          <button type="button" class="spline-nav-link" data-lab-modal="bubble_sort">算法可视化</button>
+          <button type="button" class="spline-nav-link" data-lab-modal="binary_search">二分实验</button>
+          <button type="button" class="spline-nav-link" data-lab-modal="zero_division">代码体检</button>
+          <button type="button" class="spline-nav-link" data-lab-modal="sql_injection">安全排查</button>
+          <button type="button" class="spline-nav-link" id="nav-practice-btn">实战题库</button>
+        </nav>
+
         <div class="topbar-actions">
           <div id="progress-pill" class="progress-pill" hidden aria-label="当前引导进度">
             <span class="step-dot" data-step="1">1</span>
@@ -209,71 +247,45 @@
           </button>
           <button id="theme-toggle" class="theme-pill-btn" type="button" title="点击自由切换深色/浅色主题（仅对当前设备生效）" aria-label="黑白主题互换">
             <svg class="ic xs" aria-hidden="true"><use href="#ic-sun-moon"/></svg>
-            <span id="theme-toggle-label">切换浅色模式</span>
+            <span id="theme-toggle-label">黑白主题互换</span>
           </button>
+          <button id="hero-start-top" class="spline-top-cta home-only" type="button">开始提问</button>
         </div>
       </div>
     </header>
 
     <!-- 主居中画布 -->
     <main class="main-stage">
-      <!-- v13.0 极简首屏：顶部固定提问栏之下 → 大标题 → 单一动态棱镜 → 仅留「互动实验」「实战判题」双入口 -->
-      <section id="welcome" class="welcome-hero v7-hero prism-hero v13-hero">
-        <h1 class="spline-hero-title v7-hero-title prism-title v13-title">
-          <span class="prism-line-lead">不替你写作业，带你<span class="prism-em">亲手推演</span>的</span>
-          <span class="prism-line-main">
+      <!-- v7.0 旗舰视觉 Hero：星云流光大标题 + 悬浮特性徽章 + 霓虹双 CTA -->
+      <section id="welcome" class="welcome-hero v7-hero">
+        <div class="v7-eyebrow">
+          <span class="v7-eyebrow-dot" aria-hidden="true"></span>
+          <span>启思小答 · 晴空棱镜编程学习工作台</span>
+        </div>
+
+        <h1 class="spline-hero-title v7-hero-title">
+          <span class="spline-line-dim">
+            不替你写作业，带你 <span class="spline-ul">亲手推演</span> 的
+          </span>
+          <span class="spline-line-main">
             <span class="v7-gradient-text">启思小答</span>
             <span class="spline-white">AI 编程教练</span>
           </span>
         </h1>
-        <p class="hero-sub prism-sub v13-sub">先看算法可视化动画建立直觉，再由考官分步追问并进入实战判题。</p>
+        <p class="hero-sub">先看算法可视化动画建立直觉，再由考官分步追问并进入实战判题——真正把代码想明白。</p>
 
-        <!-- 单一动态视觉：晴空棱镜 + 实时排序柱动画 -->
-        <div class="prism-visual prism-visual-single v13-prism" aria-hidden="true">
-          <div class="prism-ambient-glow"></div>
-          <svg class="prism-rays-svg" viewBox="0 0 420 220" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <linearGradient id="beamIn" x1="0" y1="110" x2="145" y2="110" gradientUnits="userSpaceOnUse">
-                <stop stop-color="#38bdf8" stop-opacity="0"/>
-                <stop offset="1" stop-color="#e0f2fe" stop-opacity="0.95"/>
-              </linearGradient>
-              <linearGradient id="rayAlgo" x1="175" y1="110" x2="320" y2="110" gradientUnits="userSpaceOnUse">
-                <stop stop-color="#60a5fa" stop-opacity="0.9"/>
-                <stop offset="1" stop-color="#818cf8" stop-opacity="0.22"/>
-              </linearGradient>
-              <linearGradient id="prismFace" x1="140" y1="54" x2="200" y2="166" gradientUnits="userSpaceOnUse">
-                <stop stop-color="#e0f2fe" stop-opacity="0.34"/>
-                <stop offset="0.5" stop-color="#818cf8" stop-opacity="0.22"/>
-                <stop offset="1" stop-color="#38bdf8" stop-opacity="0.12"/>
-              </linearGradient>
-            </defs>
-            <path d="M10 110 L134 110" stroke="url(#beamIn)" stroke-width="3" stroke-linecap="round"/>
-            <path d="M174 110 L316 110" stroke="url(#rayAlgo)" stroke-width="2.6" stroke-linecap="round"/>
-            <polygon points="148,54 202,148 94,148" fill="url(#prismFace)" stroke="rgba(186,230,253,0.72)" stroke-width="1.6"/>
-            <polygon points="148,54 168,148 94,148" fill="rgba(255,255,255,0.08)"/>
-            <circle cx="148" cy="110" r="24" fill="rgba(96,165,250,0.22)"/>
-          </svg>
-          <div class="prism-node prism-node-only">
-            <div class="prism-node-head"><span class="pdot pdot-blue"></span>实时排序演练</div>
-            <div class="prism-bars prism-bars-lg">
-              <span class="pbar pbar-1"></span>
-              <span class="pbar pbar-2"></span>
-              <span class="pbar pbar-3"></span>
-              <span class="pbar pbar-4"></span>
-              <span class="pbar pbar-5"></span>
-            </div>
-          </div>
+        <div class="v7-float-badges" aria-hidden="true">
+          <span class="v7-fbadge"><i class="lg-dot lg-blue"></i>实时算法演练</span>
+          <span class="v7-fbadge"><i class="lg-dot lg-green"></i>3 步苏格拉底考官</span>
+          <span class="v7-fbadge"><i class="lg-dot lg-gold"></i>支持任意小众语言</span>
+          <span class="v7-fbadge"><i class="lg-dot lg-rose"></i>实战判题 + 错题本</span>
         </div>
 
-        <!-- 底部仅留两个核心入口 -->
-        <div class="v13-dual-entries">
-          <button type="button" class="v13-entry-btn v13-entry-lab bento-mini-btn" data-lab-modal="bubble_sort">
-            <svg class="ic sm" aria-hidden="true"><use href="#ic-flask"/></svg>
-            <span>互动实验</span>
-          </button>
-          <button type="button" class="v13-entry-btn v13-entry-practice" id="hero-cta-practice">
-            <svg class="ic sm" aria-hidden="true"><use href="#ic-trophy"/></svg>
-            <span>实战判题</span>
+        <div class="spline-cta-row">
+          <button id="hero-cta-ask" class="spline-btn-white v7-btn-glow" type="button">立即开始提问 →</button>
+          <button class="spline-btn-glass" type="button" id="hero-cta-practice">
+            <svg class="ic xs" aria-hidden="true"><use href="#ic-trophy"/></svg>
+            <span>进入实战题库</span>
           </button>
         </div>
       </section>
@@ -440,6 +452,43 @@
           </div>
         </div>
 
+        <!-- v7.0 Spline 同款 Bento 玻璃特性展板（一眼看清四大核心能力，一键直达小窗） -->
+        <section class="v7-bento home-only" aria-label="核心能力展板">
+          <div class="bento-card bento-wide">
+            <div class="bento-kicker">INTERACTIVE LABS</div>
+            <h3>4 大互动可视化小窗 · 先看懂再写代码</h3>
+            <p>拒绝死记硬背。点任意一张实验卡，直接在当前页弹出可单步调速、代码联动高亮的交互沙盒。</p>
+            <div class="bento-lab-grid">
+              <button type="button" class="bento-mini-btn" data-lab-modal="bubble_sort">
+                <span class="bento-dot lg-blue"></span><span>冒泡排序柱状图</span>
+              </button>
+              <button type="button" class="bento-mini-btn" data-lab-modal="binary_search">
+                <span class="bento-dot lg-gold"></span><span>二分查找缩区间</span>
+              </button>
+              <button type="button" class="bento-mini-btn" data-lab-modal="zero_division">
+                <span class="bento-dot lg-rose"></span><span>除零边界压测</span>
+              </button>
+              <button type="button" class="bento-mini-btn" data-lab-modal="sql_injection">
+                <span class="bento-dot lg-green"></span><span>SQL 注入攻防</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="bento-card bento-accent" id="bento-practice-card" role="button" tabindex="0">
+            <div class="bento-kicker">PRACTICE &amp; WRONG BOOK</div>
+            <h3>实战判题 + 智能错题本</h3>
+            <p>讲完立刻写题检验，3 级分层提示不剧透，未通过自动收入错题本随时重练。</p>
+            <div class="bento-cta">打开实战训练工作台 →</div>
+          </div>
+
+          <div class="bento-card" id="bento-model-card" role="button" tabindex="0">
+            <div class="bento-kicker">MULTI-MODEL × ANY LANGUAGE</div>
+            <h3>多强模型 × 自定义任意语言</h3>
+            <p>内置千问 Max / Coder / DeepSeek V3 / Kimi，支持 Python/Java/C++ 及任意小众语言与 LaTeX 数学公式。</p>
+            <div class="bento-cta">切换模型与引擎设置 →</div>
+          </div>
+        </section>
+
         <!-- 有历史记录时展示最近会话 -->
         <div id="home-extras" class="home-extras">
           <section id="recent-section" class="recent-section" aria-label="最近会话" hidden>
@@ -556,6 +605,6 @@
     </div>
   </div>
 
-  <script type="module" src="app.js?v=13.0"></script>
+  <script type="module" src="app.js?v=9.6"></script>
 </body>
 </html>

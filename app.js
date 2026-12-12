@@ -1579,24 +1579,43 @@ function initHero3DOrb() {
 
   let width = 560;
   let height = 380;
-  const resize = () => {
+  let lastDpr = 0;
+  let resizeRaf = 0;
+  const applyResize = () => {
+    resizeRaf = 0;
     const parent = canvas.parentElement;
     const rect = parent ? parent.getBoundingClientRect() : { width: 560, height: 380 };
-    width = Math.max(260, Math.round(rect.width || 560));
-    height = Math.max(240, Math.round(rect.height || 380));
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = width * dpr;
-    canvas.height = height * dpr;
+    const nextW = Math.max(260, Math.round(rect.width || 560));
+    const nextH = Math.max(240, Math.round(rect.height || 380));
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    if (nextW === width && nextH === height && dpr === lastDpr) return;
+    width = nextW;
+    height = nextH;
+    lastDpr = dpr;
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
     canvas.style.width = `${width}px`;
     canvas.style.height = `${height}px`;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   };
-  resize();
+  const scheduleResize = () => {
+    if (resizeRaf) return;
+    resizeRaf = requestAnimationFrame(applyResize);
+  };
+  applyResize();
   if (typeof ResizeObserver !== "undefined" && canvas.parentElement) {
-    new ResizeObserver(resize).observe(canvas.parentElement);
+    new ResizeObserver(scheduleResize).observe(canvas.parentElement);
   } else {
-    window.addEventListener("resize", resize);
+    window.addEventListener("resize", scheduleResize, { passive: true });
   }
+
+  // 窗口缩放时临时暂停过渡与重模糊，避免拖拽自适应卡顿
+  let resizeTimer = 0;
+  window.addEventListener("resize", () => {
+    document.body.classList.add("is-resizing");
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => document.body.classList.remove("is-resizing"), 140);
+  }, { passive: true });
 
   // 3D 透视地面网格
   const gridLines = [];

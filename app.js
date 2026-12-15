@@ -375,7 +375,12 @@ function openSavedSession(item) {
       if (m.widget || m.flowchartCode || m.bubbleSnapshot) {
         mountConceptLab(body, m.widget, m.flowchartCode, m.bubbleSnapshot);
       }
-      attachToolsAndFollowups(body, m.content, isLast ? m.followups || [] : []);
+      const restoredChoices = isLast && m.passed !== true
+        ? (Array.isArray(m.choices) && m.choices.length > 0
+            ? m.choices
+            : inferChoicesFromText(m.content, false))
+        : [];
+      attachToolsAndFollowups(body, m.content, isLast ? m.followups || [] : [], restoredChoices);
       if (isLast && m.passed === true) {
         appendReflectionCard(body);
       }
@@ -704,6 +709,16 @@ export function parseSocraticPayload(rawText) {
         ? rawMeta.widget
         : null;
 
+    const validChoices =
+      rawMeta.passed === true || !Array.isArray(rawMeta.choices)
+        ? []
+        : [...new Set(
+            rawMeta.choices
+              .filter((c) => typeof c === "string")
+              .map((c) => c.trim().replace(/^[A-DＡ-Ｄ1-4][\.、:：\)\s]+/i, "").trim())
+              .filter((c) => c.length > 0 && c.length <= 48)
+          )].slice(0, 4);
+
     return {
       visible,
       meta: {
@@ -711,6 +726,7 @@ export function parseSocraticPayload(rawText) {
         passed: rawMeta.passed,
         widget: validWidget,
         stageLabel: typeof rawMeta.stageLabel === "string" ? rawMeta.stageLabel : "",
+        choices: validChoices,
         // 由程序统一提供安全动作按钮，绝不信任模型自由文本 followups 以防剧透
         followups:
           rawMeta.passed === true
@@ -721,6 +737,186 @@ export function parseSocraticPayload(rawText) {
   } catch {
     return { visible, meta: null };
   }
+}
+
+/* ==================== 候选答案选项智能提取（云端兜底 + 本地离线通用） ==================== */
+function shuffleChoicesDeterministic(list, seedText) {
+  const arr = [...list];
+  let hash = 0;
+  for (let i = 0; i < seedText.length; i += 1) {
+    hash = (hash * 31 + seedText.charCodeAt(i)) >>> 0;
+  }
+  for (let i = arr.length - 1; i > 0; i -= 1) {
+    hash = (hash * 1664525 + 1013904223) >>> 0;
+    const j = hash % (i + 1);
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+export function inferChoicesFromText(markdownText, passed = false) {
+  if (passed || !markdownText || typeof markdownText !== "string") return [];
+  const text = markdownText.trim();
+  if (!text) return [];
+
+  const buildWithHint = (rawOptions, skipShuffle = false) => {
+    const clean = [...new Set(rawOptions.map((s) => String(s).trim()).filter(Boolean))].slice(0, 3);
+    if (clean.length < 2) return [];
+    const ordered = skipShuffle ? clean : shuffleChoicesDeterministic(clean, text);
+    return [...ordered, "不太确定，给我一点提示"];
+  };
+
+  // 1. 优先识别题干中明确给出的「`A` 还是 `B`」二选一表达式（例如：`mid - 1` 还是 `mid`）
+  const codeOrMatch = text.match(/`([^`\n]{1,28})`\s*[，,]?\s*还是\s*`([^`\n]{1,28})`/);
+  if (codeOrMatch) {
+    const a = codeOrMatch[1].trim();
+    const b = codeOrMatch[2].trim();
+    const pair = [a, b];
+    const joined = `${a}|${b}`.toLowerCase();
+    if (joined.includes("mid - 1") && !joined.includes("mid + 1")) {
+      pair.push("mid + 1");
+    } else if (joined.includes("mid + 1") && !joined.includes("mid - 1")) {
+      pair.push("mid - 1");
+    } else if ((joined.includes("true") && joined.includes("false"))) {
+      pair.push("会直接报错");
+    } else if (joined.includes("0") && joined.includes("i + 1")) {
+      pair.push("i - 1");
+    } else if (joined.includes("left") && joined.includes("right")) {
+      pair.push("两边都不变");
+    }
+    return buildWithHint(pair);
+  }
+
+  // 2. 识别自然语言里的「返回 0，还是报错？」等显式二选一
+  if (/返回\s*`?0`?\s*[，,]?\s*还是\s*报错/.test(text) || (/空列表/.test(text) && /除/.test(text))) {
+    return buildWithHint([
+      "会报 ZeroDivisionError（除零错误）",
+      "会自动返回 0",
+      "会返回 None，不会报错",
+    ]);
+  }
+
+  // 3. 高频经典题型与考官追问精准候选集
+  if (/right\s*=\s*_|右边界.*缩|搜左半边/.test(text)) {
+    return buildWithHint(["mid - 1", "mid", "mid + 1"]);
+  }
+  if (/left\s*=\s*_|左边界.*缩|搜右半边/.test(text)) {
+    return buildWithHint(["mid + 1", "mid", "mid - 1"]);
+  }
+  if (/还需要比较末尾|冒泡.*第\s*2\s*趟|末尾这个/.test(text)) {
+    return buildWithHint([
+      "不需要，末尾最大值已经归位了",
+      "还需要，每趟都要从头比到最后一个",
+      "只比较最后两个元素就行",
+    ]);
+  }
+  if (/5\s*和\s*3|要不要交换|冒泡排序/.test(text) && /交换|比较/.test(text)) {
+    return buildWithHint([
+      "需要交换，把更大的数往右推",
+      "不用交换，保持原位不变",
+      "直接结束整个排序循环",
+    ]);
+  }
+  if (/total\s*=\s*0|前两门成绩|清零/.test(text)) {
+    return buildWithHint([
+      "把 total = 0 移到 for 循环外面",
+      "把 total = 0 留在循环里面不动",
+      "把 total += score 改成 total = score",
+    ]);
+  }
+  if (/回文/.test(text)) {
+    if (/第\s*1\s*个字母.*哪个位置/.test(text)) {
+      return buildWithHint(["和最后一个字母对比", "和第 2 个字母对比", "只看最中间那个字母"]);
+    }
+    if (/切片|双指针/.test(text)) {
+      return buildWithHint([
+        "切片步长写 ::-1，不等时返回 False",
+        "切片步长写 ::1，不等时返回 True",
+        "直接判断 len(s) % 2 == 0",
+      ]);
+    }
+    if (/Race car|大小写|空格/.test(text)) {
+      return buildWithHint([
+        "会返回 False，需要先转小写并去空格",
+        "会直接返回 True，无需预处理",
+        "会直接触发语法报错",
+      ]);
+    }
+  }
+  if (/斐波那契|fib\(/.test(text)) {
+    if (/不写.*if|终止条件/.test(text)) {
+      return buildWithHint([
+        "会无限递归下去直到栈溢出报错",
+        "会自动返回 0 并正常结束",
+        "只执行一次就退出",
+      ]);
+    }
+    if (/计算几次|fib\(2\)/.test(text)) {
+      return buildWithHint(["一共会被计算 2 次", "只会被计算 1 次", "一共会被计算 4 次"]);
+    }
+  }
+  if (/阶乘|累乘/.test(text)) {
+    if (/初始化为/.test(text)) {
+      return buildWithHint(["不能，应该初始化为 1", "可以，初始化为 0 没问题", "应该初始化为 -1"]);
+    }
+    if (/递归|0!|n == 0/.test(text)) {
+      return buildWithHint(["返回 1", "返回 0", "返回 n"]);
+    }
+  }
+  if (/素数|质数/.test(text)) {
+    if (/n\s*=\s*1|负数/.test(text)) {
+      return buildWithHint(["直接返回 False（不是素数）", "返回 True（是素数）", "返回 None"]);
+    }
+    if (/整除|运算符/.test(text)) {
+      return buildWithHint([
+        "用 % 取余判断是否等于 0，找到因数立刻返回 False",
+        "用 // 整除判断，必须把循环全部跑完",
+        "用 != 判断是否不相等",
+      ]);
+    }
+  }
+  if (/去重|set\(/.test(text)) {
+    if (/靠谱吗/.test(text)) {
+      return buildWithHint([
+        "不靠谱，set 是无序的可能打乱原顺序",
+        "靠谱，set 会自动保持原顺序",
+        "会直接报错无法转换",
+      ]);
+    }
+    if (/先检查什么条件/.test(text)) {
+      return buildWithHint(["if x not in result:", "if x in result:", "if x == result[0]:"]);
+    }
+  }
+  if (/两数之和|two\s*sum/i.test(text)) {
+    if (/j.*从/.test(text)) {
+      return buildWithHint([
+        "从 i + 1 开始，避免和自己相加及重复配对",
+        "从 0 开始，每个元素都要重新配一遍",
+        "从 i - 1 开始往前遍历",
+      ]);
+    }
+    if (/另一半|数据结构/.test(text)) {
+      return buildWithHint([
+        "target - x，用字典（哈希表）O(1) 查找",
+        "target + x，用普通列表逐个查找",
+        "x - target，用集合存下标",
+      ]);
+    }
+  }
+  if (/SQL|注入/i.test(text)) {
+    return buildWithHint([
+      "改用参数化查询（占位符 ? 传参）",
+      "继续用 + 号拼接用户输入",
+      "只把输入框里的空格删掉即可",
+    ]);
+  }
+
+  // 4. 通用兜底：若题干有明确反问，提供 3 个自然思考路径供点选
+  return [
+    "我有初步思路，给我一点提示核对",
+    "拿一个最小输入例子带我推一遍",
+    "给我一个带空白的填空脚手架",
+  ];
 }
 
 /* ==================== 渲染消息与复盘收获卡 ==================== */
@@ -901,7 +1097,56 @@ function appendReflectionCard(body, celebrate = false) {
   body.appendChild(card);
 }
 
-function attachToolsAndFollowups(body, rawMarkdown, followups = []) {
+function attachToolsAndFollowups(body, rawMarkdown, followups = [], choices = []) {
+  if (Array.isArray(choices) && choices.length > 0) {
+    const picker = document.createElement("div");
+    picker.className = "choice-picker";
+
+    const header = document.createElement("div");
+    header.className = "choice-picker-header";
+    header.innerHTML =
+      `<span class="choice-picker-title">选一个你的判断</span>` +
+      `<span class="choice-picker-sub">点选直接作答，也可以在下方打字说明理由</span>`;
+    picker.appendChild(header);
+
+    const grid = document.createElement("div");
+    grid.className = "choice-grid";
+    const letters = ["A", "B", "C", "D"];
+
+    choices.slice(0, 4).forEach((text, idx) => {
+      const isHint = /提示|例子|填空|脚手架|不确定/.test(text);
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `choice-option${isHint ? " is-hint" : ""}`;
+
+      const badge = document.createElement("span");
+      badge.className = "choice-badge";
+      badge.textContent = isHint ? "?" : letters[idx] || String(idx + 1);
+
+      const label = document.createElement("span");
+      label.className = "choice-text";
+      label.textContent = text;
+
+      btn.appendChild(badge);
+      btn.appendChild(label);
+
+      btn.addEventListener("click", () => {
+        if (isStreaming || picker.classList.contains("is-answered")) return;
+        picker.classList.add("is-answered");
+        btn.classList.add("is-selected");
+        grid.querySelectorAll(".choice-option").forEach((el) => {
+          el.disabled = true;
+        });
+        sendMessage(text);
+      });
+
+      grid.appendChild(btn);
+    });
+
+    picker.appendChild(grid);
+    body.appendChild(picker);
+  }
+
   const tools = document.createElement("div");
   tools.className = "assistant-tools";
 
@@ -1102,6 +1347,11 @@ async function runCloudApiTurn(userText, isSubstantiveAttempt) {
       ? meta?.stageLabel || "通关绿灯 · 独立推导完成"
       : meta?.stageLabel || `${friendlyModel} · 第 ${step} 步`;
     const followups = [];
+    const choices = allowPass
+      ? []
+      : meta?.choices && meta.choices.length >= 2
+        ? [...meta.choices.slice(0, 3), "不太确定，给我一点提示"]
+        : inferChoicesFromText(finalText, false);
     const topicText = learningSession.originalQuestion || userText;
     const safeMetaWidget = isWidgetRelevantToPrompt(meta?.widget, topicText) ? meta.widget : null;
     const resolvedWidget = alreadyHasLab
@@ -1122,7 +1372,7 @@ async function runCloudApiTurn(userText, isSubstantiveAttempt) {
     if (!labMountedEarly && (resolvedWidget || flowchartCode)) {
       mountConceptLab(body, resolvedWidget, flowchartCode);
     }
-    attachToolsAndFollowups(body, finalText, followups);
+    attachToolsAndFollowups(body, finalText, followups, choices);
     if (allowPass) {
       if (els.quickActions) els.quickActions.hidden = true;
       appendReflectionCard(body, true);
@@ -1137,6 +1387,7 @@ async function runCloudApiTurn(userText, isSubstantiveAttempt) {
       widget: resolvedWidget,
       flowchartCode,
       followups,
+      choices,
     });
     persistCurrentSession();
 
@@ -1167,7 +1418,11 @@ async function runCloudApiTurn(userText, isSubstantiveAttempt) {
       bubble.classList.remove("streaming");
       bubble.classList.toggle("passed-bubble", localRes.passed === true);
       bubble.innerHTML = renderCoachHtml(fallbackText, localRes.passed === true);
-      attachToolsAndFollowups(body, localRes.content, localRes.followups);
+      const fallbackChoices =
+        localRes.passed === true || localRes.step === 0
+          ? []
+          : inferChoicesFromText(localRes.content, false);
+      attachToolsAndFollowups(body, localRes.content, [], fallbackChoices);
       if (localRes.passed === true) {
         if (els.quickActions) els.quickActions.hidden = true;
         appendReflectionCard(body, true);
@@ -1179,7 +1434,8 @@ async function runCloudApiTurn(userText, isSubstantiveAttempt) {
         content: localRes.content,
         stageLabel: localRes.stageLabel,
         passed: localRes.passed === true,
-        followups: localRes.followups,
+        followups: [],
+        choices: fallbackChoices,
       });
       persistCurrentSession();
     } else {
@@ -1228,9 +1484,13 @@ function runLocalTurn(userText) {
     bubble.classList.remove("streaming");
     bubble.innerHTML = renderCoachHtml(shown, result.passed === true);
     if (result.widget || flowchartCode) mountConceptLab(body, result.widget, flowchartCode);
-    // 引导进行中只保留底部单排动作条，不重复渲染消息内快捷按钮
+    // 引导进行中渲染候选答案选项卡片，让用户可以直接点选或手打作答
     const chips = result.step === 0 ? result.followups : [];
-    attachToolsAndFollowups(body, fullText, chips);
+    const localChoices =
+      result.passed === true || result.step === 0
+        ? []
+        : inferChoicesFromText(shown, false);
+    attachToolsAndFollowups(body, fullText, chips, localChoices);
     if (result.passed === true) {
       if (els.quickActions) els.quickActions.hidden = true;
       appendReflectionCard(body, true);
@@ -1245,6 +1505,7 @@ function runLocalTurn(userText) {
       widget: result.widget || null,
       flowchartCode,
       followups: chips,
+      choices: localChoices,
     });
     persistCurrentSession();
 
@@ -1302,7 +1563,7 @@ function sendMessage(rawText) {
 
   const isHelpOrSpoiler =
     /^[💡🧪🧱🔍🤔🛡️]/.test(text) ||
-    /^(给点提示|给我一点提示|换个例子|填空框架|直接给我完整答案吧)$/.test(text);
+    /^(给点提示|给我一点提示|换个例子|填空框架|直接给我完整答案吧|不太确定，给我一点提示|我有初步思路，给我一点提示核对|拿一个最小输入例子带我推一遍|给我一个带空白的填空脚手架)$/.test(text);
   const isSubstantiveAttempt = !isFirstPrompt && !isHelpOrSpoiler && text.length >= 1;
 
   learningSession.messages.push({ role: "user", content: text });
@@ -1550,7 +1811,8 @@ function startCoachFromBubbleLab(result) {
   bubble.classList.remove("streaming");
   bubble.innerHTML = renderCoachHtml(examinerPrompt, false);
   mountConceptLab(body, null, null, result);
-  attachToolsAndFollowups(body, examinerPrompt, []);
+  const examinerChoices = inferChoicesFromText(examinerPrompt, false);
+  attachToolsAndFollowups(body, examinerPrompt, [], examinerChoices);
   updateProgress(2, false);
 
   learningSession.messages.push(
@@ -1562,6 +1824,7 @@ function startCoachFromBubbleLab(result) {
       passed: false,
       bubbleSnapshot: result,
       followups: [],
+      choices: examinerChoices,
     }
   );
   persistCurrentSession();

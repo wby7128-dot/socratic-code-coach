@@ -7,7 +7,7 @@ import {
   createCodeFlowchartWidget,
   createConceptWidget,
 } from "./visualizers.js";
-import { createPracticeController } from "./practice.js";
+import { createPracticeController, matchProblemByTopic } from "./practice.js";
 
 const localEngine = new SocraticEngine();
 
@@ -1031,70 +1031,109 @@ function launchPassConfetti() {
 
 function appendReflectionCard(body, celebrate = false) {
   if (celebrate) launchPassConfetti();
+  const myVersion = sessionVersion;
+  const topicSource = [
+    learningSession.originalQuestion || "",
+    learningSession.title || "",
+    learningSession.messages.map((m) => m.content || "").slice(0, 2).join(" "),
+  ].join(" ");
+  const matchedProblem = matchProblemByTopic(topicSource);
+
   const card = document.createElement("div");
-  card.className = "reflection-card";
+  card.className = "reflection-card practice-next-card";
 
   const title = document.createElement("div");
   title.className = "reflection-title";
-  title.textContent = "这一次，是你自己想明白的。";
+  title.textContent = "🎉 推导通关！马上用同类实战题检验手感";
 
   const sub = document.createElement("p");
   sub.className = "reflection-sub";
-  sub.textContent =
-    "花 10 秒用你自己的话写下一句这次最怕忘的方法或避坑点，它会保存在左侧学习记录里方便考前复习：";
+  sub.textContent = "原理已经想明白了，趁热打铁去实战题库亲手写一遍、跑通全部测试用例：";
+
+  const preview = document.createElement("div");
+  preview.className = "practice-next-preview";
+  preview.innerHTML =
+    `<div class="practice-next-meta">` +
+      `<span class="practice-next-badge">匹配同类题 · ${matchedProblem.topic}</span>` +
+      `<span class="practice-next-tag">${matchedProblem.difficulty} · ${matchedProblem.duration}</span>` +
+    `</div>` +
+    `<div class="practice-next-title">${matchedProblem.title}</div>` +
+    `<div class="practice-next-desc">${matchedProblem.desc}</div>`;
 
   card.appendChild(title);
   card.appendChild(sub);
-
-  const renderSavedNote = (note) => {
-    const saved = document.createElement("div");
-    saved.className = "reflection-saved";
-    saved.textContent = `我的复盘收获：${note}`;
-    card.appendChild(saved);
-  };
-
-  if (learningSession.reflection) {
-    renderSavedNote(learningSession.reflection);
-  } else {
-    const form = document.createElement("form");
-    form.className = "reflection-form";
-
-    const input = document.createElement("input");
-    input.type = "text";
-    input.className = "reflection-input";
-    input.maxLength = 160;
-    input.placeholder = "例如：写除法前要先判断列表是否为空，累加器要放循环外初始化…";
-
-    const saveBtn = document.createElement("button");
-    saveBtn.type = "submit";
-    saveBtn.className = "reflection-save-btn";
-    saveBtn.textContent = "保存收获";
-
-    form.appendChild(input);
-    form.appendChild(saveBtn);
-    form.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const val = input.value.trim();
-      if (!val) return;
-      learningSession.reflection = val;
-      persistCurrentSession();
-      form.remove();
-      renderSavedNote(val);
-    });
-    card.appendChild(form);
-  }
+  card.appendChild(preview);
 
   const actions = document.createElement("div");
-  actions.className = "reflection-actions";
+  actions.className = "reflection-actions practice-next-actions";
+
+  let countdownTimer = null;
+  let canceled = false;
+  const clearCountdown = () => {
+    if (countdownTimer) {
+      clearInterval(countdownTimer);
+      countdownTimer = null;
+    }
+  };
+
+  const openMatchedPractice = () => {
+    clearCountdown();
+    if (cancelBtn) cancelBtn.hidden = true;
+    goBtn.textContent = "立即去做这道同类实战题 →";
+    practiceCtrl?.openModal({ topicText: topicSource });
+  };
+
+  const goBtn = document.createElement("button");
+  goBtn.type = "button";
+  goBtn.className = "reflection-save-btn practice-go-btn";
+  goBtn.textContent = celebrate ? "立即去做这道实战题（3s 后自动跳转）→" : "立即去做这道同类实战题 →";
+  goBtn.addEventListener("click", openMatchedPractice);
+
+  const cancelBtn = document.createElement("button");
+  cancelBtn.type = "button";
+  cancelBtn.className = "tool-btn";
+  cancelBtn.textContent = "先留在这里";
+  cancelBtn.hidden = !celebrate;
+  cancelBtn.addEventListener("click", () => {
+    canceled = true;
+    clearCountdown();
+    cancelBtn.hidden = true;
+    goBtn.textContent = "立即去做这道同类实战题 →";
+  });
+
   const nextBtn = document.createElement("button");
   nextBtn.type = "button";
   nextBtn.className = "tool-btn";
   nextBtn.textContent = "＋ 探索下一道题";
-  nextBtn.addEventListener("click", resetChat);
+  nextBtn.addEventListener("click", () => {
+    canceled = true;
+    clearCountdown();
+    resetChat();
+  });
+
+  actions.appendChild(goBtn);
+  actions.appendChild(cancelBtn);
   actions.appendChild(nextBtn);
   card.appendChild(actions);
 
   body.appendChild(card);
+
+  // 刚通关时倒计时 3 秒自动打开对应的同类实战题弹窗（可点击“先留在这里”取消）
+  if (celebrate) {
+    let remain = 3;
+    countdownTimer = setInterval(() => {
+      if (canceled || myVersion !== sessionVersion || !card.isConnected) {
+        clearCountdown();
+        return;
+      }
+      remain -= 1;
+      if (remain <= 0) {
+        openMatchedPractice();
+      } else {
+        goBtn.textContent = `立即去做这道实战题（${remain}s 后自动跳转）→`;
+      }
+    }, 1000);
+  }
 }
 
 function attachToolsAndFollowups(body, rawMarkdown, followups = [], choices = []) {
